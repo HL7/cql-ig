@@ -19,7 +19,7 @@
     "status" : "active",
     "kind" : "operation",
     "experimental" : false,
-    "date" : "2023-11-27T16:26:11+00:00",
+    "date" : "2026-08-11",
     "publisher" : "HL7 International / Clinical Decision Support",
     "contact" : [{
       "name" : "HL7 International / Clinical Decision Support",
@@ -38,18 +38,17 @@
     }],
     "purpose" : "This operation is defined to support resolving namespaces used in CQL libraries.",
     "affectsState" : false,
-    "code" : "evaluate",
-    "resource" : ["Group"],
-    "system" : false,
-    "type" : true,
-    "instance" : true,
+    "code" : "resolve-namespace",
+    "system" : true,
+    "type" : false,
+    "instance" : false,
     "parameter" : [{
       "name" : "name",
       "use" : "in",
       "min" : 1,
       "max" : "1",
       "documentation" : "The name of the namespace as used in CQL declarations (e.g. hl7.fhir.uv.cql). For libraries published in FHIR NPM packages, this corresponds to the FHIR NPM packageId (and the `packageId` element of the ImplementationGuide resource).",
-      "type" : "canonical"
+      "type" : "string"
     },
     {
       "name" : "return",

@@ -56,7 +56,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 * [FHIR-50821](https://jira.hl7.org/browse/FHIR-50821): Added support for inline libraries in Library/$evaluate
 * [FHIR-49606](https://jira.hl7.org/browse/FHIR-49606): Required version in narrative if present in the CQL/ELM media type
-* [FHIR-49603](https://jira.hl7.org/browse/FHIR-49603): Clarified library verrsioning conformance requirement
+* [FHIR-49603](https://jira.hl7.org/browse/FHIR-49603): Clarified library versioning conformance requirement
 
 #### Compatible, Substantive Changes
 
@@ -206,9 +206,6 @@ The following changes were made as a result of comments received in the 1.0.0-ba
 ### Initial STU 1 Ballot Changes (version 1.0.0-ballot)
 
 This is the first ballot of this implementation guide in this form, but the content has been balloted and published in multiple prior implementation guides, including:
-
-Change Summary
-This ballot made the following major changes:
 
 * [Clinical Guidelines](http://hl7.org/fhir/uv/cpg/libraries.html)
 * [Quality Measures](https://hl7.org/fhir/us/cqfmeasures/using-cql.html)

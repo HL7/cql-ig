@@ -5,7 +5,7 @@
 ### Index
 
 <table class="grid">
-  <tr><th>CodeSystem</th><th>Description</th></tr>
+  <tr><th>Operation</th><th>Description</th></tr>
 {% lang-fragment table-operationdefinitions.xhtml %}
 </table>
 
@@ -93,7 +93,7 @@ POST [base]/$cql
   "resourceType": "Parameters",
   "parameter": [{
     "name": "expression",
-    "valueString": "Count(PE.\"Blood Glucose Observations\")",
+    "valueString": "Count(PE.\"Blood Glucose Observations\")"
   }, {
     "name": "subject",
     "valueString": "Patient/example"
@@ -104,7 +104,7 @@ POST [base]/$cql
       "parameter": [{
         "name": "GlucoseThreshold",
         "valueQuantity": {
-          "value": 8.0
+          "value": 8.0,
           "code": "mg/dL",
           "system": "http://unitsofmeasure.org"
         }
@@ -147,7 +147,7 @@ NOTE: The parameter name may be qualified by the identifier used for the library
       "parameter": [{
         "name": "PE.GlucoseThreshold",
         "valueQuantity": {
-          "value": 8.0
+          "value": 8.0,
           "code": "mg/dL",
           "system": "http://unitsofmeasure.org"
         }
@@ -177,7 +177,7 @@ POST [base]/Library/ParameterExample/$evaluate
       "parameter": [{
         "name": "GlucoseThreshold",
         "valueQuantity": {
-          "value": 8.0
+          "value": 8.0,
           "code": "mg/dL",
           "system": "http://unitsofmeasure.org"
         }
@@ -236,7 +236,7 @@ NOTE: The parameter name may be qualified by the library name to explicitly indi
       "parameter": [{
         "name": "ParameterExample.GlucoseThreshold",
         "valueQuantity": {
-          "value": 8.0
+          "value": 8.0,
           "code": "mg/dL",
           "system": "http://unitsofmeasure.org"
         }

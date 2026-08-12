@@ -16,7 +16,7 @@ In addition to the use of CQL directly in [expression-valued elements](#using-ex
 1. Content conforming to this implementation guide **SHALL** use FHIR Library resources to represent CQL libraries in FHIR.
 2. For distribution to environments that support CQL compilation directly, FHIR Library resources **SHOULD** include CQL content.
 3. FHIR Library resources that include CQL content **SHALL** conform to the [CQLLibrary](StructureDefinition-cql-library.html) profile.
-4. FHIR Library resources that include CQL content **SHALL** have a `subject` element that corresponds to the single context declaration in the CQL library. See [Conformance Requirement 2.17 (Context Declarations)](using-cql.html#conformance-requirement-2-17).
+4. FHIR Library resources that include CQL content **SHALL** have a `subject` element that corresponds to the single context declaration in the CQL library. See [Conformance Requirement 2.5.1 (Context Declarations)](using-cql.html#conformance-requirement-2-5-1).
 
 > For distribution to environments that support ELM execution directly, FHIR Library resources **MAY** include ELM content in XML or JSON format. See the [Using ELM](using-elm.html) topic for conformance requirements related to the use of ELM for distribution and implementation of CQL logic.
 
@@ -38,6 +38,7 @@ In addition to the use of CQL directly in [expression-valued elements](#using-ex
 3. CQL library source files **SHOULD** be named `<CQLLibraryName>-<version>.cql`.
 4. To avoid issues with characters between web ids and names, library names **SHALL NOT** have underscores.
 5. Library.subject **SHALL** correspond to the context declaration in the CQL library
+* Note that if a Library subject is not specified, it defaults to `Patient`
 
 The prohibition against underscores in CQL library names is required to ensure compliance with the canonical URL pattern (because URLs by convention should not use underscores). In addition, many publishing environments will use the canonical tail (i.e. the name of the library) as the logical id of the Library resource, which does not allow underscores per the FHIR specification.
 

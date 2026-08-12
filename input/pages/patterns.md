@@ -339,7 +339,7 @@ In FHIR, code-valued elements are most often used with required bindings, meanin
 ```
 > NOTE: The comparison here is to the _code_ value, not the _display_
 
-> NOTE: Note also that there are edge-cases where the string-valued elements may contain terminology values. For more detail on this case, refer to the [Using CQL IG](https://build.fhir.org/ig/HL7/cql-ig/using-cql.html#string-based-membership-testing)
+> NOTE: Note also that there are edge-cases where the string-valued elements may contain terminology values. For more detail on this case, refer to the [Using CQL IG](using-cql.html#string-based-membership-testing)
 
 #### CodeableConcept
 
@@ -543,7 +543,7 @@ This example retrieves `MedicationAdministration` resources that have a code in 
 
 #### Code Options
 
-The third approach (specifying the items with a value set) is enabled through the use of the [codeOptions](https://build.fhir.org/ig/HL7/fhir-extensions/branches/br-48852-codeOptions-extension/StructureDefinition-codeOptions.html) extension. Rather than specifying a code, this extension is used to indicate that the activity may be any one of the codes in the value set:
+The third approach (specifying the items with a value set) is enabled through the use of the [codeOptions]({{site.data.fhir.ver.ext}}/StructureDefinition-codeOptions.html) extension. Rather than specifying a code, this extension is used to indicate that the activity may be any one of the codes in the value set:
 
 ```json
 {

@@ -1,5 +1,6 @@
-This implementation guide includes the model information for the base FHIR specification, [FHIR-ModelInfo](Library-FHIR-ModelInfo.html). The following table lists the available classes, the base resource type which they represent, and the primary code path established for each class:
+This implementation guide includes the model information for the base FHIR specification, [FHIR-ModelInfo](Library-FHIR-ModelInfo.html). The following table lists the available classes for each FHIR resource type, and the primary code path established for each class:
 
+|Class/Resource Type|Primary Code Path|
 |---|---|
 |[Account]({{site.data.fhir.path}}account.html)|type|
 |[ActivityDefinition]({{site.data.fhir.path}}activitydefinition.html)|topic|

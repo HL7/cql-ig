@@ -78,7 +78,7 @@ library EXM146 version '2.0.0'
 
 Snippet 2-1: Library line from EXM146.cql, the second major version.
 
-Note that when CQL libraries are included as part of larger groupings of artifacts (such as quality measures or computable guidelines), the version of the library is specified along with all the other artifacts in the larger group. For more guidance on versioning these artifacts as a group, refer to the [Versioning](http://build.fhir.org/ig/HL7/crmi-ig/artifact-lifecycle.html#artifact-versioning) topic in the Canonical Resource Management Infrastructure (CRMI) implementation guide.
+Note that when CQL libraries are included as part of larger groupings of artifacts (such as quality measures or computable guidelines), the version of the library is specified along with all the other artifacts in the larger group. For more guidance on versioning these artifacts as a group, refer to the [Versioning](http://hl7.org/fhir/uv/crmi/artifact-lifecycle.html#artifact-versioning) topic in the Canonical Resource Management Infrastructure (CRMI) implementation guide.
 
 #### Nested Libraries
 {: #nested-libraries}
@@ -121,7 +121,7 @@ This example declares a library named Common in the CMS namespace. Per the [CQL 
 library is included in the ELM in the `Library.identifier` element, along with a Uniform Resource Identifier (URI) that provides a globally unique, stable identifier for the namespace.
 For example, the URI for the CMS namespace might be `https://ecqi.healthit.gov/ecqm/measures`.
 
-Note that this is a URI that may or may not correspond to a reachable web address (a Uniform Resource Locater (URL)). The important aspect is not
+Note that this is a URI that may or may not correspond to a reachable web address (a Uniform Resource Locator (URL)). The important aspect is not
 the addressability, but the uniqueness, ensuring that library name collisions cannot occur.
 
 **Conformance Requirement 2.4 (Library Namespaces):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-4)
@@ -155,7 +155,7 @@ Snippet 2-3: Data Model line from [Example.cql](Library-Example.html#cql-content
 #### Context Declarations
 {: #context-declarations}
 
-CQL supports a `context` declaration that allows expressions to be evaluated with respect to a particular context, as defined by the data model being used. For FHIR-based models, the most common context is the `Patient` context, which is roughly analogous to the `Patient` compartment, but the FHIR ModelInfo defines a context for each `ComparmentDefinition` in the base specification.
+CQL supports a `context` declaration that allows expressions to be evaluated with respect to a particular context, as defined by the data model being used. For FHIR-based models, the most common context is the `Patient` context, which is roughly analogous to the `Patient` compartment, but the FHIR ModelInfo defines a context for each `CompartmentDefinition` in the base specification.
 
 **Conformance Requirement 2.5.1 (Context Declarations):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-5-1)
 {: #conformance-requirement-2-5-1}
@@ -163,10 +163,11 @@ CQL supports a `context` declaration that allows expressions to be evaluated wit
 1. Libraries that use FHIR-based models **SHALL** specify at most one context declaration
 2. If present, the context declaration **SHALL** be the first statement declaration in the library (i.e. the first declaration after the library declaration and any usings, includes, code systems, value sets, codes, concepts, and parameters).
 3. If not specified, the context is determined by
-    * The default context, as specified by the first using declaration
-    * The `unfiltered` context, indicating that expressions in the library are not expressed from the perspective of a particular context
+    * The default context, as specified by the first using declaration that defines a default context
+    * The `Unfiltered` context, indicating that expressions in the library are not expressed from the perspective of a particular context
+4. When multiple models are in use, the context declaration resolves to the first matching context reference in the order of the using declarations.
 
-For more information, see the [Retrieve Context](https://cql.hl7.org/02-authorsguide.html#retrieve-context) discussion in the CQL specification.
+For more information, see the [Retrieve Context](https://cql.hl7.org/02-authorsguide.html#retrieve-context) discussion in the CQL specification, as well as [Conformance Requirement 4.1 (Library Resources)](conformance.html#conformance-requirement-4-1).
 
 ### Code Systems
 {: #code-systems}
@@ -594,18 +595,4 @@ define "Valid Encounters During Measurement Period":
 define fluent function stayTimeInMinutes(encounter "Encounter"):
     duration in minutes of encounter.period
 ```
-
-### Context Declarations
-{: #context-declarations}
-
-Context declarations are used in CQL to specify the [Retrieve Context](https://cql.hl7.org/02-authorsguide.html#retrieve-context) for the expression and function declarations that follow in the library. However, to simplify implementation usage, libraries for use in CQL with FHIR only use one context decalaration:
-
-**Conformance Requirement 2.17 (Context Declarations):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-17)
-{: #conformance-requirement-2-17}
-
-1. CQL libraries used with FHIR **SHALL** have at most one context declaration
-2. Context declarations for use in FHIR **SHALL** reference a FHIR resource type, or be `Unfiltered`
-3. Context declarations in CQL libraries used with FHIR **SHALL** appear before any expression or function declarations in the library
-
-See [Conformance Requirement 4.1 (Library Resources)](conformance.html#conformance-requirement-4-1)
 
