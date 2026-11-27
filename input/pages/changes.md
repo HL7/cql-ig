@@ -6,6 +6,10 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 ### STU3 Publication (version 3.0.0)
 
+#### Compatible, Substantive Changes
+
+* [FHIR-59708](https://jira.hl7.org/browse/FHIR-59708): Added prevalencePeriod, relevantDate, and relevantPeriod functions for Condition and AllergyIntolerance to FHIRCommon, and deprecated prevalenceInterval
+
 #### Non-Substantive Changes
 
 * QA: Versioned FHIRHelpers as 4.0.2 (rather than 4.0.2-ballot), and clarified that 4.0.2 supersedes the FHIRHelpers content built in to the CQL-to-ELM translator, and that applications that do not need the `getValue()` functions may continue to use 4.0.1 ([here](using-modelinfo.html))
