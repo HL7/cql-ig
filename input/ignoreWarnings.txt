@@ -18,7 +18,7 @@ INFORMATION: ValueSet/selectivity-form: ValueSet.extension[3].value.ofType(code)
 INFORMATION: ValueSet/selectivity-inclusivity: ValueSet.extension[3].value.ofType(code): Reference to draft CodeSystem http://hl7.org/fhir/CodeSystem/knowledge-representation-level|5.0.0
 
 # 03: Accepted references to experimental content, these are examples, so intentionally marked experimental
-%Reference to experimental CodeSystem http://hl7.org/fhir/uv/cql/CodeSystem/example|3.0.0-ballot
+%Reference to experimental CodeSystem http://hl7.org/fhir/uv/cql/CodeSystem/example|3.0.0
 
 # 04: This structure definition is not a conformance artifact in this ig, it is an example
 WARNING: StructureDefinition.where(url = 'http://hl7.org/fhir/uv/cql/StructureDefinition/cql-dangersigns-profile-example'): The Implementation Guide contains no examples for this profile

@@ -6,7 +6,7 @@
  https://github.com/cqframework/clinical_quality_language/wiki/FHIRHelpers
 @allowFluent: true
 */
-library FHIRHelpers version '4.0.2-ballot'
+library FHIRHelpers version '4.0.2'
 
 using FHIR version '4.0.1'
 

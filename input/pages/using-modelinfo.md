@@ -25,10 +25,10 @@ To facilitate comparison by authors, these primitives can be implicitly converte
 To make use of these implicit conversions within a CQL library, include the FHIRHelpers library:
 
 ```cql
-include hl7.fhir.uv.cql.FHIRHelpers version '4.0.1'
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2'
 ```
 
-> NOTE: Previous versions of the FHIRHelpers library were included A) as embedded resources in the CQL-to-ELM translator (referenced without a namespace and the version `4.0.1`), as well as B) in the CQFramework Common implementation guide (referenced with the namespace `fhir.cqf.common` and the version `4.0.1`). In both these cases, the content is the same as what is now published in this implementation guide, with the namespace `hl7.fhir.uv.cql` and the version `4.0.1`. Note that the version here is explicitly aligned with the FHIR specification version, because the FHIRHelpers library is generated as part of the process of constructing the model information and so is cohesively tied to the FHIR specification version.
+> NOTE: Previous versions of the FHIRHelpers library were included A) as embedded resources in the CQL-to-ELM translator (referenced without a namespace and the version `4.0.1`), as well as B) in the CQFramework Common implementation guide (referenced with the namespace `fhir.cqf.common` and the version `4.0.1`). This implementation guide publishes FHIRHelpers with the namespace `hl7.fhir.uv.cql` and the version `4.0.2`, which supersedes both of those versions, including the content built in to the CQL-to-ELM translator. Although earlier versions of FHIRHelpers used the FHIR specification version (because the library is generated as part of constructing the model information), the version `4.0.2` is used to explicitly give this library a new version that does not clash with any published version of the FHIR specification. Because version `4.0.2` is backwards-compatible with version `4.0.1`, applications that do not need the `getValue()` functions introduced in version `4.0.2` may continue to use version `4.0.1`.
 
 #### ModelInfo Libraries
 

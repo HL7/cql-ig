@@ -10,7 +10,7 @@
       "system": "http://example.org/fhir/cqi/ecqm/Library/Identifier",
       "value": "EXMLogic"
     } ],
-    "version": "3.0.0-ballot",
+    "version": "3.0.0",
     "name": "EXMLogicModuleDefinition",
     "title": "Example Logic Library - Module Definition",
     "status": "active",
@@ -43,7 +43,7 @@
     }, {
       "type": "depends-on",
       "display": "Library FHIRHelpers",
-      "resource": "http://hl7.org/fhir/uv/cql/Library/FHIRHelpers|3.0.0-ballot"
+      "resource": "http://hl7.org/fhir/uv/cql/Library/FHIRHelpers|4.0.2"
     }, {
       "type": "depends-on",
       "display": "Code system Diagnosis Role",

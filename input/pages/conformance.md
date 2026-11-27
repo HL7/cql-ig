@@ -1119,9 +1119,9 @@ Although query patterns are primarily used to satisfy a data requirement for a s
 1. Libraries used in computable artifacts **SHALL** use the `relatedArtifact` element to identify includes, code systems, value sets, and data models used by the CQL library:
 
 |Dependency|RelatedArtifact representation|
-|Data Model (using declaration)|`depends-on` with `url` of the ModelInfo Library (e.g. `http://hl7.org/fhir/Library/FHIR-ModelInfo|4.0.1`)|
-|Library (include declaration)|`depends-on` with `url` of the Library (e.g. `http://hl7.org/fhir/Library/FHIRHelpers|4.0.1`)|
-|Code System|`depends-on` with `url` of the CodeSystem (e.g. `http://loing.org`)|
+|Data Model (using declaration)|`depends-on` with `url` of the ModelInfo Library (e.g. `http://hl7.org/fhir/uv/cql/Library/FHIR-ModelInfo|4.0.1`)|
+|Library (include declaration)|`depends-on` with `url` of the Library (e.g. `http://hl7.org/fhir/uv/cql/Library/FHIRHelpers|4.0.2`)|
+|Code System|`depends-on` with `url` of the CodeSystem (e.g. `http://loinc.org`)|
 |Value Set|`depends-on` with `url` of the ValueSet (e.g. `http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1116.89`)|
 {: .grid }
 
