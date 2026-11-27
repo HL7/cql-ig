@@ -182,6 +182,21 @@ define _24_TestIsEncounterDiagnosis:
         and C.isEncounterDiagnosis()
   )
 
+//* _24A_ define fluent function assertedDate(condition FHIR.Condition):
+define _24A_TestAssertedDate1:
+  exists (
+    [Condition] C
+      where C.id = 'asserted-example'
+        and C.assertedDate() = @2010-03-01T09:00:00+00:00
+  )
+
+define _24A_TestAssertedDate2:
+  exists (
+    [Condition] C
+      where C.id = 'example'
+        and C.assertedDate() is null
+  )
+
 //* _25_ define fluent function abatementInterval(condition Condition):
 define _25_TestAbatementInterval:
   exists (
@@ -196,7 +211,80 @@ define _26_TestPrevalenceInterval:
     [Condition] C
       where C.id = 'example'
        and C.prevalenceInterval() = Interval[@2012-05-24T00:00:00+00:00, null]
-  ) 
+  )
+
+//* _26A_ define fluent function prevalencePeriod(condition Condition):
+// Condition/example is active with no abatement, so the period is ongoing (closed, null end)
+define _26A_TestPrevalencePeriod:
+  exists (
+    [Condition] C
+      where C.id = 'example'
+       and C.prevalencePeriod() = Interval[@2012-05-24T00:00:00+00:00, null]
+  )
+
+//* _26B_ define function Period(start System.DateTime, end System.DateTime, isActive System.Boolean):
+define _26B_TestPeriodInactive:
+  FHIRCommon.Period(@2024-01-01T, @2024-02-01T, false) = Interval[@2024-01-01T, @2024-02-01T]
+
+// An active period ignores the given end and is ongoing (closed, null end)
+define _26B_TestPeriodActive:
+  end of FHIRCommon.Period(@2024-01-01T, @2024-02-01T, true) = maximum DateTime
+
+define _26B_TestPeriodActiveNoEnd:
+  end of FHIRCommon.Period(@2024-01-01T, null, true) = maximum DateTime
+
+// An inactive period with no end has an unknown ending boundary (open, null end)
+define _26B_TestPeriodInactiveNoEnd:
+  (FHIRCommon.Period(@2024-01-01T, null, false)) P
+    return start of P = @2024-01-01T
+      and P.highClosed is false
+      and end of P is null
+
+//* _26C_ define fluent function relevantDate(condition FHIR.Condition):
+define _26C_TestRelevantDate1:
+  exists (
+    [Condition] C
+      where C.id = 'example'
+        and C.relevantDate() = @2012-05-24T00:00:00+00:00
+  )
+
+define _26C_TestRelevantDate2:
+  exists (
+    [Condition] C
+      where C.id = 'hc1'
+        and C.relevantDate() = @2007-12-14T
+  )
+
+// Condition/asserted-example has no onset, so the relevant date is the asserted date (which takes precedence over the later recorded date)
+define _26C_TestRelevantDate3:
+  exists (
+    [Condition] C
+      where C.id = 'asserted-example'
+        and C.relevantDate() = @2010-03-01T09:00:00+00:00
+  )
+
+//* _26D_ define fluent function relevantPeriod(condition FHIR.Condition):
+define _26D_TestRelevantPeriod1:
+  exists (
+    [Condition] C
+      where C.id = 'example'
+        and C.relevantPeriod() = Interval[@2012-05-24T00:00:00+00:00, null]
+  )
+
+define _26D_TestRelevantPeriod2:
+  exists (
+    [Condition] C
+      where C.id = 'hc1'
+        and start of C.relevantPeriod() = @2007-12-14T
+        and end of C.relevantPeriod() = maximum DateTime
+  )
+
+define _26D_TestRelevantPeriod3:
+  exists (
+    [Condition] C
+      where C.id = 'asserted-example'
+        and C.relevantPeriod() = Interval[@2010-03-01T09:00:00+00:00, null]
+  )
 
 //* _27_ define fluent function isActive(condition FHIR.Condition):
 define _27_TestIsActive:
@@ -319,6 +407,21 @@ define _38B_TestResolutionAge:
         and A.resolutionAge() is not null
   )
 
+//* _38BA_ define fluent function assertedDate(allergyIntolerance FHIR.AllergyIntolerance):
+define _38BA_TestAssertedDate1:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'asserted-example'
+        and A.assertedDate() = @2013-06-01T08:00:00+00:00
+  )
+
+define _38BA_TestAssertedDate2:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'example'
+        and A.assertedDate() is null
+  )
+
 //* _38C_ define fluent function abatementInterval(allergyIntolerance AllergyIntolerance):
 define _38C_TestAbatementInterval:
   exists (
@@ -333,6 +436,70 @@ define _38D_TestPrevalenceInterval:
     [AllergyIntolerance] A
       where A.id = 'example'
         and A.prevalenceInterval() starts before @2015
+  )
+
+//* _38E_ define fluent function prevalencePeriod(allergyIntolerance AllergyIntolerance):
+// AllergyIntolerance/example is active with onset 2004 and no abatement, so the period is ongoing
+define _38E_TestPrevalencePeriod:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'example'
+        and A.prevalencePeriod() starts before @2015
+        and end of A.prevalencePeriod() = maximum DateTime
+  )
+
+//* _38F_ define fluent function relevantDate(allergyIntolerance FHIR.AllergyIntolerance):
+// AllergyIntolerance/example has an onset, so the relevant date is the onset
+define _38F_TestRelevantDate1:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'example'
+        and A.relevantDate() = @2004T
+  )
+
+// AllergyIntolerance/example-refuted has no onset or asserted date, so the relevant date is the recorded date
+define _38F_TestRelevantDate2:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'example-refuted'
+        and A.relevantDate() = @2014-10-09T14:58:00+11:00
+  )
+
+// AllergyIntolerance/asserted-example has no onset, so the relevant date is the asserted date (which takes precedence over the later recorded date)
+define _38F_TestRelevantDate3:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'asserted-example'
+        and A.relevantDate() = @2013-06-01T08:00:00+00:00
+  )
+
+//* _38G_ define fluent function relevantPeriod(allergyIntolerance FHIR.AllergyIntolerance):
+define _38G_TestRelevantPeriod1:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'example'
+        and start of A.relevantPeriod() = @2004T
+        and end of A.relevantPeriod() = maximum DateTime
+  )
+
+// AllergyIntolerance/example-refuted is inactive with no abatement, so the ending boundary is unknown (open, null end)
+define _38G_TestRelevantPeriod2:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'example-refuted'
+        and start of A.relevantPeriod() = @2014-10-09T14:58:00+11:00
+        and A.relevantPeriod().highClosed is false
+        and end of A.relevantPeriod() is null
+  )
+
+// AllergyIntolerance/asserted-example is inactive with no abatement, so the period starts at the asserted date with an unknown ending boundary
+define _38G_TestRelevantPeriod3:
+  exists (
+    [AllergyIntolerance] A
+      where A.id = 'asserted-example'
+        and start of A.relevantPeriod() = @2013-06-01T08:00:00+00:00
+        and A.relevantPeriod().highClosed is false
+        and end of A.relevantPeriod() is null
   )
 
 //* _39_ define fluent function isActive(allergyIntolerance FHIR.AllergyIntolerance):
@@ -628,6 +795,9 @@ define _76_TestToDayNumbers:
   (Interval[@2024-01-01, @2024-01-10]).toDayNumbers() = { 1, 2, 3, 4, 5, 6, 7, 8, 9 }
 
 //* _77_ define fluent function daysInPeriod(period Interval<DateTime>):
+// NOTE: This test should result in true, but daysInPeriod is returning 
+// Interval<Date> so the result of the comparison is null
+// See https://github.com/cqframework/clinical_quality_language/issues/1882
 define _77_TestDaysInPeriod:
   (Interval[@2024-01-01, @2024-01-10]).daysInPeriod() =
   {
@@ -660,3 +830,13 @@ define _77_TestDaysInPeriod:
       "dayPeriod": Interval[@2024-01-09T00:00:00.000, @2024-01-10T00:00:00.000)
     }  
   }
+
+//* _77A_ define fluent function daysInPeriod(period Interval<DateTime>):
+// This is a debug test for _77_ above, can be deleted once that issue is resolved
+define _77A_TestDaysInPeriod2:
+  (Interval[@2024-01-01, @2024-01-10]).daysInPeriod()
+
+//* _77B_ define fluent function daysInPeriod(period Interval<DateTime>):
+// This is a debug test for _77_ above, can be deleted once that issue is resolved
+define _77B_TestDaysInPeriod3:
+  (Interval[@2024-01-01T00:00:00.000, @2024-01-10T00:00:00.000]).daysInPeriod()

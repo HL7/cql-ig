@@ -512,21 +512,77 @@ define fluent function abatementInterval(condition Condition):
 
 /*
 @description: Returns an interval representing the normalized prevalence period of a given Condition resource.
-@comment: Uses the toInterval and toAbatementInterval functions to determine the widest potential interval from
+@comment: Uses the toInterval and abatementInterval functions to determine the widest potential interval from
 onset to abatement as specified in the given Condition.
+@deprecated: Use the prevalencePeriod function instead
 */
-define fluent function prevalenceInterval(condition Condition):
-if condition.clinicalStatus ~ "active"
-  or condition.clinicalStatus ~ "recurrence"
-  or condition.clinicalStatus ~ "relapse" then
-  Interval[start of condition.onset.toInterval(), end of condition.abatementInterval()]
-else
-  (end of condition.abatementInterval()) abatementDate
-    return 
-	  if abatementDate is null then
-        Interval[start of condition.onset.toInterval(), abatementDate)
-      else
-        Interval[start of condition.onset.toInterval(), abatementDate]
+define fluent function prevalenceInterval(condition FHIR.Condition):
+  Period(
+    start of condition.onset.toInterval(),
+    end of condition.abatementInterval(),
+    condition.isActive()
+  )
+
+/*
+@description: Returns the normalized prevalence period of a given Condition resource.
+@comment: Uses the toInterval and abatementInterval functions to determine the widest potential interval from
+onset to abatement as specified in the given Condition, and taking into account the status of the condition
+to determine whether the period is "active" (i.e. ongoing).
+*/
+define fluent function prevalencePeriod(condition FHIR.Condition):
+  Period(
+    start of condition.onset.toInterval(),
+    end of condition.abatementInterval(),
+    condition.isActive()
+  )
+
+/*
+@description: Returns a DateTime interval from start to end, with active (i.e. ongoing) semantics 
+as determined by the active parameter.
+@comment: The interval returned will be closed unless isActive is false and the end date is null.
+These semantics ensure that an unknown ending boundary is preserved. 
+
+Note that the CQL Interval that this function returns differs from the 
+FHIR.Period datatype in that CQL intervals may have open boundaries while 
+a FHIR.Period always has closed boundaries.
+
+As well, if isActive is true, the end date is ignored, as an "active" period is one that is ongoing.
+*/
+define function Period(start System.DateTime, end System.DateTime, isActive System.Boolean):
+  if isActive or end is not null then
+    Interval[start, if isActive then null else end]
+  else
+    Interval[start, null)
+
+/*
+@description: Relevant date for a condition, either the onset, asserted date, or recorded date, whichever is available
+@comment: This function returns the _diagnosis date_ for a given condition, which is determined by the first available date of:
+
+* earliest onset date
+* asserted date
+* recorded date
+*/
+define fluent function relevantDate(condition FHIR.Condition):
+  Coalesce(
+    start of condition.onset.toInterval(),
+    condition.assertedDate(),
+    condition.recordedDate
+  )
+
+/*
+@description: Returns the relevant period for a condition, from diagnosis date through abatement
+@comment: This function returns a date time interval from the condition diagnosis date (as determined
+using the `relevantDate()` function) through the end of the condition abatement interval (as 
+determined using the `abatementInterval()` function). The resulting interval will have an open
+ending boundary only if the condition is not active (as determined by the `isActive()` function)
+and the abatement end date is null.
+*/
+define fluent function relevantPeriod(condition FHIR.Condition):
+  Period(
+    condition.relevantDate(),
+    end of condition.abatementInterval(),
+    condition.isActive()
+  )
 
 /*
 @description: Returns true if the given condition has a clinical status of active, recurrence, or relapse
@@ -690,20 +746,60 @@ define fluent function abatementInterval(allergyIntolerance AllergyIntolerance):
         null
 
 /*
-@description: Returns an interval representing the normalized prevalence period of a given Condition resource.
-@comment: Uses the toInterval and toAbatementInterval functions to determine the widest potential interval from
-onset to abatement as specified in the given Condition.
+@description: Returns an interval representing the normalized prevalence period of a given AllergyIntolerance resource.
+@comment: Uses the toInterval and abatementInterval functions to determine the widest potential interval from
+onset to abatement as specified in the given AllergyIntolerance.
+@deprecated: Use the prevalencePeriod function instead
 */
-define fluent function prevalenceInterval(allergyIntolerance AllergyIntolerance):
-if allergyIntolerance.clinicalStatus ~ "allergy-active" then
-  Interval[start of allergyIntolerance.onset.toInterval(), end of allergyIntolerance.abatementInterval()]
-else
-  (end of allergyIntolerance.abatementInterval()) abatementDate
-    return 
-      if abatementDate is null then
-        Interval[start of allergyIntolerance.onset.toInterval(), abatementDate)
-      else
-        Interval[start of allergyIntolerance.onset.toInterval(), abatementDate]
+define fluent function prevalenceInterval(allergyIntolerance FHIR.AllergyIntolerance):
+  Period(
+    start of allergyIntolerance.onset.toInterval(),
+    end of allergyIntolerance.abatementInterval(),
+    allergyIntolerance.isActive()
+  )
+
+/*
+@description: Returns the normalized prevalence period of a given AllergyIntolerance resource.
+@comment: Uses the toInterval and abatementInterval functions to determine the widest potential interval from
+onset to abatement as specified in the given AllergyIntolerance, and taking into account the status of the allergy/
+intolerance to determine whether the period is "active" (i.e. ongoing).
+*/
+define fluent function prevalencePeriod(allergyIntolerance FHIR.AllergyIntolerance):
+  Period(
+    start of allergyIntolerance.onset.toInterval(),
+    end of allergyIntolerance.abatementInterval(),
+    allergyIntolerance.isActive()
+  )
+
+/*
+@description: Relevant date for an allergy/intolerance, either the onset, asserted date, or recorded date, whichever is available
+@comment: This function returns the _relevant date_ for a given allergy/intolerance, which is determined by the first available date of:
+
+* earliest onset date
+* asserted date
+* recorded date
+*/
+define fluent function relevantDate(allergyIntolerance FHIR.AllergyIntolerance):
+  Coalesce(
+    start of allergyIntolerance.onset.toInterval(),
+    allergyIntolerance.assertedDate(),
+    allergyIntolerance.recordedDate
+  )
+
+/*
+@description: Returns the relevant period for an allergy/intolerance, from relevant date through abatement
+@comment: This function returns a date time interval from the allergy/intolerance relevant date (as determined
+using the `relevantDate()` function) through the end of the allergy/intolerance abatement interval (as 
+determined using the `abatementInterval()` function). The resulting interval will have an open
+ending boundary only if the allergy/intolerance is not active (as determined by the `isActive()` function)
+and the abatement end date is null.
+*/
+define fluent function relevantPeriod(allergyIntolerance FHIR.AllergyIntolerance):
+  Period(
+    allergyIntolerance.relevantDate(),
+    end of allergyIntolerance.abatementInterval(),
+    allergyIntolerance.isActive()
+  )
 
 /*
 @description: Returns true if the given allergy has a clinical status of active
