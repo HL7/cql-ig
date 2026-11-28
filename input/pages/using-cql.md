@@ -391,8 +391,9 @@ When direct-reference codes are used within knowledge artifacts, if the artifact
 For example, the `"Venous foot pump, device (physical object)"` code declaration could be represented in the narrative HTML for a library resource as:
 
 ```html
-code "Venous foot pump, device (physical object)":  '442023007' from "SNOMEDCT" display Venous foot pump, device (physical object)"
+code "Venous foot pump, device (physical object)": '442023007' from "SNOMED CT" display 'Venous foot pump, device (physical object)'
 ```
+{:.modified-content}
 
 ### UCUM Best Practices
 {: #ucum-best-practices}
