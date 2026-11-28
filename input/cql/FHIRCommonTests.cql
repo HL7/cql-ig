@@ -33,12 +33,48 @@ define _02_TestHasStart1:
 define _02_TestHasStart2:
   Patient.name.where(use = 'maiden').single().period.hasStart() is false
 
+define _02_TestHasStartClosed:
+  Interval[@2020-01-01T, @2020-12-31T].hasStart() is true
+
+define _02_TestHasStartOpen:
+  Interval(@2019-12-31T, @2020-12-31T].hasStart() is true
+
+define _02_TestHasStartClosedNull:
+  Interval[null, @2020-12-31T].hasStart() is false
+
+define _02_TestHasStartOpenNull:
+  Interval(null, @2020-12-31T].hasStart() is false
+
+define _02_TestHasStartMinimum:
+  Interval[minimum DateTime, @2020-12-31T].hasStart() is false
+
+define _02_TestHasStartNullPeriod:
+  (null as Interval<DateTime>).hasStart() is false
+
 //* _03_ define fluent function hasEnd(period Interval<DateTime>):
 define _03_TestHasEnd1:
   Patient.identifier.where(use = 'usual').single().period.hasEnd() is false
 
 define _03_TestHasEnd2:
   Patient.name.where(use = 'maiden').single().period.hasEnd() is true
+
+define _03_TestHasEndClosed:
+  Interval[@2020-01-01T, @2020-12-31T].hasEnd() is true
+
+define _03_TestHasEndOpen:
+  Interval[@2020-01-01T, @2021-01-01T).hasEnd() is true
+
+define _03_TestHasEndClosedNull:
+  Interval[@2020-01-01T, null].hasEnd() is false
+
+define _03_TestHasEndOpenNull:
+  Interval[@2020-01-01T, null).hasEnd() is false
+
+define _03_TestHasEndMaximum:
+  Interval[@2020-01-01T, maximum DateTime].hasEnd() is false
+
+define _03_TestHasEndNullPeriod:
+  (null as Interval<DateTime>).hasEnd() is false
 
 //* _04_ define fluent function latest(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.Age, FHIR.Range> ):
 define private _04_TestLatest1:

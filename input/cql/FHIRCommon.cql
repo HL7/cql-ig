@@ -240,20 +240,21 @@ define fluent function toInterval(choice Choice<FHIR.date, FHIR.dateTime, FHIR.P
 
 /*
 @description: Given an interval, return true if the interval has a starting boundary specified
-(i.e. the start of the interval is not null and not the minimum DateTime value)
+(i.e. the starting boundary of the interval is not null, and the start of the interval is not the minimum DateTime value)
 */
 define fluent function hasStart(period Interval<DateTime>):
-  not ( start of period is null
+  not (
+    period.low is null
       or start of period = minimum DateTime
   )
 
 /*
 @description: Given an interval, returns true if the interval has an ending boundary specified
-(i.e. the end of the interval is not null and not the maximum DateTime value)
+(i.e. the ending boundary of the interval is not null, and the end of the interval is not the maximum DateTime value)
 */
 define fluent function hasEnd(period Interval<DateTime>):
   not (
-    end of period is null
+    period.high is null
       or end of period = maximum DateTime
   )
 
