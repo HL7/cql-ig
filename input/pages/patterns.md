@@ -244,13 +244,14 @@ A key modifier element that must be considered for any FHIR resource is [`implic
 ```cql
 define fluent function checkImplicitRules(resource Resource, knownImplicitRules String):
   Message(
-    resource, 
-    resource.imiplicitRules !~ knownImplicitRules, 
-    'implicit-rules-check', 
-    'Error', 
-    'Implicit rules check failed for resource ' + resource.resourceType + '\' + resource.id
+    resource,
+    resource.implicitRules is not null and resource.implicitRules !~ knownImplicitRules,
+    'implicit-rules-check',
+    'Error',
+    'Implicit rules check failed for resource ' + resource.id
   )
 ```
+{:.modified-content}
 
 See [Errors and Messages](architectural-guidance.html#errors-and-messages) for guidance on the use of the `Message` operator, and on how errors and messages surface when artifacts are evaluated.
 {:.new-content}
