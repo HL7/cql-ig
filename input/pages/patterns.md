@@ -901,7 +901,8 @@ The other three approaches make use of structures such as PlanDefinition, Reques
 
 The [HL7 Cross-Paradigm Specification: Representing Negatives](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=592) provides guidance and best practices for the representation of pertinent negatives and other negative semantics in clinical information. The following sections describe how these best practices may be represented in FHIR resources and profiles, as well as guidance for accessing negated information in CQL.
 
-For an example of a set of profiles following these best practices to support the representation of negation in FHIR, see the [Negation](https://hl7.org/fhir/us/qicore/negation.html) profiles in QI-Core. 
+For an example of a set of profiles following these best practices to support the representation of negation in FHIR, see the [negation profiles](https://fhir.org/guides/onc/us-quality-core/0.5.0/en/negation.html) in US Quality Core. 
+{:.modified-content}
 
 In summary, negation statements typically cover three different use cases:
 
