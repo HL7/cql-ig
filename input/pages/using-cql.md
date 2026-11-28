@@ -660,7 +660,11 @@ define "Valid Encounters During Measurement Period":
     "Valid Encounters" QualifyingEncounter
         where QualifyingEncounter.period during "Measurement Period"
 
-define fluent function stayTimeInMinutes(encounter "Encounter"):
+define fluent function stayTimeInMinutes(encounter Encounter):
     duration in minutes of encounter.period
 ```
+{:.modified-content}
+
+> NOTE: Identifiers in CQL are case-sensitive, so names that differ only in case are different identifiers. In the example above, the argument name `encounter` is a different identifier from the `Encounter` type introduced by the FHIR model, so its use does not result in name hiding, and is consistent with the best practice that aliases and argument names not be named the same as other identifiers in the scope of the artifact.
+{:.new-content}
 

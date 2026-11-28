@@ -31,6 +31,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-59057](https://jira.hl7.org/browse/FHIR-59057): Clarified that because identifiers are case-sensitive in CQL, alias and argument names that differ from other identifiers only in case do not result in name hiding, and corrected the quoted data type name in the example ([here](using-cql.html#aliases-and-argument-names))
 * [FHIR-59096](https://jira.hl7.org/browse/FHIR-59096): Added an end-to-end [Worked Example](worked-example.html) connecting the ANC cohort examples, from the CQL library and its Library resource, through the cohort definition, its data requirements and FHIR query patterns, and a Group/$evaluate request, to the cohort result and a Library/$evaluate result; added a Measurement Period parameter and version to the ANCCohort example library
 * [FHIR-59056](https://jira.hl7.org/browse/FHIR-59056): Clarified when library-level identifiers should be quoted identifiers, and noted that library-level identifiers become parameter names when a library is used in a FHIR operation such as Library/$evaluate ([here](using-cql.html#library-level-identifiers))
 * [FHIR-59098](https://jira.hl7.org/browse/FHIR-59098): Added an Authoring for Retrievability section describing how authoring choices affect the coverage of the FHIR query patterns for an artifact's data requirements, cross-linked from FHIR Query Patterns ([here](patterns.html#authoring-for-retrievability))
