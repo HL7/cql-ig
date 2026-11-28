@@ -27,6 +27,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-59063](https://jira.hl7.org/browse/FHIR-59063): Added the CQL 2.0 `~contains` operator and the FHIRCommon `includesCode` function as alternatives for testing multi-cardinality CodeableConcept elements against a direct-reference code ([here](patterns.html#codeableconcept))
 * [FHIR-59060](https://jira.hl7.org/browse/FHIR-59060): Corrected a typo in the Extensions pattern discussion ([here](patterns.html#extensions))
 * [FHIR-59221](https://jira.hl7.org/browse/FHIR-59221): Reworked the polymorphic elements query pattern example so that the query patterns do not overlap, and added guidance on avoiding redundant query patterns ([here](conformance.html#multiple-query-patterns))
 * [FHIR-58807](https://jira.hl7.org/browse/FHIR-58807): Corrected the Library-level Identifiers example to match the definition in the Example library it references ([here](using-cql.html#library-level-identifiers))

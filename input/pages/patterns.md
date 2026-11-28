@@ -371,6 +371,23 @@ Note that this comparison only works if the element is single-cardinality. For m
 ```cql
   where exists (Condition.bodySite S where S ~ "Right Breast")
 ```
+
+In CQL 2.0, the [`~contains`](https://cql.hl7.org/09-b-cqlreference.html#equivalentcontains) operator can be used to test whether a list contains an item using equivalence semantics. Because the list of FHIR CodeableConcepts is implicitly converted to a list of CQL Concepts (using FHIRHelpers), and the CQL Code is implicitly converted to a Concept, this pattern can be expressed directly:
+{:.new-content}
+
+```cql
+  where Condition.bodySite ~contains "Right Breast"
+```
+{:.new-content}
+
+For CQL 1.5, the `includesCode` function in FHIRCommon provides the equivalent functionality (see [Terminology Functions](#terminology-functions)):
+{:.new-content}
+
+```cql
+  where Condition.bodySite.includesCode("Right Breast")
+```
+{:.new-content}
+
 #### Coding
 
 Some terminology-valued elements in FHIR use the Coding type specifically. The same comparison patterns are used for elements of this type. For value sets (e.g. `valueset "Inpatient Class"`), use `in`:
