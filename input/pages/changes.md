@@ -12,6 +12,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Compatible, Substantive Changes
 
+* [FHIR-52832](https://jira.hl7.org/browse/FHIR-52832): Added a CQL Expression Evaluation Service capability statement that supports only the $cql operation ([here](capabilities.html))
 * [FHIR-59174](https://jira.hl7.org/browse/FHIR-59174): Referenced the CQL 2.0 parameter constraint capability, and described the use of the targetConstraint extension to represent parameter constraints in the Library resource ([here](conformance.html#parameter-constraints))
 * [FHIR-59708](https://jira.hl7.org/browse/FHIR-59708): Added prevalencePeriod, relevantDate, and relevantPeriod functions for Condition and AllergyIntolerance to FHIRCommon, and deprecated prevalenceInterval
 

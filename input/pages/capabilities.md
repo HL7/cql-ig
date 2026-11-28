@@ -2,7 +2,12 @@
 
 {: #capabilities}
 
-This implementation guide defines a CQL Evaluation Service capability statement to describe the behavior expected of a FHIR service that supports CQL evaluation:
+This implementation guide defines capability statements to describe the behavior expected of a FHIR service that supports CQL evaluation:
+{:.modified-content}
 
-[**CQL Evaluation Service**](CapabilityStatement-cql-evaluation-service.html)
+[**CQL Evaluation Service**](CapabilityStatement-cql-evaluation-service.html): A service that supports the evaluation of CQL expressions using the [$cql](OperationDefinition-cql-cql.html) operation, as well as the evaluation of CQL libraries using the [Library/$evaluate](OperationDefinition-cql-library-evaluate.html) operation, together with the ability to read and search the libraries available on the server.
+{:.modified-content}
+
+[**CQL Expression Evaluation Service**](CapabilityStatement-cql-expression-evaluation-service.html): A service that supports only the evaluation of CQL expressions using the [$cql](OperationDefinition-cql-cql.html) operation. This is a subset of the CQL Evaluation Service, for services that need to support the evaluation of CQL expressions, but not CQL libraries. Any libraries included by an expression are resolved by canonical URL, either from the server, or using the `artifactEndpointConfiguration` parameter of the operation.
+{:.new-content}
 

@@ -25,6 +25,7 @@
   </contact>
   <description value="Capability statement for a service supporting CQL evaluation use cases"/>
   <kind value="requirements"/>
+  <imports value="http://hl7.org/fhir/uv/cql/CapabilityStatement/cql-expression-evaluation-service"/>
   <fhirVersion value="4.0.1"/>
   <format value="json"/>
   <format value="xml"/>
