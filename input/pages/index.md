@@ -2,7 +2,7 @@
 
 {:toc}
 
-Where possible, new content will be highlighted with green text and background, and modified content with brown text and a yellow background. Use the "Highlight changes" option in the page header to turn highlighting on or off.
+Where possible, new content will be highlighted with green text and background, and modified content with brown text and a yellow background. Use the "Highlight text changes?" option in the page header to turn highlighting on or off.
 {:.new-content}
 
 {: #using-cql-with-fhir-implementation-guide}
