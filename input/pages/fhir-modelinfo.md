@@ -7,7 +7,7 @@ This implementation guide includes the model information for the base FHIR speci
 ### Retrievable Types
 {: #retrievable-types .new-content}
 
-Retrievable types are the types that can be the subject of a retrieve expression in CQL (e.g. `[Condition]`). The following table lists the retrievable types defined in the FHIR ModelInfo, together with the base type, label, and primary code path established for each. The primary code path is the path used for terminology filtering when a retrieve does not specify a code path (e.g. `[Condition: "Diabetes"]`); where no primary code path is defined, a retrieve of that type must specify a code path in order to use a terminology filter.
+Retrievable types are the types that can be the subject of a retrieve expression in CQL. The following table lists the retrievable types defined in the ModelInfo, together with the base type, label, and primary code path established for each. The primary code path is the path used for terminology filtering when a retrieve does not specify a code path; where no primary code path is defined, a retrieve of that type must specify a code path in order to use a terminology filter.
 {:.new-content}
 
 |Class Name|Base Type|Label|Primary Code Path|
@@ -159,12 +159,12 @@ Retrievable types are the types that can be the subject of a retrieve expression
 |[ValueSet]({{site.data.fhir.path}}valueset.html)|`FHIR.DomainResource`|ValueSet||
 |[VerificationResult]({{site.data.fhir.path}}verificationresult.html)|`FHIR.DomainResource`|VerificationResult||
 |[VisionPrescription]({{site.data.fhir.path}}visionprescription.html)|`FHIR.DomainResource`|VisionPrescription||
-{: .grid .modified-content}
+{: .grid .new-content}
 
 ### Implicit Conversions
 {: #implicit-conversions .new-content}
 
-The FHIR ModelInfo declares implicit conversions from FHIR types to CQL System types, so that FHIR-typed values can be used directly in CQL expressions that expect CQL System types (e.g. comparing a `FHIR.CodeableConcept` to a CQL code using the `~` operator). Each conversion is performed by invoking the identified function in the [FHIRHelpers](Library-FHIRHelpers.html) library, so libraries that make use of these conversions must include FHIRHelpers. The following table lists the implicit conversions declared in the FHIR ModelInfo:
+The ModelInfo declares implicit conversions from model types to CQL System types, so that model-typed values can be used directly in CQL expressions that expect CQL System types. Each conversion is performed by invoking the identified function in the [FHIRHelpers](Library-FHIRHelpers.html) library, so libraries that make use of these conversions must include it. The following table lists the implicit conversions declared in the ModelInfo:
 {:.new-content}
 
 |From Type|To Type|Conversion Function|
@@ -189,13 +189,13 @@ The FHIR ModelInfo declares implicit conversions from FHIR types to CQL System t
 |Each of the [Code Types](#code-types)|`System.String`|`FHIRHelpers.ToString`|
 {: .grid .new-content}
 
-Because a conversion declared for a type also applies to the types derived from it, types that are derived from a type with a declared conversion are converted using the conversion of the base type. For example, `FHIR.code`, `FHIR.id`, and `FHIR.markdown` (derived from `FHIR.string`), `FHIR.canonical`, `FHIR.url`, `FHIR.oid`, and `FHIR.uuid` (derived from `FHIR.uri`), `FHIR.positiveInt` and `FHIR.unsignedInt` (derived from `FHIR.integer`), and `FHIR.Age`, `FHIR.Count`, `FHIR.Distance`, `FHIR.Duration`, `FHIR.MoneyQuantity`, and `FHIR.SimpleQuantity` (derived from `FHIR.Quantity`) are converted in this way.
+Because a conversion declared for a type also applies to the types derived from it, the following types are converted using the conversion of their base type: `FHIR.positiveInt`, `FHIR.unsignedInt` (derived from `FHIR.integer`); `FHIR.Age`, `FHIR.Count`, `FHIR.Distance`, `FHIR.Duration`, `FHIR.MoneyQuantity`, `FHIR.SimpleQuantity` (derived from `FHIR.Quantity`); `FHIR.code`, `FHIR.id`, `FHIR.markdown` (derived from `FHIR.string`); `FHIR.canonical`, `FHIR.oid`, `FHIR.url`, `FHIR.uuid` (derived from `FHIR.uri`).
 {:.new-content}
 
 ### Contexts
 {: #contexts .new-content}
 
-The following table lists the contexts defined in the FHIR ModelInfo. The context of a CQL library is established with a `context` declaration (e.g. `context Patient`); see [Context Declarations](using-cql.html#context-declarations).
+The following table lists the contexts defined in the ModelInfo. The context of a CQL library is established with a `context` declaration.
 {:.new-content}
 
 |Context|Context Type|Key Element|Birth Date Element|
@@ -210,7 +210,7 @@ The following table lists the contexts defined in the FHIR ModelInfo. The contex
 #### Context Relationships
 {: #context-relationships .new-content}
 
-Context relationships define how a retrievable type is related to each context, and are used to restrict the results of a retrieve to the data associated with the current context (e.g. to the Conditions for the current Patient in a library with a `Patient` context). The following table lists, for each retrievable type that defines context relationships, the element(s) that relate the type to each context.
+Context relationships define how a retrievable type is related to each context, and are used to restrict the results of a retrieve to the data associated with the current context. The following table lists, for each retrievable type that defines context relationships, the element(s) that relate the type to each context.
 {:.new-content}
 
 |Class Name|Patient|Encounter|Practitioner|RelatedPerson|Device|
@@ -226,7 +226,7 @@ Context relationships define how a retrievable type is related to each context, 
 |[CarePlan]({{site.data.fhir.path}}careplan.html)|`patient`, `performer`|`encounter`|`performer`|`performer`||
 |[CareTeam]({{site.data.fhir.path}}careteam.html)|`patient`, `member`|`encounter`|`member`|`member`||
 |[ChargeItem]({{site.data.fhir.path}}chargeitem.html)|`subject`|`context`|`enterer`, `actor`|`enterer`, `actor`|`enterer`, `actor`|
-|[Claim]({{site.data.fhir.path}}claim.html)|`patient`, `party`|`encounter`|`enterer`, `provider`, `party`, `provider`|`party`|`udi`, `udi`, `udi`, `udi`|
+|[Claim]({{site.data.fhir.path}}claim.html)|`patient`, `party`|`encounter`|`enterer`, `provider`, `party`|`party`|`udi`|
 |[ClaimResponse]({{site.data.fhir.path}}claimresponse.html)|`patient`||`requestor`|||
 |[ClinicalImpression]({{site.data.fhir.path}}clinicalimpression.html)|`subject`|`encounter`|`assessor`|||
 |[Communication]({{site.data.fhir.path}}communication.html)|`subject`, `sender`, `recipient`|`encounter`|`sender`, `recipient`|`sender`, `recipient`|`sender`, `recipient`|
@@ -246,7 +246,7 @@ Context relationships define how a retrievable type is related to each context, 
 |[Encounter]({{site.data.fhir.path}}encounter.html)|`patient`||`where(resolve() is Practitioner)`, `individual`|`individual`||
 |[EnrollmentRequest]({{site.data.fhir.path}}enrollmentrequest.html)|`candidate`|||||
 |[EpisodeOfCare]({{site.data.fhir.path}}episodeofcare.html)|`patient`||`where(resolve() is Practitioner)`|||
-|[ExplanationOfBenefit]({{site.data.fhir.path}}explanationofbenefit.html)|`patient`, `party`|`encounter`|`enterer`, `provider`, `party`, `provider`|`party`|`udi`, `udi`, `udi`, `udi`|
+|[ExplanationOfBenefit]({{site.data.fhir.path}}explanationofbenefit.html)|`patient`, `party`|`encounter`|`enterer`, `provider`, `party`|`party`|`udi`|
 |[FamilyMemberHistory]({{site.data.fhir.path}}familymemberhistory.html)|`patient`|||||
 |[Flag]({{site.data.fhir.path}}flag.html)|`patient`||`author`||`author`|
 |[Goal]({{site.data.fhir.path}}goal.html)|`patient`|||||
@@ -292,13 +292,13 @@ Context relationships define how a retrievable type is related to each context, 
 ### Non-Retrievable Types
 {: #non-retrievable-types .new-content}
 
-Non-retrievable types are the types that cannot be the subject of a retrieve expression, but may be used as the types of elements, and as the types of values in CQL expressions. The non-retrievable types of the FHIR ModelInfo are listed below in three groups: data types, backbone elements, and code types.
+Non-retrievable types cannot be the subject of a retrieve expression, but may be used as the types of elements, and as the types of values in CQL expressions.
 {:.new-content}
 
 #### Data Types
 {: #data-types .new-content}
 
-The following table lists the primitive and complex data types, as well as the abstract types, defined in the FHIR ModelInfo:
+The following table lists the primitive, complex, and abstract types defined in the ModelInfo:
 {:.new-content}
 
 |Class Name|Base Type|Label|
@@ -372,7 +372,7 @@ The following table lists the primitive and complex data types, as well as the a
 #### Backbone Elements
 {: #backbone-elements .new-content}
 
-The following table lists the types defined in the FHIR ModelInfo for the backbone elements of FHIR resources and data types. These types are named by the path of the backbone element within the resource or data type (e.g. `FHIR.Encounter.Location` is the type of the `location` element of an `Encounter`):
+The following table lists the types defined for backbone elements. These types are named by the path of the backbone element within its containing type:
 {:.new-content}
 
 |Class Name|Base Type|Label|
@@ -855,7 +855,7 @@ The following table lists the types defined in the FHIR ModelInfo for the backbo
 #### Code Types
 {: #code-types .new-content}
 
-The FHIR ModelInfo defines a type for each code-valued element with a required binding (e.g. `FHIR.EncounterStatus` is the type of the `status` element of an `Encounter`). Each of these types is implicitly converted to a `System.String` using the `FHIRHelpers.ToString` function (see [Implicit Conversions](#implicit-conversions)). The following table lists the code types defined in the FHIR ModelInfo:
+The following table lists the types defined for code-valued elements with required bindings. Each of these types is implicitly converted to a `System.String` (see [Implicit Conversions](#implicit-conversions)):
 {:.new-content}
 
 |Class Name|Base Type|Label|
