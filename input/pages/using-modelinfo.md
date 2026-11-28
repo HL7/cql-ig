@@ -68,8 +68,8 @@ There are multiple approaches to generating ModelInfo based on the profiles in a
     3. `baseType` is set to the qualified name of the class corresponding to the `baseDefinition`
     4. `identifier` is set to the canonical `url` of the StructureDefinition
     5. `label` is set to the `title` of the StructureDefinition (unless overridden by the cqf-modelInfo-label extension)
-    6. `retrievable` is set to `true` (unless overridden by the cqf-modelInfo-isRetrievable extension)
-    7. `primaryCodePath` is set based on the cqf-modelInfo-primaryCodePath extenssion
+    6. {:.modified-content} `retrievable` is set to `true`, unless overridden by the cqf-modelInfo-isRetrievable extension, or the `kind` of the StructureDefinition is not `resource` (i.e. profiles of complex or primitive types are not retrievable, because they do not describe FHIR resources)
+    7. {:.modified-content} `primaryCodePath` is set based on the cqf-modelInfo-primaryCodePath extension
 
 For example, processing the US Core 7.0.0 implementation guide produces a ModelInfo with a ClassInfo for the EncounterProfile:
 
@@ -99,8 +99,8 @@ This approach has been used for artifacts authored with USCore and QICore versio
     3. `baseType` is set to the qualified name of the class corresponding to the `type` (as opposed to the `baseDefinition` used for Derived ModelInfo)
     4. `identifier` is set to the canonical `url` of the StructureDefinition
     5. `label` is set to the `title` of the StructureDefinition (unless overridden by the cqf-modelInfo-label extension)
-    6. `retrievable` is set to `true` (unless overridden by the cqf-modelInfo-isRetrievable extension)
-    7. `primaryCodePath` is set based on the cqf-modelInfo-primaryCodePath extenssion
+    6. {:.modified-content} `retrievable` is set to `true`, unless overridden by the cqf-modelInfo-isRetrievable extension, or the `kind` of the StructureDefinition is not `resource` (i.e. profiles of complex or primitive types are not retrievable, because they do not describe FHIR resources)
+    7. {:.modified-content} `primaryCodePath` is set based on the cqf-modelInfo-primaryCodePath extension
 2. FHIR Primitive types are mapped to CQL types according to the [FHIR Type Mapping](conformance.html#fhir-type-mapping) section.
 3. Extensions and slices defined in profiles are represented as first-class elements in the ClassInfo. Specifically, ClassInfo structures are created with elements as defined by the slice or extension definitions.
     1. For slices, a new ClassInfo is created derived from the ClassInfo corresponding to the element being sliced, and named based on the `sliceName` element of the slice definition. An element of this type and named with the `sliceName` is then added to the containing ClassInfo.
