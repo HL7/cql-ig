@@ -502,12 +502,15 @@ For example:
 define "Blood Pressure Observations Within 30 Days":
   [Observation: "Blood Pressure"] O
     where O.status = 'final'
-      and O.toInterval() starts 30 days or less before Today()
+      and O.effective.toInterval() starts 30 days or less before Today()
 ```
+{:.modified-content}
 
-Snippet 2-8: Expression definition from [CQLExample.cql](Library-CQLExample.html#cql-content).
+Snippet 2-8: Expression definition from [Example.cql](Library-Example.html#cql-content).
+{:.modified-content}
 
-`"Blood Glucose Observations"` is the library-level identifier in this example.
+`"Blood Pressure Observations Within 30 Days"` is the library-level identifier in this example.
+{:.modified-content}
 
 #### Fluent Functions
 {: #fluent-functions}
@@ -541,8 +544,9 @@ For example:
 define "Flexible Sigmoidoscopy Performed":
   [Procedure: "Flexible Sigmoidoscopy"] FlexibleSigmoidoscopy
     where FlexibleSigmoidoscopy.status = 'completed'
-      and FlexibleSigmoidoscopy.performed ends 5 years or less on or before end of "Measurement Period"
+      and FlexibleSigmoidoscopy.performed.toInterval() ends 5 years or less on or before end of "Measurement Period"
 ```
+{:.modified-content}
 
 Snippet 2-9: Expression definition from [Example.cql](Library-Example.html#cql-content).
 
