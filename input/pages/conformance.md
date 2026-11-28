@@ -948,6 +948,144 @@ And the resulting data requirements:
   ]
 ```
 
+##### Expression Selectivity
+{: #expression-selectivity .new-content}
+
+Data requirements describe all the data an artifact may use, and the `cqf-isSelective` extension can identify individual data requirements that are likely to be selective. However, neither indicates how the data requirements combine to determine the result of a particular expression. When evaluating an expression over a population, such as the membership criteria of a [cohort definition](cohort-definitions.html), knowing how the data requirements combine allows an evaluating system to determine which subjects could possibly satisfy the expression, and to evaluate the expression only for those subjects, rather than for every potential subject.
+{:.new-content}
+
+The [`cql-selectivity`](StructureDefinition-cql-selectivity.html) extension **MAY** be used on a Library (such as the module definition Library returned by the `$data-requirements` operation) to describe the selectivity of a set of data requirements with respect to a particular expression of the library, identified by the `expressionIdentifier`. The selectivity is expressed as a set of clauses, each consisting of one or more terms, where each term is a data requirement, interpreted as "the subject has data that satisfies this data requirement":
+{:.new-content}
+
+* {:.new-content} The `form` indicates how the clauses and terms are combined. In a `conjunctive` selectivity (Conjunctive Normal Form), the clauses are joined with _and_, and the terms of each clause are joined with _or_. In a `disjunctive` selectivity (Disjunctive Normal Form), the clauses are joined with _or_, and the terms of each clause are joined with _and_.
+* {:.new-content} The `coverage` indicates how completely the selectivity describes the expression: `total` means the selectivity completely describes the expression (i.e. all the criteria of the expression are represented by the terms), `partial` means the expression includes criteria that are not represented by the terms, and `non` means the selectivity of the expression could not be determined.
+* {:.new-content} The `inclusivity` indicates whether the expression is a positive existence test (`inclusion`), such that subjects that satisfy the expression are those that have the data described by the selectivity, or a negative existence test (`exclusion`), such that subjects that satisfy the expression are those that do not have the data described by the selectivity, or whether this cannot be determined (`indeterminate`).
+
+For an `inclusion` selectivity, an evaluating system can determine the candidate subjects for the expression by finding the subjects with data that satisfies each term, and combining them according to the form of the selectivity (for a `conjunctive` selectivity, the intersection over the clauses of the union over the terms of each clause, and for a `disjunctive` selectivity, the union over the clauses of the intersection over the terms of each clause). Only the candidate subjects can satisfy the expression, so the expression only needs to be evaluated for those subjects. If the coverage is `total`, the candidate subjects are exactly the subjects that satisfy the expression. For an `exclusion` selectivity, the subjects without data that satisfies the selectivity satisfy the expression, and only the subjects with such data need to be evaluated (or, if the coverage is `total`, those subjects do not satisfy the expression). A selectivity with a coverage of `non`, or an inclusivity of `indeterminate`, cannot be used to narrow the evaluation.
+{:.new-content}
+
+A selectivity **SHALL** be consistent with the expression it describes: for an `inclusion` selectivity, every subject that satisfies the expression **SHALL** satisfy the selectivity, and a coverage of `total` **SHALL** only be used when the selectivity completely describes the expression. Evaluating systems that use selectivity to narrow evaluation **SHALL** produce the same results as evaluating the expression for every potential subject.
+{:.new-content}
+
+For example, the membership criteria of the [ANC Cohort Definition](Group-ANCCohortDefinition.html) are given by the `Is Pregnancy Confirmed` expression of the [ANCCohort](Library-ANCCohort.html) library, which tests the value of the most recent resulted Observation with the `Pregnancy Confirmed` code:
+{:.new-content}
+
+```cql
+define "Is Pregnancy Confirmed":
+  ([Observation: "Pregnancy Confirmed"]).resulted().mostRecent().value as boolean
+```
+{:.new-content}
+
+Only patients with an Observation with the `Pregnancy Confirmed` code can satisfy this expression, so the selectivity has a single clause with a single term. The coverage is `partial`, because the expression also requires the most recent such Observation to be resulted and to have a value of `true`, and these criteria are not represented by the term:
+{:.new-content}
+
+```json
+{
+  "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-selectivity",
+  "extension": [ {
+    "url": "expressionIdentifier",
+    "valueString": "Is Pregnancy Confirmed"
+  }, {
+    "url": "coverage",
+    "valueCode": "partial"
+  }, {
+    "url": "inclusivity",
+    "valueCode": "inclusion"
+  }, {
+    "url": "form",
+    "valueCode": "conjunctive"
+  }, {
+    "url": "clause",
+    "extension": [ {
+      "url": "term",
+      "valueDataRequirement": {
+        "type": "Observation",
+        "codeFilter": [ {
+          "path": "code",
+          "code": [ {
+            "system": "http://hl7.org/fhir/uv/cql/CodeSystem/example",
+            "code": "ANC.B4.DE1"
+          } ]
+        } ]
+      }
+    } ]
+  } ]
+}
+```
+{:.new-content}
+
+An evaluating system can use this selectivity to evaluate the cohort definition only for the patients that have an Observation with the `Pregnancy Confirmed` code, rather than for every patient.
+{:.new-content}
+
+As another example, consider membership criteria that require a diabetes diagnosis, together with either an HbA1c or a fasting glucose laboratory test:
+{:.new-content}
+
+```cql
+define "Diabetes Cohort":
+  exists [Condition: "Diabetes"]
+    and (
+      exists [Observation: "HbA1c Laboratory Test"]
+        or exists [Observation: "Fasting Glucose Laboratory Test"]
+    )
+```
+{:.new-content}
+
+In Conjunctive Normal Form, this expression has two clauses: the first with a single term for the diabetes diagnosis, and the second with a term for each of the laboratory tests. Because the expression consists only of existence tests of the retrieves described by the terms, the coverage is `total`, so the candidate subjects determined from the selectivity are exactly the members of the cohort:
+{:.new-content}
+
+```json
+{
+  "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-selectivity",
+  "extension": [ {
+    "url": "expressionIdentifier",
+    "valueString": "Diabetes Cohort"
+  }, {
+    "url": "coverage",
+    "valueCode": "total"
+  }, {
+    "url": "inclusivity",
+    "valueCode": "inclusion"
+  }, {
+    "url": "form",
+    "valueCode": "conjunctive"
+  }, {
+    "url": "clause",
+    "extension": [ {
+      "url": "term",
+      "valueDataRequirement": {
+        "type": "Condition",
+        "codeFilter": [ {
+          "path": "code",
+          "valueSet": "http://example.org/fhir/ValueSet/diabetes"
+        } ]
+      }
+    } ]
+  }, {
+    "url": "clause",
+    "extension": [ {
+      "url": "term",
+      "valueDataRequirement": {
+        "type": "Observation",
+        "codeFilter": [ {
+          "path": "code",
+          "valueSet": "http://example.org/fhir/ValueSet/hba1c-laboratory-test"
+        } ]
+      }
+    }, {
+      "url": "term",
+      "valueDataRequirement": {
+        "type": "Observation",
+        "codeFilter": [ {
+          "path": "code",
+          "valueSet": "http://example.org/fhir/ValueSet/fasting-glucose-laboratory-test"
+        } ]
+      }
+    } ]
+  } ]
+}
+```
+{:.new-content}
+
 ##### FHIR Query Patterns
 {: #fhir-query-patterns}
 

@@ -97,6 +97,9 @@ Input parameters to the CQL are provided with the `parameters` parameter, and ar
 
 The [CQL Cohort Evaluation Service](CapabilityStatement-cql-cohort-evaluation-service.html) capability statement describes the behavior expected of a FHIR service that supports the evaluation of cohort definitions.
 
+To support performant evaluation of cohort definitions over large populations, the library used by a cohort definition can describe the selectivity of its data requirements with respect to the membership criteria, allowing an evaluating system to evaluate the membership criteria only for the subjects that could possibly satisfy them. See [Expression Selectivity](conformance.html#expression-selectivity) for more information.
+{:.new-content}
+
 **Conformance Requirement 7.2 (Evaluating Cohort Definitions):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-7-2)
 {: #conformance-requirement-7-2}
 

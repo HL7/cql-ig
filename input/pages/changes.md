@@ -12,6 +12,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Compatible, Substantive Changes
 
+* [FHIR-59099](https://jira.hl7.org/browse/FHIR-59099): Added an Expression Selectivity section documenting the use of the cql-selectivity extension to support performant evaluation of cohort definitions, and removed the erroneous `total` code from the selectivity-form code system ([here](conformance.html#expression-selectivity))
 * [FHIR-59100](https://jira.hl7.org/browse/FHIR-59100): Added a Cohort Definitions page documenting the use of CQLGroupDefinition, CQLGroupResult, Group/$evaluate, and the characteristicExpression and cql-evaluatedResource extensions, with conformance requirements for cohort definition and evaluation, added a CQL Cohort Evaluation Service capability statement, and added a context declaration to the ANCCohort example library ([here](cohort-definitions.html))
 * [FHIR-59196](https://jira.hl7.org/browse/FHIR-59196): Added a Dependency Management section and Conformance Requirement 4.8, recommending the use of a version manifest for production usage of CQL-based artifacts ([here](conformance.html#dependency-management))
 * [FHIR-59200](https://jira.hl7.org/browse/FHIR-59200): Recommended the cqf-cqlOptions extension for Library resources that include CQL, and summarized the information needed for complete computable and executable packages ([here](conformance.html#library-resources)) and ([here](using-elm.html#translation-to-elm))
