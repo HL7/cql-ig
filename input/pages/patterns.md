@@ -541,11 +541,13 @@ Retrieving resources with codes specified using these approaches can be accompli
 ```cql
 define "Antithrombotic Therapy Administered":
   [MedicationAdministration: "Antithrombotic Therapy"] AntithromboticTherapy
-    where AntithromboticTherapy.status = 'completed'
-      and AntithromboticTherapy.category ~ "Inpatient Setting"
+    where AntithromboticTherapy.isCompleted()
+      and AntithromboticTherapy.isInpatient()
 ```
+{:.modified-content}
 
-This example retrieves `MedicationAdministration` resources that have a code in the `Antithrombotic Therapy` value set, a status of `completed`, and a category of `Inpatient Setting`.
+This example retrieves `MedicationAdministration` resources that have a code in the `Antithrombotic Therapy` value set, a status of `completed`, and a category of `inpatient`. The `isCompleted()` and `isInpatient()` functions are defined in the [MedicationCommon](Library-MedicationCommon.html) library; see [Medication Patterns](patterns-medications.html).
+{:.modified-content}
 
 #### Code Options
 
@@ -572,11 +574,13 @@ When this pattern is used in FHIR resources, the CQL needs to take this into acc
 define "Antithrombotic Therapy Class Administered":
   [MedicationAdministration] Administered
     where Administered.medication.codeOptions() = "Antithrombotic Therapy".id
-      and Administered.status = 'completed'
-      and Administered.category ~ "Inpatient Setting"
+      and Administered.isCompleted()
+      and Administered.isInpatient()
 ```
+{:.modified-content}
 
-This example retrieves `MedicationAdministration` resources that use the `codeOptions` extension to specify a candidate medication in the `Antithrombotic Therapy` value set, a status of `completed`, and a category of `Inpatient Setting`.
+This example retrieves `MedicationAdministration` resources that use the `codeOptions` extension to specify a candidate medication in the `Antithrombotic Therapy` value set, a status of `completed`, and a category of `inpatient`.
+{:.modified-content}
 
 NOTE: See the FHIRCommon library for the definition of the `codeOptions()` fluent function.
 
@@ -632,9 +636,10 @@ Evidence that "Antithrombotic Therapy" (defined by a medication-specific value s
 ```cql
 define "Antithrombotic Administered":
   [MedicationAdministration: "Antithrombotic Therapy"] AntithromboticTherapy
-    where AntithromboticTherapy.status = 'completed'
-      and AntithromboticTherapy.category ~ "Inpatient Setting"
+    where AntithromboticTherapy.isCompleted()
+      and AntithromboticTherapy.isInpatient()
 ```
+{:.modified-content}
 
 #### Absence
 {: #absence}
@@ -645,10 +650,11 @@ No evidence that "Antithrombotic Therapy" medication was administered:
 define "No Antithrombotic Therapy":
   not exists (
     [MedicationAdministration: "Antithrombotic Therapy"] AntithromboticTherapy
-      where AntithromboticTherapy.status = 'completed'
-        and AntithromboticTherapy.category ~ "Inpatient Setting"
+      where AntithromboticTherapy.isCompleted()
+        and AntithromboticTherapy.isInpatient()
   )
 ```
+{:.modified-content}
 
 #### Negation Rationale
 {: #negation-rationale}
@@ -659,15 +665,17 @@ defined by a value set referenced by the clinical logic (i.e., negation rational
 ```cql
 define "Antithrombotic Not Administered":
   [MedicationAdministration: "Antithrombotic Therapy"] NotAdministered
-    where NotAdministered.status = 'not-done'
+    where NotAdministered.isNotDone()
       and NotAdministered.statusReason in "Medical Reason"
 ```
+{:.modified-content}
 
 In this example for negation rationale, the logic looks for a member of the value set "Medical Reason" as the rationale
 for not administering any of the anticoagulant and antiplatelet medications specified in the "Antithrombotic Therapy"
 value set.
 
-As discussed in the [Activity Extent](#activity-extent) section, to represent "Antithrombotic Therapy Not Administered", implementing systems can use the [`codeOptions`]({{site.data.fhir.ver.ext}}/StructureDefinition-codeOptions.html) extension on the `MedicationRequest.medication` element to reference the "Antithrombotic Therapy" value set, and set the status to `not-done`. This MedicationRequest then represents the statement that a provider did not administer any of the medications in the "Antithrombotic Therapy" value set.
+As discussed in the [Activity Extent](#activity-extent) section, to represent "Antithrombotic Therapy Not Administered", implementing systems can use the [`codeOptions`]({{site.data.fhir.ver.ext}}/StructureDefinition-codeOptions.html) extension on the `MedicationAdministration.medication` element to reference the "Antithrombotic Therapy" value set, and set the status to `not-done`. This MedicationAdministration then represents the statement that a provider did not administer any of the medications in the "Antithrombotic Therapy" value set.
+{:.modified-content}
 
 When this pattern is used in FHIR resources, the CQL needs to take this into account by looking for the `codeOptions` extension:
 
@@ -675,9 +683,10 @@ When this pattern is used in FHIR resources, the CQL needs to take this into acc
 define "Antithrombotic Class Not Administered":
   [MedicationAdministration] NotAdministered
     where NotAdministered.medication.codeOptions() = "Antithrombotic Therapy".id
-      and NotAdministered.status = 'not-done'
+      and NotAdministered.isNotDone()
       and NotAdministered.statusReason in "Medical Reason"
 ```
+{:.modified-content}
 
 To ensure both cases are accounted for, these two expressions would then be used together:
 
@@ -698,7 +707,7 @@ Evidence that "Antithrombotic Therapy" medication was prohibited for an acceptab
 ```cql
 define "Antithrombotic Therapy Prohibited":
   [MedicationRequest: "Antithrombotic Therapy"] Prohibited
-    where Prohibited.status = 'active'
+    where Prohibited.isActive()
       and Prohibited.doNotPerform is true
       and Prohibited.reasonCode in "Medical Reason"
 ```
@@ -716,7 +725,7 @@ Evidence that a proposal to administer "Antithrombotic Therapy" was rejected for
 ```cql
 define "Antithrombotic Therapy Requested":
   [MedicationRequest: "Antithrombotic Therapy"] MR
-    where MR.status = 'active'
+    where MR.isActive()
       and MR.doNotPerform is not true
 
 define "Antithrombotic Therapy Rejected":
@@ -726,6 +735,7 @@ define "Antithrombotic Therapy Rejected":
         and T.status = 'rejected'
         and T.statusReason in "Medical Reason"
 ```
+{:.modified-content}
 
 This example retrieves "Antithrombotic Therapy Requested" resources that have a fulfillment Task focused on the request, a status of `rejected`, and a statusReason in the `Medical Reason` value set.
 
@@ -737,8 +747,9 @@ Note that because a rejected task may appear on any request, whenever logic is s
 define "Antithrombotic Therapy Requested":
   [MedicationRequest: "Antithrombotic Therapy"] MR
     without [Task: Fulfill] T such that T.focus.references(MR) and T.status = 'rejected'
-    where MR.status = 'active'
+    where MR.isActive()
       and MR.doNotPerform is not true
 ```
+{:.modified-content}
 
 > NOTE: We seek comment on whether this pattern should be adopted generally. Specifically, ARE implementers using Tasks to reject orders in this way, and is the overhead of having to check that every request is not rejected worth it? Is there an alternative approach?
