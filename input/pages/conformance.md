@@ -1123,7 +1123,7 @@ Although query patterns are primarily used to satisfy a data requirement for a s
 |Library (include declaration)|`depends-on` with `url` of the Library (e.g. `http://hl7.org/fhir/uv/cql/Library/FHIRHelpers|4.0.2`)|
 |Code System|`depends-on` with `url` of the CodeSystem (e.g. `http://loinc.org`)|
 |Value Set|`depends-on` with `url` of the ValueSet (e.g. `http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1116.89`)|
-{: .grid }
+{: .grid .modified-content}
 
 #### CQL Version
 {: #cql-version}

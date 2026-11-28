@@ -33,8 +33,10 @@ Note that these conversions are performed automatically by the [CQL-to-ELM trans
 ```cql
 include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2'
 ```
+{:.modified-content}
 
 > NOTE: This STU 3 edition of the implementation guide introduces a new version of FHIRHelpers (4.0.2) that adds `getValue()` functions for all the primitive types in FHIR. This is a backwards-compatible change, but is being added to improve type inference for FHIRPath expressions that use the `getValue()` approach defined in the [FHIRPath topic of the FHIR specification](https://hl7.org/fhir/R4/fhirpath.html#functions) to access the value of FHIR primitives. Version 4.0.2 supersedes any FHIRHelpers content built in to the CQL-to-ELM translator, and is used to explicitly give the library a new version that does not clash with any published version of the FHIR specification. Applications that do not need the `getValue()` functions may continue to use version 4.0.1 (see [Using ModelInfo](using-modelinfo.html)).
+> {:.modified-content}
 
 ##### FHIRPath Representation of Primitive Values
 

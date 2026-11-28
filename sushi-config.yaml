@@ -80,6 +80,7 @@ parameters:
   apply-wg: true
   excludettl: true
   jira-code: uv-cql
+  toggle-changes: false
   path-resource:
     - input/resources
     - input/vocabulary/valueset
