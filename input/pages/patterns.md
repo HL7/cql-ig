@@ -586,6 +586,76 @@ define "Encounters Without An End":
 ```
 {:.new-content}
 
+### Temporal Accessors
+{: #temporal-accessors .new-content}
+
+The timing-valued elements of FHIR resources differ from resource to resource, both in their names (e.g. `Encounter.period`, `Procedure.performed[x]`, `Observation.effective[x]`, `ServiceRequest.occurrence[x]`) and in their types (many are choices of types). As described in [Do Not Duplicate CQL Capabilities](conventions.html#do-not-duplicate-cql-capabilities), rather than defining functions that wrap timing phrases, logic can make use of _accessor_ functions that answer the resource-specific question of which element carries the relevant time, and use CQL timing phrases for the comparison.
+{:.new-content}
+
+A _temporal accessor_ pattern applies this approach consistently across the FHIR resources, using two fluent functions defined for each resource type, similar to the `relevantPeriod`, `relevantDatetime`, and `authorDatetime` attributes of the [Quality Data Model (QDM)](https://ecqi.healthit.gov/qdm):
+{:.new-content}
+
+* {:.new-content} `relevantPeriod()`: The clinically relevant time frame for the record, as an `Interval<DateTime>` (for records that are relevant at a point in time, the interval begins and ends at that point)
+* {:.new-content} `authorDateTime()`: When the record was authored, as a `DateTime`
+
+The [FHIRCommon](Library-FHIRCommon.html) library defines these functions for the following resource types:
+{:.new-content}
+
+|Resource Type|relevantPeriod()|authorDateTime()|
+|---|---|---|
+|AllergyIntolerance|From the onset, asserted, or recorded date (see `relevantDate()`) through abatement|`recordedDate`|
+|Condition|From the onset, asserted, or recorded date (see `relevantDate()`) through abatement|`recordedDate`|
+|DiagnosticReport|`effective.toInterval()`|`issued`|
+|Encounter|`period.toInterval()`|(no corresponding element)|
+|Immunization|`occurrence.toInterval()`|`recorded`|
+|Observation|`effective.toInterval()`|`issued`|
+|Procedure|`performed.toInterval()`|(no corresponding element in R4)|
+|ServiceRequest|`occurrence.toInterval()`|`authoredOn`|
+|DeviceRequest|`occurrence.toInterval()`|`authoredOn`|
+|MedicationRequest|(not defined; the clinically relevant period depends on the dosage and dispense information, see [Medication Patterns](patterns-medications.html))|`authoredOn`|
+{: .grid .new-content}
+
+Where the `relevantPeriod()` function uses `toInterval()`, a date or dateTime value results in an interval that begins and ends at that point, and a `Timing` or `string` value results in an error (see [Interval Calculations](#interval-calculations)). The `authorDateTime()` function returns the value of the element as a `DateTime`.
+{:.new-content}
+
+With these accessors, timing criteria can be expressed consistently across resource types:
+{:.new-content}
+
+```cql
+define "Colonoscopy Performed During Measurement Period":
+  [Procedure: "Colonoscopy"] P
+    where P.status = 'completed'
+      and P.relevantPeriod() ends during "Measurement Period"
+
+define "Retinal Exam Ordered During Visit":
+  [ServiceRequest: "Diabetic Retinal Exam"] SR
+    with [Encounter: "Outpatient Visit"] E
+      such that SR.authorDateTime() during E.relevantPeriod()
+
+define "HbA1c Resulted After Visit":
+  [Observation: "HbA1c Laboratory Test"] O
+    with [Encounter: "Outpatient Visit"] E
+      such that O.relevantPeriod() starts after end of E.relevantPeriod()
+        and O.authorDateTime() 30 days or less after end of E.relevantPeriod()
+```
+{:.new-content}
+
+Note that the second example compares when a request was authored to the period of an encounter, which is a different question from when the requested service was (or is to be) performed, and that the distinction is visible in the logic.
+{:.new-content}
+
+This pattern has both advantages and disadvantages:
+{:.new-content}
+
+* {:.new-content} **Consistency:** Timing criteria are expressed the same way regardless of the resource type, and authors do not need to know the name or the types of the timing element of each resource.
+* {:.new-content} **Familiarity:** The pattern is similar to QDM, which may simplify the transition of logic, and of authors, from QDM to FHIR.
+* {:.new-content} **Visibility of decisions:** The distinction between when something happened and when it was recorded is explicit in the logic.
+* {:.new-content} **Hidden mappings:** The element that carries the time is not visible in the logic, so reviewers need to know the definition of the accessor for each resource type, and the definition may not match the intent of a particular artifact (e.g. whether the relevant period of a Condition should begin at onset or at diagnosis).
+* {:.new-content} **Not every resource has an obvious mapping:** For some resource types, such as MedicationRequest, the clinically relevant period depends on other information (e.g. dosage and dispense information), and for others there is no element corresponding to one of the accessors.
+* {:.new-content} **Retrievability:** Because the accessors are function calls, timing criteria expressed using them may not be represented as date filters in the data requirements of an artifact (see [Authoring for Retrievability](#authoring-for-retrievability)).
+
+> **STU Note:** We seek feedback on the use of the temporal accessor pattern. Specifically, are the `relevantPeriod()` and `authorDateTime()` functions defined in FHIRCommon useful for the consistent expression of timing criteria, and should they be defined for additional resource types? Are the definitions for each resource type appropriate, and what definitions should be used for resource types without an obvious mapping (such as MedicationRequest)? Do the advantages of consistency outweigh the disadvantage of the mapping not being visible in the logic?
+{:.stu-note .new-content}
+
 ### Timezone and Timezone Offset Handling
 
 In CQL generally, logic is always evaluated with an _evaluation request timestamp_ that is used to ensure consistent and deterministic behavior of expressions that involve time. In particular, the result of the `Now`, `Today`, and `TimeOfDay` functions are based on the evaluation request timestamp, so that they always return the same value within a given evaluation request, and that value is relative to the request, not to the server evaluating the logic.

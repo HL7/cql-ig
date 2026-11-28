@@ -279,6 +279,152 @@ define fluent function earliest(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.A
       else end of period
 
 /*
+ * Temporal accessors
+ */
+
+/*
+@description: Returns the clinically relevant period for the given encounter, i.e. the `period` element as an interval
+@comment: Returns the `period` element of the encounter, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(encounter FHIR.Encounter):
+  encounter.period.toInterval()
+
+/*
+@description: Returns the clinically relevant period for the given observation, i.e. the `effective` element as an interval
+@comment: Returns the `effective` element of the observation, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(observation FHIR.Observation):
+  observation.effective.toInterval()
+
+/*
+@description: Returns the clinically relevant period for the given procedure, i.e. the `performed` element as an interval
+@comment: Returns the `performed` element of the procedure, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(procedure FHIR.Procedure):
+  procedure.performed.toInterval()
+
+/*
+@description: Returns the clinically relevant period for the given diagnostic report, i.e. the `effective` element as an interval
+@comment: Returns the `effective` element of the diagnostic report, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(diagnosticReport FHIR.DiagnosticReport):
+  diagnosticReport.effective.toInterval()
+
+/*
+@description: Returns the clinically relevant period for the given immunization, i.e. the `occurrence` element as an interval
+@comment: Returns the `occurrence` element of the immunization, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(immunization FHIR.Immunization):
+  immunization.occurrence.toInterval()
+
+/*
+@description: Returns the clinically relevant period for the given service request, i.e. the `occurrence` element as an interval
+@comment: Returns the `occurrence` element of the service request, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(serviceRequest FHIR.ServiceRequest):
+  serviceRequest.occurrence.toInterval()
+
+/*
+@description: Returns the clinically relevant period for the given device request, i.e. the `occurrence` element as an interval
+@comment: Returns the `occurrence` element of the device request, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(deviceRequest FHIR.DeviceRequest):
+  deviceRequest.occurrence.toInterval()
+
+/*
+@description: Returns when the given allergy/intolerance was authored, i.e. the `recordedDate` element
+@comment: Returns the `recordedDate` element of the allergy/intolerance as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(allergyIntolerance FHIR.AllergyIntolerance):
+  allergyIntolerance.recordedDate.value
+
+/*
+@description: Returns when the given condition was authored, i.e. the `recordedDate` element
+@comment: Returns the `recordedDate` element of the condition as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(condition FHIR.Condition):
+  condition.recordedDate.value
+
+/*
+@description: Returns when the given observation was authored, i.e. the `issued` element
+@comment: Returns the `issued` element of the observation as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(observation FHIR.Observation):
+  observation.issued.value
+
+/*
+@description: Returns when the given diagnostic report was authored, i.e. the `issued` element
+@comment: Returns the `issued` element of the diagnostic report as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(diagnosticReport FHIR.DiagnosticReport):
+  diagnosticReport.issued.value
+
+/*
+@description: Returns when the given immunization was authored, i.e. the `recorded` element
+@comment: Returns the `recorded` element of the immunization as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(immunization FHIR.Immunization):
+  immunization.recorded.value
+
+/*
+@description: Returns when the given service request was authored, i.e. the `authoredOn` element
+@comment: Returns the `authoredOn` element of the service request as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(serviceRequest FHIR.ServiceRequest):
+  serviceRequest.authoredOn.value
+
+/*
+@description: Returns when the given device request was authored, i.e. the `authoredOn` element
+@comment: Returns the `authoredOn` element of the device request as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(deviceRequest FHIR.DeviceRequest):
+  deviceRequest.authoredOn.value
+
+/*
+@description: Returns when the given medication request was authored, i.e. the `authoredOn` element
+@comment: Returns the `authoredOn` element of the medication request as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(medicationRequest FHIR.MedicationRequest):
+  medicationRequest.authoredOn.value
+
+/*
 @description: Returns the resource id from the given segments of a literal reference
 @comment: If the reference is version-specific (i.e. the second-to-last segment is `_history`), the resource
 id is the segment before `_history`; otherwise, the resource id is the last segment.
@@ -665,6 +811,8 @@ using the `relevantDate()` function) through the end of the condition abatement 
 determined using the `abatementInterval()` function). The resulting interval will have an open
 ending boundary only if the condition is not active (as determined by the `isActive()` function)
 and the abatement end date is null.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */
 define fluent function relevantPeriod(condition FHIR.Condition):
   Period(
@@ -875,6 +1023,8 @@ using the `relevantDate()` function) through the end of the allergy/intolerance 
 determined using the `abatementInterval()` function). The resulting interval will have an open
 ending boundary only if the allergy/intolerance is not active (as determined by the `isActive()` function)
 and the abatement end date is null.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */
 define fluent function relevantPeriod(allergyIntolerance FHIR.AllergyIntolerance):
   Period(

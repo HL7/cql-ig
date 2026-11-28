@@ -1018,3 +1018,46 @@ define _77A_TestDaysInPeriod2:
 // This is a debug test for _77_ above, can be deleted once that issue is resolved
 define _77B_TestDaysInPeriod3:
   (Interval[@2024-01-01T00:00:00.000, @2024-01-10T00:00:00.000]).daysInPeriod()
+
+//* _78_ Temporal accessors: define fluent function relevantPeriod(...) and authorDateTime(...)
+define _78A_TestRelevantPeriodEncounter:
+  (singleton from ([Encounter] E where E.id = 'example-1')).relevantPeriod()
+    = Interval[@2015-11-01T17:00:14-05:00, @2015-11-01T18:00:14-05:00]
+
+define _78B_TestRelevantPeriodObservation:
+  (singleton from ([Observation] O where O.id = 'example')).relevantPeriod()
+      = Interval[@2013-04-02T10:30:10+01:00, @2013-04-05T10:30:10+01:00]
+    and (singleton from ([Observation] O where O.id = 'blood-glucose')).relevantPeriod()
+      = Interval[@2005-07-05T, @2005-07-05T]
+
+define _78C_TestRelevantPeriodProcedure:
+  (singleton from ([Procedure] P where P.id = 'example')).relevantPeriod()
+      = Interval[@2013-04-05T09:20:00-04:00, @2013-04-05T10:30:00-04:00]
+    and (singleton from ([Procedure] P where P.id = 'rehab')).relevantPeriod()
+      = Interval[@2002-05-23T, @2002-05-23T]
+
+define _78D_TestRelevantPeriodDiagnosticReport:
+  (singleton from ([DiagnosticReport] D where D.id = 'cbc')).relevantPeriod()
+    = Interval[@2005-07-05T, @2005-07-05T]
+
+define _78E_TestRelevantPeriodImmunization:
+  (singleton from ([Immunization] I where I.id = 'example')).relevantPeriod()
+    = Interval[@2013-01-01T, @2013-01-01T]
+
+define _78F_TestRelevantPeriodServiceRequest:
+  (singleton from ([ServiceRequest] S where S.id = 'example')).relevantPeriod()
+    = Interval[@2013-04-05T, @2013-04-05T]
+
+// DeviceRequest/negation-example has no occurrence
+define _78G_TestRelevantPeriodDeviceRequest:
+  (singleton from ([DeviceRequest] D where D.id = 'negation-example')).relevantPeriod() is null
+
+define _78H_TestAuthorDateTime:
+  (singleton from ([AllergyIntolerance] A where A.id = 'example')).authorDateTime() = @2014-10-09T14:58:00+11:00
+    and (singleton from ([Condition] C where C.id = 'example')).authorDateTime() = @2012-05-24T00:00:00+00:00
+    and (singleton from ([Observation] O where O.id = 'example')).authorDateTime() = @2013-04-03T15:30:10+01:00
+    and (singleton from ([DiagnosticReport] D where D.id = 'cbc')).authorDateTime() = @2005-07-06T11:45:33+11:00
+    and (singleton from ([Immunization] I where I.id = 'example')).authorDateTime() = @2013-01-10T
+    and (singleton from ([ServiceRequest] S where S.id = 'example')).authorDateTime() = @2013-04-04T
+    and (singleton from ([DeviceRequest] D where D.id = 'negation-example')).authorDateTime() = @2016-04-05T09:20:00-04:00
+    and (singleton from ([MedicationRequest] M where M.id = 'example')).authorDateTime() = @2015-03-25T19:32:52-05:00
