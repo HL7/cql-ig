@@ -167,6 +167,22 @@
         "mustSupport": true
       },
       {
+        "id": "Parameters.parameter.value[x].extension:isEmptyString",
+        "path": "Parameters.parameter.value[x].extension",
+        "sliceName": "isEmptyString",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://hl7.org/fhir/StructureDefinition/cqf-isEmptyString"
+            ]
+          }
+        ],
+        "mustSupport": true
+      },
+      {
         "id": "Parameters.parameter.value[x].extension:quantity-precision",
         "path": "Parameters.parameter.value[x].extension",
         "sliceName": "quantity-precision",

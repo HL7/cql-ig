@@ -50,6 +50,8 @@ define CQLQuantityExample: 10 'mg'
 define CQLRatioExample: 5 'mg' : 10 'mg'
 // String
 define CQLStringExample: 'John'
+// EmptyString
+define CQLEmptyStringExample: ''
 // Time
 define CQLTimeExample: @T10:30:00
 define CQLPartialTimeExample: @T10:30

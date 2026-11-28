@@ -86,6 +86,10 @@ The prohibition against underscores in CQL library names is required to ensure c
 5\. Tuple types **SHALL** have elements of types that can be mapped to FHIR according to this mapping.
     1. In the case of an empty tuple, the [cqf-isEmptyTuple]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-isEmptyTuple.html) extension **SHALL** be used to indicate the tuple is empty (i.e. has no elements)
 
+6\. String values **SHALL** be represented as FHIR `string` values.
+    1. In the case of an empty string, the [cqf-isEmptyString]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-isEmptyString.html) extension **SHALL** be used to indicate the string is empty, because FHIR primitive values cannot be empty
+{:.new-content}
+
 For a complete example illustrating all possible type mappings, refer to the [Type Mapping Example](Library-TypeMappingExample.html) and [Type Mapping Evaluation Result Example](Parameters-cql-typemappingexampleresult.html)
 
 The following sections illustrate some important examples of CQL expressions and results. 
@@ -325,6 +329,37 @@ For an empty tuple, the `cqf-isEmptyTuple` extension is used:
 
 As with empty lists, the extension is provided on the `value` element, and an arbitrary choice of `boolean` is selected; there is no value to provide, the result is an empty tuple, so this is just a way to provide the cqf-isEmptyTuple extension (because parameters in a FHIR Parameters resource must have a value element).
 
+##### Example: Empty Strings
+{:.new-content}
+
+FHIR primitive values cannot be empty, so for an empty string, the `cqf-isEmptyString` extension is used:
+{:.new-content}
+
+```cql
+define CQLEmptyStringExample: ''
+```
+{:.new-content}
+
+```json
+{
+  "extension": [{
+    "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
+    "valueString": "System.String"
+  }],
+  "name": "CQLEmptyStringExample",
+  "_valueString": {
+    "extension": [{
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-isEmptyString",
+      "valueBoolean": true
+    }]
+  }
+}
+```
+{:.new-content}
+
+Unlike empty lists and tuples, the type of the `value` element is `string`, the type of the value being represented; the extension indicates that the value is an empty string, rather than a missing (`null`) value.
+{:.new-content}
+
 ##### Example: BackboneElement-valued Results
 
 For expressions that result in a BackboneElement, the value is represented in the same way that a Tuple is represented:
@@ -416,7 +451,8 @@ Parts `url` and `extension` for complex extensions:
 
 ##### Example: Representing CQL Values in Extensions
 
-In addition to representation in Parameters, the FHIR Type Mapping allows CQL values to be represented using Extensions in much the same way, and using the same `data-absent-reason`, `cqf-cqlType`, `cqf-isEmptyList`, and `cqf-isEmptyTuple` extensions. For example, the following snippets illustrate the use of these extensions on the `value` component of a complex extension that is used to represent the result of evaluating a CQL expression:
+In addition to representation in Parameters, the FHIR Type Mapping allows CQL values to be represented using Extensions in much the same way, and using the same `data-absent-reason`, `cqf-cqlType`, `cqf-isEmptyList`, `cqf-isEmptyTuple`, and `cqf-isEmptyString` extensions. For example, the following snippets illustrate the use of these extensions on the `value` component of a complex extension that is used to represent the result of evaluating a CQL expression:
+{:.modified-content}
 
 Representation of a null:
 
@@ -453,6 +489,30 @@ Representation of an empty list:
     "url" : "value"
   }
 ```
+
+Representation of an empty string:
+{:.new-content}
+
+```json
+  {
+    "extension" : [
+      {
+        "url" : "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
+        "valueString" : "System.String"
+      }
+    ],
+    "url" : "value",
+    "_valueString" : {
+      "extension" : [
+        {
+          "url" : "http://hl7.org/fhir/StructureDefinition/cqf-isEmptyString",
+          "valueBoolean" : true
+        }
+      ]
+    }
+  }
+```
+{:.new-content}
 
 #### Parameters and Data Requirements
 {: #parameters-and-data-requirements}
