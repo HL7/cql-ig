@@ -333,10 +333,16 @@ When referencing terminology-valued elements within CQL, the following compariso
 * [Equal (`=`)](https://cql.hl7.org/09-b-cqlreference.html#equal-3)
 * [Equivalent (`~`)](https://cql.hl7.org/09-b-cqlreference.html#equivalent-3)
 * [In (`in`)](https://cql.hl7.org/09-b-cqlreference.html#in-valueset)
+* {:.new-content} [Equivalent In (`~in`)](https://cql.hl7.org/09-b-cqlreference.html#equivalentin-valueset) (CQL 2.0)
+* {:.new-content} [Equivalent Contains (`~contains`)](https://cql.hl7.org/09-b-cqlreference.html#equivalentcontains-valueset) (CQL 2.0)
 
 As a general rule, the equivalent (`~`) operator should be used whenever the terminology being compared is a direct-reference code, and the `in` operator should be used whenever the terminology being compared is a value set. The equal (`=`) operator should _only_ be used with code-valued elements that have a required binding.
 
-> Note that although the `contains` operator is also concerned with the concept of membership, the current version of the CQL specification does not include a terminological overload of the `contains` operator. A terminological contains operation is being considered for inclusion in the next version of CQL, but until the specification supports it, the `contains` operator should not be used with terminology-valued elements in FHIR. As a workaround, the `FHIRCommon` library defines an `includesCode` function that can be used to provide a terminological contains operation.
+CQL 2.0 introduces the equivalent in (`~in`) and equivalent contains (`~contains`) operators. For terminology, `~in` tests whether a code, concept, or list of codes is in a value set or code system (the `in` operator remains available for backwards compatibility), and `~contains` is its converse, so that `"Asthma" ~contains Condition.code` gives the same result as `Condition.code ~in "Asthma"`. For lists, `~in` and `~contains` test whether a list contains an item using equivalence semantics, so that a multi-cardinality element can be tested directly against a direct-reference code, as in `Condition.bodySite ~contains "Right Breast"` (see [CodeableConcept](#codeableconcept)).
+{:.modified-content}
+
+> Note that these operators were introduced in CQL 2.0, with trial-use status, and some engines may not yet support CQL 2.0. Artifacts that need to be evaluated by engines that support only CQL 1.5 should use the `in` operator for membership testing, and the `includesCode` function defined in the `FHIRCommon` library in place of `~contains` for lists of codes. The `contains` operator (without the `~`) does not have a terminological overload in either version, and should not be used with terminology-valued elements in FHIR.
+{:.modified-content}
 
 In some cases, logic depends on terminology transformations, such as a ConceptMap used to translate or normalize codes before they are evaluated. Because a mapping can change the results of the logic even when the logic and value sets are unchanged, such transformations are dependencies of the artifact, in the same way as the code systems and value sets it uses, and need to be declared and managed as such. See [Terminology Transformations](conformance.html#terminology-transformations) for more information.
 {:.new-content}
