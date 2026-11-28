@@ -1313,3 +1313,16 @@ For resource instances claiming to conform to profiles from this IG, Must Suppor
 * When consuming resource instances, evaluating systems **SHALL** interpret missing data elements within resource instances as data not present for the artifact.
 * Submitting and receiving systems using knowledge artifacts to perform data exchange or artifact evaluation operations **SHALL** respect the must support requirements of the profiles used by the artifact to describe the data involved in the operation.
 
+### Dependency Management
+{: #dependency-management .new-content}
+
+CQL-based artifacts depend on the code systems and value sets they reference, as well as on other artifacts such as libraries and model information. This implementation guide permits the versions of these dependencies to be specified directly in the artifact, or to be supplied externally (e.g. through expansion parameters), and when no version is specified, a terminology server will typically use the most recent version of a code system or value set that is available. Using the latest available version is acceptable during exploratory authoring, and for draft or explicitly dynamic artifacts. However, for production artifacts, such as an active quality measure, prior-authorization rule, decision support artifact, or reporting rule, it can cause the artifact to produce different results over time without any change to the CQL. This is particularly important for code systems that are updated frequently, such as CPT, which is updated annually.
+{:.new-content}
+
+To ensure predictable and stable behavior, production artifacts should identify the versions of the terminology and other artifacts they depend on, either directly, or through a referenced version manifest, as described in the [Version Manifest](https://hl7.org/fhir/uv/crmi/version-manifest.html) topic of the Canonical Resource Management Infrastructure (CRMI) implementation guide. "Latest available" should be limited to draft or explicitly dynamic artifacts, and should not be the silent default for reproducible production evaluation. In addition, evaluation results should record the code system, value set definition, and expansion versions actually resolved during evaluation.
+{:.new-content}
+
+**Conformance Requirement 4.8 (Dependency Management):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-8)
+{: #conformance-requirement-4-8 .new-content}
+
+1. {:.new-content} Production usage of CQL-based artifacts **SHOULD** make use of a version manifest, as described in the [Version Manifest](https://hl7.org/fhir/uv/crmi/version-manifest.html) topic of CRMI, to ensure predictable and stable behavior of the artifacts.
