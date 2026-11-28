@@ -116,16 +116,27 @@ The set of all CQL libraries used as part of a knowledge artifact must adhere to
 **Conformance Requirement 2.3 (Nested Libraries):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-3)
 {: #conformance-requirement-2-3}
 
-_FHIR-specific best practice and requirement (item 1):_ FHIR resources reference CQL expressions by name, qualified by the name of the library, or the alias declared with the `cqf-libraryAlias` extension. _General CQL requirement (item 2) and best practice (item 3):_ The consistent use of `called` aliases for included libraries is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_FHIR-specific best practice and requirement (item 1):_ FHIR resources reference CQL expressions by name, qualified by the name of the library, or the alias declared with the `cqf-libraryAlias` extension. _General CQL best practice (items 2 and 3):_ The consistent use of `called` aliases for included libraries is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. CQL libraries **SHOULD** be structured such that all CQL expressions referenced from a single FHIR resource are
 contained within a single library.
     * If an artifact makes use of multiple libraries, expression references in that artifact **SHALL** be qualified with the `name` of the library (i.e. `library-name.expression-identifier`), or with the `alias` of the library as specified using the `cqf-libraryAlias` extension.
-2. CQL libraries **SHALL** use a `called` clause for all included libraries
+2. {:.modified-content} CQL libraries **SHOULD** use a `called` clause for all included libraries
 3. The `called`-alias for an included library **SHOULD** be consistent for usages across libraries
 
 The recommendation that CQL libraries be structured such that all references to expressions from a FHIR artifact are to a single Library is a simplification to ensure that expression references from FHIR artifacts do not require qualified expressions (as they would if multiple libraries were referenced). However, there are valid use cases for allowing multiple libraries to be referenced, such as modular questionnaires, and dependent library references. However, when an artifact uses multiple libraries, all expressions within the artifact SHALL be qualified.
+
+If an include declaration does not have a `called` clause, the unqualified name of the included library is used as its local identifier, and declarations in the included library are referenced throughout the including library using that name. For example, given the following include declaration, declarations in FHIRCommon are referenced as `FHIRCommon."Example"` (see [Libraries](https://cql.hl7.org/03-developersguide.html#libraries) in the CQL specification):
+{:.new-content}
+
+```cql
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0'
+```
+{:.new-content}
+
+Using a `called` clause makes the local identifier explicit, and allows a shorter or more meaningful identifier to be used, which is why it is recommended.
+{:.new-content}
 
 #### Library Namespaces
 {: #library-namespaces}
