@@ -2,7 +2,7 @@
 <CapabilityStatement xmlns="http://hl7.org/fhir">
   <id value="cql-expression-evaluation-service"/>
   <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm">
-    <valueInteger value="1"/>
+    <valueInteger value="4"/>
   </extension>
   <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-wg">
     <valueCode value="cds"/>
