@@ -417,6 +417,9 @@ device (physical object)") **SHOULD** be the same as the description of the code
 conflicting with any usage or license agreements with the referenced terminologies, but can be different to allow for
 potential naming conflicts, as well as simplification of longer names when appropriate.
 
+However, where the licensing and distribution terms of the terminology publisher do not permit the descriptions of codes to be reproduced in openly distributed artifacts (for example, CPT), the local identifier, and the `display` of the code declaration, if specified, should be a locally authored label, rather than the description from the terminology.
+{:.new-content}
+
 CQL supports both version-specific and version-independent specification of and comparison to direct-reference codes. The best practice is for artifact authors to use version-independent direct-reference codes and comparisons unless there is a specific reason not to (such as the code is retired in the current version). Even in the case that version-specific direct-reference codes are required, best practice is still to use the equivalent (~) operator in CQL for the comparison (again, unless there is a specific reason to do version-specific comparison)
 
 #### Representation in Narrative
@@ -427,7 +430,16 @@ When direct-reference codes are used within knowledge artifacts, if the artifact
 * The local identifier for the code within the codesystem.
 * The external identifier for the codesystem.
 * The version of the codesystem, if specified.
-* The display value from the code system.
+* {:.modified-content} The display value from the code system, subject to the licensing and distribution terms of the terminology publisher (see below).
+
+The requirement to include the display value from the code system is subject to the licensing and distribution terms of the authoritative publisher of the terminology. Some terminologies (for example, CPT) require a license, and their terms may not permit the descriptions of codes to be reproduced in artifacts that are distributed openly. When the terms of the terminology publisher do not permit the display to be distributed with the artifact, the narrative **MAY** instead include:
+{:.new-content}
+
+* {:.new-content} A locally authored short label for the code (or a licensed display, where the terms of the terminology publisher permit), and
+* {:.new-content} An indication that the authoritative display must be resolved using an appropriately licensed terminology service.
+
+In this case, the artifact is not required to reproduce the protected descriptions of codes. Note that the code, the code system canonical URL, and the version of the code system, if specified, are still required.
+{:.new-content}
 
 For example, the `"Venous foot pump, device (physical object)"` code declaration could be represented in the narrative HTML for a library resource as:
 
@@ -435,6 +447,14 @@ For example, the `"Venous foot pump, device (physical object)"` code declaration
 code "Venous foot pump, device (physical object)": '442023007' from "SNOMED CT" display 'Venous foot pump, device (physical object)'
 ```
 {:.modified-content}
+
+For a code from a terminology whose terms do not permit the display to be distributed, such as a code from CPT declared with a locally authored label, the narrative could instead be represented as:
+{:.new-content}
+
+```html
+code "Established Patient Office Visit": '99213' from "CPT" (http://www.ama-assn.org/go/cpt) display 'Established Patient Office Visit (local label; the authoritative display is available from a licensed CPT terminology service)'
+```
+{:.new-content}
 
 ### UCUM Best Practices
 {: #ucum-best-practices}
