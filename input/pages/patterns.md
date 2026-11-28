@@ -416,6 +416,21 @@ The [FHIRCommon](Library-FHIRCommon.html) library includes several functions to 
 * {:.new-content} `.toValueSet()`: Returns the CQL ValueSet representation of a canonical reference to a value set.
 * {:.new-content} `.toActivityExtent()`: Returns the extent of an activity, either the CodeableConcept, or, if the CodeableConcept uses the codeOptions extension, the ValueSet it references. See [Activity Extent](#activity-extent) for more information.
 
+#### Post-coordinated Expressions
+{: #post-coordinated-expressions .new-content}
+
+Some code systems allow a concept to be represented by a _post-coordinated expression_ that combines codes, rather than by a single pre-coordinated code, such as a SNOMED CT expression that refines a concept with additional attributes, or an ICD-11 cluster that combines a stem code with extension codes. Where a code system supports post-coordination, the expression is the value of the `code` of the Coding, and so it is the value of the `code` element of the CQL Code that the Coding is converted to.
+{:.new-content}
+
+The CQL equal (`=`) and equivalent (`~`) operators compare codes by their code system and code values, without any knowledge of the code system. Because the same concept can often be written as more than one expression (for example, with the parts of the expression in a different order), two expressions for the same concept will only compare as equal if they are written the same way. To address this, code systems may define a _normalized form_ for post-coordinated expressions (for example, ICD-11 defines rules for the order of the codes in a cluster). When post-coordinated expressions in both the data and the logic are in the normalized form defined by the code system, code-based comparison can be used for most post-coordinated expressions.
+{:.new-content}
+
+However, a normalized form does not address every case. Determining whether two expressions represent the same concept, or whether one expression is subsumed by another, may require inferencing using the definitions of the code system (for example, when a SNOMED CT expression refines a concept with attributes that are already implied by a more specific concept). Similarly, value set membership (the `in` operator) for a post-coordinated expression generally cannot be determined from an expansion that lists only pre-coordinated codes.
+{:.new-content}
+
+Implementing systems therefore need to ensure that post-coordinated expressions are handled appropriately for the code systems they support. Typically this involves using a terminology server that understands the code system, both to normalize expressions in the data before evaluation, and to perform membership testing (such as with the `$validate-code` operation) rather than relying on value set expansions. Artifact authors using code systems that support post-coordination should be aware of these considerations, and should document any expectations about how post-coordinated expressions in the data are represented.
+{:.new-content}
+
 ### Date, Time, and DateTime Values
 
 Comparing `Date` and `DateTime` values results in implicit conversion of the `Date` to a `DateTime` with `null` components, and this can lead to unexpected partial comparison case. Authors should be explicit about precision when comparing `Date` and `DateTime` values, as comparing with mismatched precision can yield `null` results (which are often intepreted as `false`). In most cases, using `day of` precision is appropriate when comparing a `Date` and a `DateTime`.
