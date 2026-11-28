@@ -74,6 +74,9 @@ The result of evaluating the membership criteria for a subject determines whethe
 **Conformance Requirement 7.1 (Cohort Definitions):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-7-1)
 {: #conformance-requirement-7-1}
 
+_FHIR-specific requirement:_ These requirements describe the representation of cohort definitions as FHIR Group resources.
+{:.new-content}
+
 1. A Group resource that uses CQL to define membership criteria **SHALL** conform to the [CQLGroupDefinition](StructureDefinition-cql-groupdefinition.html) profile.
 2. The membership criteria **SHALL** be specified with the `characteristicExpression` extension, with a language of either `text/cql-identifier` or `text/cql-expression`.
 3. A cohort definition **SHALL** reference the library (or libraries) used by the membership criteria with the `cqf-library` extension:
@@ -102,6 +105,9 @@ To support performant evaluation of cohort definitions over large populations, t
 
 **Conformance Requirement 7.2 (Evaluating Cohort Definitions):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-7-2)
 {: #conformance-requirement-7-2}
+
+_FHIR-specific requirement:_ These requirements describe the evaluation of cohort definitions using the Group/$evaluate operation.
+{:.new-content}
 
 1. The result of evaluating a cohort definition **SHALL** be an actual Group that conforms to the [CQLGroupResult](StructureDefinition-cql-groupresult.html) profile, and whose members are exactly the subjects for which the membership criteria evaluated to `true`.
 2. The `subject` and `subjectGroup` parameters of Group/$evaluate **SHALL NOT** both be provided.
@@ -162,6 +168,9 @@ For example, the following [ANC Cohort](Group-ANCCohort.html) is the result of e
 
 **Conformance Requirement 7.3 (Cohort Results):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-7-3)
 {: #conformance-requirement-7-3}
+
+_FHIR-specific requirement (and best practice, items 2 to 4):_ These requirements describe the representation of cohort results as FHIR Group resources.
+{:.new-content}
 
 1. When the cohort definition has a canonical URL (i.e. an `artifact-url` extension), the result **SHALL** identify the cohort definition using the `workflow-generatedFrom` extension, with the canonical URL (and version, if specified) of the cohort definition provided using the `artifact-uriReference` extension on the value of the `workflow-generatedFrom` extension.
 2. The result **SHOULD** include the input parameters used for the evaluation, if any, using the `cqf-inputParameters` extension, referencing a contained Parameters resource that conforms to the [CQLParameters](StructureDefinition-cql-parameters.html) profile.

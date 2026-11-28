@@ -39,6 +39,9 @@ Similar to CQL content, ModelInfo can be included in FHIR Library resources to f
 **Conformance Requirement 6.1 (ModelInfo Libraries):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-6-1)
 {: #conformance-requirement-6-1}
 
+_FHIR-specific requirement:_ These requirements describe how ModelInfo is packaged in FHIR Library resources.
+{:.new-content}
+
 1. Libraries used to package ModelInfo **SHALL** conform to the [CQLModelInfo](StructureDefinition-cql-modelinfo.html) profile
 1. The identifying elements of a modelinfo **SHALL** conform to the following requirements:
 * Library.url **SHALL** be `<CQL model namespace url>/Library/<CQL model name>-ModelInfo`

@@ -35,12 +35,18 @@ Before evaluating ELM, evaluating environments need to determine whether the ELM
 **Conformance Requirement 5.1 (ELM Libraries):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-1)
 {: #conformance-requirement-5-1}
 
+_FHIR-specific requirement (items 1 and 2):_ These requirements describe the distribution of ELM in FHIR Library resources. _General CQL requirement (item 3):_ The logical equivalence of ELM to the CQL from which it was translated is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+{:.new-content}
+
 1. Compiled ELM **MAY** be distributed either independently, or in combination with the source CQL
 2. Libraries that include ELM **SHALL** conform to either the [ELMJSONLibrary](StructureDefinition-elm-json-library.html) or [ELMXMLLibrary](StructureDefinition-elm-xml-library.html) (or both)
 3. Compiled ELM **SHALL** be logically equivalent to the source CQL
 
 **Conformance Requirement 5.2 (Recommended Translator Options):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-2)
 {: #conformance-requirement-5-2}
+
+_FHIR-specific best practice:_ These options are recommended for the development of knowledge artifacts with FHIR.
+{:.new-content}
 
 For knowledge artifact development with FHIR, the following options are recommended:
 
@@ -65,6 +71,9 @@ The FHIR specification defines the [cqlOptions](http://hl7.org/fhir/extensions/S
 
 **Conformance Requirement 5.3 (Specifying Translator Options):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-3)
 {: #conformance-requirement-5-3}
+
+_FHIR-specific requirement and best practice:_ These requirements describe how translator options are specified for CQL and ELM libraries represented as FHIR Library resources.
+{:.new-content}
 
 1. Translator options **SHOULD** be provided in either a CQLLibrary or an ELMLibrary
 2. Translator options specified in a Library take precedence over options defined in an asset collection or implementation guide
@@ -150,6 +159,9 @@ Because certain translator options impact language features and functionality, t
 
 **Conformance Requirement 5.4 (ELM Suitability):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-4)
 {: #conformance-requirement-5-4}
+
+_General CQL requirement (and best practice, item 4):_ The suitability of ELM for use in an evaluation environment, based on the options used to translate it, is applicable to all ELM usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+{:.new-content}
 
 1. If the library has function overloads (i.e. function definitions with the same name and different argument lists), the ELM **SHALL** have been translated with a SignatureLevel of `Overloads` or `All`
 2. If the evaluation environment or the ELM translator options have a compatibility level set, the compatibility level of the environment **SHALL** be consistent with the compatibility level used to produce the ELM

@@ -4,7 +4,15 @@
 
 This topic specifies conformance requirements for the use of Clinical Quality Language (CQL) with Fast Healthcare Interoperability Resources (FHIR), whether that be as in-line expressions in expression-valued elements, or in CQL libraries contained in FHIR Library resources.
 
-The conformance requirements in this topic are of two kinds, and each conformance requirement indicates which kind it is. _FHIR-specific_ requirements follow from the use of CQL with FHIR, for example from the way CQL libraries are packaged in FHIR Library resources, or the way CQL references FHIR data models and terminology. _Authoring conventions_ are general best practices for authoring CQL that are not specific to FHIR, but are included to promote consistent, readable, and shareable CQL in FHIR-based knowledge artifacts. Authoring conventions are candidates for inclusion in the CQL specification; see also the [Conventions](conventions.html) topic.
+The conformance requirements in this topic fall into four categories, and each conformance requirement (or, where it combines categories, each item) indicates which category it belongs to:
+{:.new-content}
+
+* {:.new-content} _FHIR-specific requirements_ follow from the use of CQL with FHIR, for example from the way CQL libraries are packaged in FHIR Library resources, or the way CQL references FHIR data models and terminology.
+* {:.new-content} _General CQL requirements_ are not specific to FHIR, and apply to all CQL usage.
+* {:.new-content} _FHIR-specific best practices_ are recommendations for the use of CQL with FHIR.
+* {:.new-content} _General CQL best practices_ are recommendations for authoring CQL that are not specific to FHIR, and apply to all CQL usage.
+
+General CQL requirements and best practices are included in this implementation guide to promote consistent, readable, and shareable CQL in FHIR-based knowledge artifacts, and are candidates for inclusion in the CQL specification; see also the [Conventions](conventions.html) topic.
 {:.new-content}
 
 ### Libraries
@@ -15,7 +23,7 @@ Declarations in CQL are packaged in containers called _libraries_ which provide 
 **Conformance Requirement 2.1 (Library Declaration):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-1)
 {: #conformance-requirement-2-1}
 
-_FHIR-specific:_ The library name identifies the FHIR Library resource that contains the library: it is used as the `name` of the Library resource and the last segment of its `url` (see [Conformance Requirement 4.2](conformance.html#conformance-requirement-4-2)), and typically as its `id`, which cannot contain underscores.
+_FHIR-specific requirement:_ The library name identifies the FHIR Library resource that contains the library: it is used as the `name` of the Library resource and the last segment of its `url` (see [Conformance Requirement 4.2](conformance.html#conformance-requirement-4-2)), and typically as its `id`, which cannot contain underscores.
 {:.new-content}
 
   1. Any CQL library used by a FHIR artifact **SHALL** contain a [library declaration.](https://cql.hl7.org/02-authorsguide.html#library)
@@ -39,7 +47,7 @@ This Implementation Guide (IG) recommends [Semantic Versioning](https://semver.o
 **Conformance Requirement 2.2 (Library Versioning):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-2)
 {: #conformance-requirement-2-2}
 
-_FHIR-specific:_ The library version is the version of the FHIR Library resource that contains the library, and is used in versioned canonical references to the library.
+_FHIR-specific requirement (items 1, 3, and 4):_ The library version is the version of the FHIR Library resource that contains the library, and is used in versioned canonical references to the library. _General CQL best practice (item 2):_ A consistent versioning scheme for libraries is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
   1. The library declaration in the CQL source **NEED NOT** specify a version, since version can be provided as part of the translation and publishing process.
@@ -108,7 +116,7 @@ The set of all CQL libraries used as part of a knowledge artifact must adhere to
 **Conformance Requirement 2.3 (Nested Libraries):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-3)
 {: #conformance-requirement-2-3}
 
-_FHIR-specific:_ FHIR resources reference CQL expressions by name, qualified by the name of the library, or the alias declared with the `cqf-libraryAlias` extension (item 1). _Authoring convention:_ The consistent use of `called` aliases for included libraries (items 2 and 3) is a general CQL authoring best practice, and a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_FHIR-specific best practice and requirement (item 1):_ FHIR resources reference CQL expressions by name, qualified by the name of the library, or the alias declared with the `cqf-libraryAlias` extension. _General CQL requirement (item 2) and best practice (item 3):_ The consistent use of `called` aliases for included libraries is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. CQL libraries **SHOULD** be structured such that all CQL expressions referenced from a single FHIR resource are
@@ -141,7 +149,7 @@ the addressability, but the uniqueness, ensuring that library name collisions ca
 **Conformance Requirement 2.4 (Library Namespaces):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-4)
 {: #conformance-requirement-2-4}
 
-_FHIR-specific:_ The CQL namespace corresponds to the canonical base of the implementation guide, and to the root of the `url` of the Library resource that contains the library.
+_General CQL best practice (item 1):_ The use of namespaces is applicable to all CQL libraries. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)). _FHIR-specific requirement (items 2 and 3):_ The CQL namespace corresponds to the canonical base of the implementation guide, and to the root of the `url` of the Library resource that contains the library.
 {:.new-content}
 
 1. CQL libraries **SHOULD** use namespaces.
@@ -158,7 +166,7 @@ CQL can be used with any data model(s). To be used with FHIR, CQL requires model
 **Conformance Requirement 2.5 (CQL Using FHIR-based Data Models):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-5)
 {: #conformance-requirement-2-5}
 
-_FHIR-specific:_ The version of a FHIR-based model determines the version of FHIR, and the ModelInfo, that the library is written against, and therefore the data the library expects and the packages it depends on (item 2). Item 1 is a recommendation rather than a requirement because knowledge artifacts may also use libraries that do not declare a data model (using only CQL System types), to which the FHIR-specific requirements of this implementation guide do not apply.
+_FHIR-specific requirement (item 2):_ The version of a FHIR-based model determines the version of FHIR, and the ModelInfo, that the library is written against, and therefore the data the library expects and the packages it depends on. _FHIR-specific best practice (item 1):_ Item 1 is a recommendation rather than a requirement because knowledge artifacts may also use libraries that do not declare a data model (using only CQL System types), to which the FHIR-specific requirements of this implementation guide do not apply.
 {:.new-content}
 
 1. All libraries and CQL expressions used directly or indirectly within a knowledge artifact **SHOULD** use FHIR-based data models.
@@ -180,7 +188,7 @@ CQL supports a `context` declaration that allows expressions to be evaluated wit
 **Conformance Requirement 2.5.1 (Context Declarations):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-5-1)
 {: #conformance-requirement-2-5-1}
 
-_FHIR-specific:_ A single context allows the subject of an evaluation (such as the `subject` parameter of the [Library/$evaluate](OperationDefinition-cql-library-evaluate.html) operation) to be determined unambiguously, so that the library can be packaged and evaluated consistently. Items 3 and 4 describe how CQL determines the context, and are included for reference.
+_FHIR-specific requirement:_ A single context allows the subject of an evaluation (such as the `subject` parameter of the [Library/$evaluate](OperationDefinition-cql-library-evaluate.html) operation) to be determined unambiguously, so that the library can be packaged and evaluated consistently. Items 3 and 4 describe how CQL determines the context, and are included for reference.
 {:.new-content}
 
 1. Libraries that use FHIR-based models **SHALL** specify at most one context declaration
@@ -200,7 +208,7 @@ Conformance Requirement 2.6 describes how to specify a code system within a CQL 
 **Conformance Requirement 2.6 (Code System Specification):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-6)
 {: #conformance-requirement-2-6}
 
-_FHIR-specific:_ Code systems are identified in FHIR by canonical URL, so that references to them can be resolved consistently, for example by FHIR terminology services.
+_FHIR-specific requirement:_ Code systems are identified in FHIR by canonical URL, so that references to them can be resolved consistently, for example by FHIR terminology services.
 {:.new-content}
 
 1. Within CQL, the identifier of any code system reference **SHALL** be specified using a URI for the code system.
@@ -252,7 +260,7 @@ Conformance Requirement 2.7 describes how to specify a value set within a CQL li
 **Conformance Requirement 2.7 (Value Set Specification):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-7)
 {: #conformance-requirement-2-7}
 
-_FHIR-specific:_ Value sets are identified in FHIR by canonical URL, so that references to them can be resolved consistently, for example by FHIR terminology services.
+_FHIR-specific requirement:_ Value sets are identified in FHIR by canonical URL, so that references to them can be resolved consistently, for example by FHIR terminology services.
 {:.new-content}
 
 1. Within CQL, the identifier of any value set reference **SHALL** be specified using a URI for the value set.
@@ -307,7 +315,7 @@ Conformance Requirement 2.8 describes how to specify a value set, including the 
 **Conformance Requirement 2.8 (Value Set Specification Including Version):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-8)
 {: #conformance-requirement-2-8}
 
-_FHIR-specific:_ The version of a value set declaration corresponds to the `version` of the FHIR ValueSet, and is used in a versioned canonical reference to the value set.
+_FHIR-specific requirement:_ The version of a value set declaration corresponds to the `version` of the FHIR ValueSet, and is used in a versioned canonical reference to the value set.
 {:.new-content}
 
 1. When specifying the definition version of a value set to be used in a CQL library, use the `version` clause of the value set declaration
@@ -341,7 +349,7 @@ results of an expansion.
 **Conformance Requirement 2.9 (Value Set Expansion):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-9)
 {: #conformance-requirement-2-9}
 
-_Authoring convention:_ Using the membership operation allows evaluation environments to use terminology services, rather than requiring value sets to be expanded in the logic. This is a general CQL authoring best practice, and a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_General CQL best practice:_ Using the membership operation allows evaluation environments to use terminology services, rather than requiring value sets to be expanded in the logic. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. Value set membership testing **SHOULD** use the terminology membership operation in CQL (`in(ValueSet)`), as opposed to requiring computation on the lists of codes in a value set.  See the [Terminology Operators](http://cql.hl7.org/02-authorsguide.html#terminology-operators) section of the CQL specification for more information.
@@ -371,7 +379,7 @@ Although CQL allows the use of strings as input to membership testing in value s
 **Conformance Requirement 2.10 (String-based Membership Testing):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-10)
 {: #conformance-requirement-2-10}
 
-_FHIR-specific:_ String-valued FHIR elements, such as elements of type `code`, carry codes without a code system, so membership tests against them cannot be represented in the data requirements of the artifact, or resolved by FHIR terminology services.
+_FHIR-specific best practice:_ String-valued FHIR elements, such as elements of type `code`, carry codes without a code system, so membership tests against them cannot be represented in the data requirements of the artifact, or resolved by FHIR terminology services.
 {:.new-content}
 
 1. String-based membership testing **SHOULD NOT** be used in CQL libraries.
@@ -399,7 +407,7 @@ the logical identifier **SHOULD** be the code from the code system.
 **Conformance Requirement 2.11 (Direct Referenced Codes):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-11)
 {: #conformance-requirement-2-11}
 
-_Authoring convention:_ Using the code (or its display) as the identifier, rather than a URI, keeps direct-reference code declarations readable and consistent with the terminology. This is a general CQL authoring best practice, and a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_General CQL requirement (item 1) and best practice (item 2):_ Using the code (or its display) as the identifier, rather than a URI, keeps direct-reference code declarations readable and consistent with the terminology. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. When direct-reference codes are represented within CQL, the logical identifier:
@@ -496,7 +504,7 @@ In addition to codes, CQL supports a concept construct, which is defined as a se
 **Conformance Requirement 2.12 (Concepts):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-12)
 {: #conformance-requirement-2-12}
 
-_Authoring convention:_ Value sets, rather than concepts, are the appropriate construct for grouping codes with different meanings. This is a general CQL authoring best practice, and a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_General CQL requirement:_ Value sets, rather than concepts, are the appropriate construct for grouping codes with different meanings. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. The CQL concept construct **MAY** be used.
@@ -552,7 +560,7 @@ Conformance Requirement 2.13 captures these best-practices for Library-level ide
 **Conformance Requirement 2.13 (Library-level Identifiers):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-13)
 {: #conformance-requirement-2-13}
 
-_Authoring convention:_ These naming best practices help ensure that logic can be shared and understood. This is a general CQL authoring best practice, and a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_General CQL best practice:_ These naming best practices help ensure that logic can be shared and understood. These are candidates for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. Library-level identifiers in CQL:
@@ -609,7 +617,7 @@ these will be the author-friendly identifiers for the profile.
 **Conformance Requirement 2.14 (Data Type Names):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-14)
 {: #conformance-requirement-2-14}
 
-_FHIR-specific:_ Data type names are defined by the FHIR-based model, either the [FHIR ModelInfo](fhir-modelinfo.html), or ModelInfo derived from FHIR profiles, and CQL identifiers are case-sensitive.
+_FHIR-specific requirement (item 1):_ Data type names are defined by the FHIR-based model, either the [FHIR ModelInfo](fhir-modelinfo.html), or ModelInfo derived from FHIR profiles, and CQL identifiers are case-sensitive. _General CQL requirement (item 2):_ Avoiding unnecessary quoting of data type names is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. Data type names referenced in CQL:
@@ -636,7 +644,7 @@ The `Procedure` is the name of the model data type (FHIR resource type) in this 
 **Conformance Requirement 2.15 (Element Names):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-15)
 {: #conformance-requirement-2-15}
 
-_FHIR-specific:_ Element names are defined by the FHIR-based model, and CQL identifiers are case-sensitive.
+_General CQL requirement (item 1):_ Avoiding unnecessary quoting of element names is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)). _FHIR-specific requirement (item 2):_ Element names are defined by the FHIR-based model, and CQL identifiers are case-sensitive.
 {:.new-content}
 
 1. Data model elements referenced in the CQL:
@@ -663,7 +671,7 @@ Conformance Requirement 2.16.
 **Conformance Requirement 2.16 (Aliases and Argument Names):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-16)
 {: #conformance-requirement-2-16}
 
-_Authoring convention:_ These naming best practices distinguish aliases and argument names from library-level identifiers, data type names, and element names. This is a general CQL authoring best practice, and a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_General CQL requirement (item 1) and best practice (items 2 to 5):_ These naming best practices distinguish aliases and argument names from library-level identifiers, data type names, and element names. These are candidates for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. Aliases and argument names referenced in the CQL:

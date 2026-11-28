@@ -34,6 +34,9 @@ Evaluating environments should not silently substitute a different ModelInfo or 
 **Conformance Requirement 4.1 (Library Resources):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-1)
 {: #conformance-requirement-4-1}
 
+_FHIR-specific requirement (items 1, 3, and 4) and best practice (items 2 and 5):_ These requirements describe the representation of CQL libraries as FHIR Library resources.
+{:.new-content}
+
 1. Content conforming to this implementation guide **SHALL** use FHIR Library resources to represent CQL libraries in FHIR.
 2. For distribution to environments that support CQL compilation directly, FHIR Library resources **SHOULD** include CQL content.
 3. FHIR Library resources that include CQL content **SHALL** conform to the [CQLLibrary](StructureDefinition-cql-library.html) profile.
@@ -47,6 +50,9 @@ Evaluating environments should not silently substitute a different ModelInfo or 
 
 **Conformance Requirement 4.2 (Library Name and URL):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-2)
 {: #conformance-requirement-4-2}
+
+_FHIR-specific requirement (items 1, 2, 4, and 5):_ These requirements describe the identity of the FHIR Library resource that contains a CQL library. _General CQL best practice (item 3):_ Naming CQL source files using the name and version of the library is applicable to all CQL usage. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+{:.new-content}
 
 1. The identifying elements of a library **SHALL** conform to the following requirements:
 * Library.url **SHALL** be `<CQL namespace url>/Library/<CQL library name>`
@@ -69,6 +75,9 @@ The prohibition against underscores in CQL library names is required to ensure c
 
 **Conformance Requirement 4.3 (FHIR Type Mapping):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-3)
 {: #conformance-requirement-4-3}
+
+_FHIR-specific requirement:_ This requirement defines how CQL values are represented as FHIR types.
+{:.new-content}
 
 1. CQL defined types **SHALL** map to types in FHIR according to the following mapping:
 
@@ -541,6 +550,9 @@ Representation of an empty string:
 
 **Conformance Requirement 4.4 (Parameters and Data Requirements):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-4)
 {: #conformance-requirement-4-4}
+
+_FHIR-specific requirement:_ These requirements describe how the parameters and data requirements of a CQL library are represented in the FHIR Library resource that contains it.
+{:.new-content}
 
 1. Parameters to CQL libraries **SHALL** be either
     1. CQL-defined types that map to FHIR types (as defined in [4.3](#conformance-requirement-4-3)), or 
@@ -1378,6 +1390,9 @@ Although query patterns are primarily used to satisfy a data requirement for a s
 **Conformance Requirement 4.5 (Related Artifacts):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-5)
 {: #conformance-requirement-4-5}
 
+_FHIR-specific requirement:_ This requirement describes how the dependencies of a CQL library are represented in the FHIR Library resource that contains it.
+{:.new-content}
+
 1. Libraries used in computable artifacts **SHALL** use the `relatedArtifact` element to identify includes, code systems, value sets, and data models used by the CQL library:
 
 |Dependency|RelatedArtifact representation|
@@ -1401,6 +1416,9 @@ These requirements apply broadly to computable artifacts, not only to CQL librar
 
 **Conformance Requirement 4.6 (Specifying CQL Version):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-6)
 {: #conformance-requirement-4-6}
+
+_FHIR-specific requirement (and best practice, item 1):_ These requirements describe how the version of CQL is indicated in FHIR media types and resource narratives.
+{:.new-content}
 
 1. The version of CQL/ELM used for content in a library **SHOULD** be specified using the version parameter of the text/cql and application/elm+xml, application/elm+json media types.
    * Note that this is **SHOULD**, rather than a **SHALL** to support existing systems that do not communicate version in this way, as well as to allow for forward-compatible representation with future versions of the CQL specification.
@@ -1455,6 +1473,9 @@ For more information, see the definition of [Must Support](https://hl7.org/fhir/
 **Conformance Requirement 4.7 (Must Support Elements):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-7)
 {: #conformance-requirement-4-7}
 
+_FHIR-specific requirement:_ This requirement describes the interpretation of Must Support for the profiles defined by this implementation guide.
+{:.new-content}
+
 For resource instances claiming to conform to profiles from this IG, Must Support on any profile data element **SHALL** be interpreted as follows:
 * Authoring systems and knowledge repositories **SHALL** be capable of populating all Must Support data elements.
 * Evaluating systems **SHALL** be capable of processing resource instances containing Must Support data elements without generating an error or causing the evaluation to fail.
@@ -1473,5 +1494,8 @@ To ensure predictable and stable behavior, production artifacts should identify 
 
 **Conformance Requirement 4.8 (Dependency Management):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-8)
 {: #conformance-requirement-4-8 .new-content}
+
+_FHIR-specific best practice:_ This recommendation refers to the version manifest capability of the Canonical Resource Management Infrastructure (CRMI) implementation guide.
+{:.new-content}
 
 1. {:.new-content} Production usage of CQL-based artifacts **SHOULD** make use of a version manifest, as described in the [Version Manifest](https://hl7.org/fhir/uv/crmi/version-manifest.html) topic of CRMI, to ensure predictable and stable behavior of the artifacts.

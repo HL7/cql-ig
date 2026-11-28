@@ -37,7 +37,11 @@ This implementation guide establishes the following conformance requirements rel
 |Direct-reference codes|[Conformance Requirement 2.11 (Direct Referenced Codes)](using-cql.html#conformance-requirement-2-11)|
 {: .grid}
 
-Each conformance requirement in the [Using CQL](using-cql.html) topic indicates whether it is a _FHIR-specific_ requirement or an _authoring convention_. The authoring conventions, including the naming requirements for library-level identifiers (2.13), aliases and argument names (2.16), and direct-reference codes (2.11), as well as the use of `called` aliases for included libraries (2.3), value set membership testing (2.9), and concepts (2.12), are general CQL best practices that are not specific to FHIR, and are candidates for inclusion in the CQL specification.
+Each conformance requirement in this implementation guide (or, where it combines categories, each item) indicates whether it is a _FHIR-specific requirement_, a _general CQL requirement_, a _FHIR-specific best practice_, or a _general CQL best practice_ (see [Using CQL](using-cql.html)). The general CQL requirements and best practices are not specific to FHIR, and are candidates for inclusion in the CQL specification:
+{:.new-content}
+
+* {:.new-content} General CQL requirements: [2.3 (item 2)](using-cql.html#conformance-requirement-2-3), [2.11 (item 1)](using-cql.html#conformance-requirement-2-11), [2.12 (item 2)](using-cql.html#conformance-requirement-2-12), [2.14 (item 2)](using-cql.html#conformance-requirement-2-14), [2.15 (item 1)](using-cql.html#conformance-requirement-2-15), [2.16 (item 1)](using-cql.html#conformance-requirement-2-16), [5.1 (item 3)](using-elm.html#conformance-requirement-5-1), [5.4](using-elm.html#conformance-requirement-5-4)
+* {:.new-content} General CQL best practices: [2.2 (item 2)](using-cql.html#conformance-requirement-2-2), [2.3 (item 3)](using-cql.html#conformance-requirement-2-3), [2.4 (item 1)](using-cql.html#conformance-requirement-2-4), [2.9](using-cql.html#conformance-requirement-2-9), [2.11 (item 2)](using-cql.html#conformance-requirement-2-11), [2.13](using-cql.html#conformance-requirement-2-13), [2.16 (items 2 to 5)](using-cql.html#conformance-requirement-2-16), [4.2 (item 3)](conformance.html#conformance-requirement-4-2), [5.4 (item 4)](using-elm.html#conformance-requirement-5-4)
 {:.new-content}
 
 ### Naming Best Practices
