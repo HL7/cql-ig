@@ -582,12 +582,13 @@ The third approach (specifying the items with a value set) is enabled through th
 }
 ```
 
-When this pattern is used in FHIR resources, the CQL needs to take this into account by looking for the `codeOptions` extension:
+When this pattern is used in FHIR resources, the CQL needs to take this into account by determining the extent of the activity, using the `toActivityExtent()` function:
+{:.modified-content}
 
 ```cql
 define "Antithrombotic Therapy Class Administered":
   [MedicationAdministration] Administered
-    where Administered.medication.codeOptions() = "Antithrombotic Therapy".id
+    where Administered.medication.toActivityExtent() = "Antithrombotic Therapy"
       and Administered.isCompleted()
       and Administered.isInpatient()
 ```
@@ -596,7 +597,11 @@ define "Antithrombotic Therapy Class Administered":
 This example retrieves `MedicationAdministration` resources that use the `codeOptions` extension to specify a candidate medication in the `Antithrombotic Therapy` value set, a status of `completed`, and a category of `inpatient`.
 {:.modified-content}
 
-NOTE: See the FHIRCommon library for the definition of the `codeOptions()` fluent function.
+The `toActivityExtent()` function returns the extent of the activity: if the `codeOptions` extension is present, the value set it references, as a CQL ValueSet; otherwise, the CodeableConcept itself. Note that `"Antithrombotic Therapy"` is a CQL ValueSet, which is identified by the canonical URL of the value set (its `id` is the canonical URL, not a FHIR resource id), so the comparison is true when the `codeOptions` extension references the same value set (and the same version, if a version is specified).
+{:.new-content}
+
+NOTE: See [Terminology Functions](#terminology-functions) for a description of the `toActivityExtent()` and `codeOptions()` functions defined in the FHIRCommon library.
+{:.modified-content}
 
 To ensure both approaches are accounted for, these two expressions would then be used together:
 
@@ -691,12 +696,13 @@ value set.
 As discussed in the [Activity Extent](#activity-extent) section, to represent "Antithrombotic Therapy Not Administered", implementing systems can use the [`codeOptions`]({{site.data.fhir.ver.ext}}/StructureDefinition-codeOptions.html) extension on the `MedicationAdministration.medication` element to reference the "Antithrombotic Therapy" value set, and set the status to `not-done`. This MedicationAdministration then represents the statement that a provider did not administer any of the medications in the "Antithrombotic Therapy" value set.
 {:.modified-content}
 
-When this pattern is used in FHIR resources, the CQL needs to take this into account by looking for the `codeOptions` extension:
+When this pattern is used in FHIR resources, the CQL needs to take this into account by determining the extent of the activity, using the `toActivityExtent()` function:
+{:.modified-content}
 
 ```cql
 define "Antithrombotic Class Not Administered":
   [MedicationAdministration] NotAdministered
-    where NotAdministered.medication.codeOptions() = "Antithrombotic Therapy".id
+    where NotAdministered.medication.toActivityExtent() = "Antithrombotic Therapy"
       and NotAdministered.isNotDone()
       and NotAdministered.statusReason in "Medical Reason"
 ```

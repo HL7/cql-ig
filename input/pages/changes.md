@@ -23,6 +23,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-59135](https://jira.hl7.org/browse/FHIR-59135): Updated the Code Options and Negation Rationale examples to use the toActivityExtent function, and clarified that a CQL ValueSet is identified by its canonical URL ([here](patterns.html#activity-extent))
 * [FHIR-59199](https://jira.hl7.org/browse/FHIR-59199): Referred to CRMI requirements for value set expansions used by production artifacts in the Terminology filters discussion ([here](conformance.html#constructing-a-query-pattern))
 * [FHIR-59198](https://jira.hl7.org/browse/FHIR-59198): Added a Terminology Transformations section referring to CRMI guidance for declaring and managing terminology transformation dependencies such as ConceptMaps ([here](conformance.html#terminology-transformations))
 * [FHIR-59807](https://jira.hl7.org/browse/FHIR-59807): Noted that `System.Any` maps to `FHIR.Base` in R5 and above in the FHIR type mapping ([here](conformance.html#fhir-type-mapping))
