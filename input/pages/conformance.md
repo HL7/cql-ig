@@ -667,14 +667,31 @@ define SDEGenderIdentity: Patient.genderIdentity
 ##### Parameter Constraints
 {: #parameter-constraints}
 
-In some cases, it is useful to describe constraints on the allowed values for parameters in CQL libraries. CQL currently does not support stating these requirements beyond the type and optional default for the parameter. Parameter constraints are being considered in a future version of CQL, but in anticipation of that feature being available, this guide provides a mechanism for declaring a parameter constraint in the CQLLibrary profile by allowing the [targetConstraint]({{site.data.fhir.ver.ext}}/StructureDefinition-targetConstraint.html) extension to be used. For example, given a CQL library with the following parameter declaration:
+In some cases, it is useful to describe constraints on the allowed values for parameters in CQL libraries. CQL 2.0 introduced [parameter constraints](https://cql.hl7.org/03-developersguide.html#parameter-constraints) (trial-use), which allow a library to declare expression definitions that must be true in order to make use of any of the expressions in the library. A parameter constraint is an expression definition marked with the `@constraint` tag, which specifies the severity (`error` or `warning`), and the `@message` tag, which specifies the message reported when the constraint is violated. For example, given a CQL library with the following parameter declaration:
+{:.modified-content}
 
 ```cql
-// NOTE: The measurement period provided must describe a full calendar year to meet measure intent
 parameter "Measurement Period" Interval<DateTime>
 ```
 
-In this case, to indicate to consuming systems the requirement that the measurement period must be a full calendar year, the following extension can be used on the parameter definition in the Library:
+The requirement that the measurement period must be a full calendar year can be declared as a parameter constraint:
+{:.new-content}
+
+```cql
+/*
+@constraint: error
+@message: The measurement period must be a full calendar year in order to meet measure intent
+*/
+define "Measurement Period Is Valid":
+  duration in years of "Measurement Period" = 1
+```
+{:.new-content}
+
+Parameter constraints are evaluated whenever any expression of the library is evaluated, and a constraint that evaluates to `false` results in a run-time error with the message provided in the `@message` tag. Note that a constraint that evaluates to `null` is considered satisfied, so to require that the result is `true`, use the `is true` operator, and to require a value for a parameter, test for it explicitly with `is not null`. See the [Parameter Constraints](https://cql.hl7.org/03-developersguide.html#parameter-constraints) section of the CQL specification for more information.
+{:.new-content}
+
+In the Library resource for the CQL library, parameter constraints are represented using the [targetConstraint]({{site.data.fhir.ver.ext}}/StructureDefinition-targetConstraint.html) extension on the definition of the constrained parameter, with the name of the constraint definition as the `key`, the `@constraint` severity as the `severity`, the constraint expression as the `expression`, and the `@message` as the `human` description. This allows the constraints to be communicated structurally, so that consumers of the library can understand them, for example to provide a user interface that guides users to provide correct values for the parameters, rather than waiting for a run-time error to occur. For systems that do not yet support CQL 2.0 parameter constraints, the targetConstraint extension can still be used to provide parameter constraints in FHIR CQL artifacts. For example, the "Measurement Period Is Valid" constraint above is represented as:
+{:.modified-content}
 
 ```json
   "parameter": [
@@ -685,11 +702,11 @@ In this case, to indicate to consuming systems the requirement that the measurem
           "extension": [
             {
               "url" : "key",
-              "valueString": "mp-valid"
+              "valueString": "Measurement Period Is Valid"
             },
             {
               "url" : "severity",
-              "code" : "error"
+              "valueCode" : "error"
             },
             {
               "url" : "expression",
@@ -713,14 +730,22 @@ In this case, to indicate to consuming systems the requirement that the measurem
     }
   ]
 ```
+{:.modified-content}
 
 As another example, consider a co-occurrence constraint on parameters:
 
 ```cql
-// A value for X must be supplied if NeedsX is true
 parameter NeedsX Boolean
 parameter X Integer
+
+/*
+@constraint: error
+@message: A value for X must be supplied if NeedsX is true
+*/
+define "X Is Valid":
+  NeedsX implies X is not null
 ```
+{:.modified-content}
 
 And the associated targetConstraint:
 
@@ -740,11 +765,11 @@ And the associated targetConstraint:
           "extension": [
             {
               "url" : "key",
-              "valueString": "x-valid"
+              "valueString": "X Is Valid"
             },
             {
               "url" : "severity",
-              "code" : "error"
+              "valueCode" : "error"
             },
             {
               "url" : "expression",
@@ -764,12 +789,14 @@ And the associated targetConstraint:
       "use" : "in",
       "min" : 0,
       "max" : "1",
-      "type" : "Integer"
+      "type" : "integer"
     }
   ]
 ```
+{:.modified-content}
 
-> NOTE: This capability can be provided in the declaring CQL library using the Error function to provide run-time enforcement as illustrated in the snippet below. The use of the `targetConstraint` extension as described here allows this information to be communicated structurally, allowing consumers of the library to understand the constraints. For example to provide a user-interface that guides user to providing correct values for the parameters, rather than waiting for the run-time error to occur.
+> NOTE: For systems that do not yet support CQL 2.0 parameter constraints, run-time enforcement can be provided in the declaring CQL library using the Message function, as illustrated in the snippet below, together with the `targetConstraint` extension in the Library resource to communicate the constraints structurally.
+> {:.modified-content}
 
 ```cql
 library ParameterConstraintsExample
@@ -782,17 +809,18 @@ parameter X Integer
 
 context Patient
 
-define private function ValidateMeasurementPeriod()
-  Message(true, duration in years of "Measurement Period" = 1, 'mp-valid', 'Error', 'Measurement Period must describe a full calendar year to meet measure intent')
+define private function ValidateMeasurementPeriod():
+  Message(true, not (duration in years of "Measurement Period" = 1), 'Measurement Period Is Valid', 'Error', 'The measurement period must be a full calendar year in order to meet measure intent')
 
-define private function ValidateX()
-  Message(true, NeedsX implies X is not null, 'x-valid', 'Error', 'A value for X must be supplied if NeedsX is true')
+define private function ValidateX():
+  Message(true, not (NeedsX implies X is not null), 'X Is Valid', 'Error', 'A value for X must be supplied if NeedsX is true')
 
 define "Initial Population":
   ValidateMeasurementPeriod()
     and ValidateX()
     and ...
 ```
+{:.modified-content}
 
 <!--NOTE: Added extension tracker to enable this use case: https://jira.hl7.org/browse/FHIR-50991 -->
 
