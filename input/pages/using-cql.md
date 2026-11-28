@@ -538,7 +538,8 @@ _Authoring convention:_ These naming best practices help ensure that logic can b
 1. Library-level identifiers in CQL:
     1. **SHOULD** Have descriptive, meaningful names
     2. **SHOULD** Avoid abbreviations
-    3. **SHOULD** Use quoted identifiers if necessary
+    3. {:.modified-content} **SHOULD** Use quoted identifiers for identifiers that are not valid unquoted identifiers (i.e. identifiers that contain spaces or characters other than letters, digits, and underscores, that begin with a digit, or that are CQL keywords)
+        1. {:.new-content} **MAY** Use quoted or unquoted identifiers for identifiers that are valid unquoted identifiers (i.e. identifiers that contain only letters, digits, and underscores, and that do not begin with a digit or match a CQL keyword)
     4. **SHOULD** Use Initial Case
     5. **MAY** Include spaces
     6. To enable the use of identifiers as codes in code systems:
@@ -546,6 +547,9 @@ _Authoring convention:_ These naming best practices help ensure that logic can b
         2. **SHOULD** have no whitespace other than single spaces
 
 > NOTE: **Initial Case** is defined as the first letter of every word is capitalized (e.g. "Blood Pressure Observations Within 30 Days") (as opposed to Title Case, which traditionally does not capitalize conjunctions and prepositions, e.g. "Blood Pressure Observations within 30 Days")
+
+> NOTE: Quoting does not change an identifier: `"Numerator"` and `Numerator` are the same identifier, and either form can be used to reference the declaration. Note also that library-level identifiers of expressions and parameters become the names of parameters in input parameters and evaluation results when the library is used in a FHIR operation such as [Library/$evaluate](OperationDefinition-cql-library-evaluate.html) (e.g. the result of the expression in the example below is returned as a parameter named `Blood Pressure Observations Within 30 Days`), so these best practices for library-level identifiers also determine how the inputs and results of the library appear in those operations.
+{:.new-content}
 
 For example:
 
