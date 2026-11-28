@@ -176,7 +176,7 @@ define "Patient With Citizenship In Switzerland (refined)":
       and P.citizenship().single().period includes Today()
 ```
 
-To make this even easier, the FHIRCommon library discssed in the next section, introduces fluent functions for dealing with extensions generally, so that these examples can be further simplified to:
+To make this even easier, the FHIRCommon library discussed in the next section introduces fluent functions for dealing with extensions generally, so that these examples can be further simplified to:
 
 ```cql
 define fluent function interpreterRequired(patient Patient):
