@@ -746,6 +746,24 @@ This is a special-case of characterizing missing information within FHIR resourc
 if MedicationRequest.status is null or MedicationRequest.status ~ 'unknown'
 ```
 
+Authors should consider the impact of missing information on the evaluation of an artifact and, where appropriate, describe how missing information affects the results of the logic. For example, in a prior authorization or coverage determination, a requirement that is not met because the necessary information was not provided is a very different outcome from a requirement that is not met because the information provided does not satisfy it, and logic can distinguish these cases by testing for the presence of the information separately from testing its value.
+{:.new-content}
+
+When CQL results are represented in FHIR (for example, in the results of an operation such as [Library/$evaluate](OperationDefinition-cql-library-evaluate.html)), a CQL `null` is represented using a [data-absent-reason]({{site.data.fhir.ver.ext}}/StructureDefinition-data-absent-reason.html) extension with a code of `unknown` (see [FHIR Type Mapping](conformance.html#fhir-type-mapping)). Conversely, FHIR data may use the data-absent-reason extension with other codes to indicate why a value is missing (e.g. `asked-unknown`, `asked-declined`, `not-asked`, or `masked`). An element with a data-absent-reason extension and no value is present, but its value is `null`, so CQL treats all such values as unknown, regardless of the reason. Logic that needs to distinguish the reason a value is missing must take account of it explicitly, and the `absentReason()` function defined in the [FHIRCommon](Library-FHIRCommon.html) library can be used to access the data-absent-reason of any element:
+{:.new-content}
+
+```cql
+define "Birth Date Declined":
+  Patient.birthDate.absentReason() = 'asked-declined'
+```
+{:.new-content}
+
+> NOTE: Some resources define a dedicated element to indicate why a value is missing, rather than using the extension, such as the `dataAbsentReason` element of Observation, which is used when the `value[x]` element is not present.
+{:.new-content}
+
+Because recording the reason information is missing can add burden for the users of the systems providing data, logic should only depend on specific data-absent-reasons where the distinction is material to the intent of the artifact, and should produce appropriate results when no reason is recorded.
+{:.new-content}
+
 For more information about dealing with Missing Information in CQL in general, see the [Missing Information](https://cql.hl7.org/02-authorsguide.html#missing-information) topic in the CQL Author's Guide.
 
 ### Activity Extent

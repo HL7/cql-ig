@@ -1061,3 +1061,24 @@ define _78H_TestAuthorDateTime:
     and (singleton from ([ServiceRequest] S where S.id = 'example')).authorDateTime() = @2013-04-04T
     and (singleton from ([DeviceRequest] D where D.id = 'negation-example')).authorDateTime() = @2016-04-05T09:20:00-04:00
     and (singleton from ([MedicationRequest] M where M.id = 'example')).authorDateTime() = @2015-03-25T19:32:52-05:00
+
+//* _79_ define fluent function absentReason(element Element):
+// Condition/absent-onset-example has an onset with a data-absent-reason of asked-declined, and no value
+define "Absent Onset Condition": singleton from ([Condition] C where C.id = 'absent-onset-example')
+
+define _79A_TestAbsentReason:
+  ("Absent Onset Condition".onset as FHIR.dateTime).absentReason() = 'asked-declined'
+
+// The element is present, but its value (and so its conversion to a CQL value) is null
+define _79B_TestAbsentReasonValueIsNull:
+  "Absent Onset Condition".onset is not null
+    and ("Absent Onset Condition".onset as FHIR.dateTime).value is null
+
+// An element without a data-absent-reason (including a code-typed element) has no absent reason
+define _79C_TestNoAbsentReason:
+  Patient.birthDate.absentReason() is null
+    and Patient.gender.absentReason() is null
+
+//* _79D_ define fluent function absentReason(elements List<Element>):
+define _79D_TestAbsentReasonList:
+  ({ "Absent Onset Condition".onset as FHIR.dateTime, Patient.birthDate }).absentReason() = { 'asked-declined' }

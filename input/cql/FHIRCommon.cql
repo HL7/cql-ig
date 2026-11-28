@@ -618,6 +618,28 @@ define fluent function ext(element Element, url String):
   singleton from element.exts(url)
 
 /*
+@description: Returns the data absent reason for the given element, if present, null otherwise
+@comment: Returns the code of the [data-absent-reason](http://hl7.org/fhir/StructureDefinition/data-absent-reason)
+extension on the given element, if present (e.g. `unknown`, `asked-unknown`, `asked-declined`, `not-asked`, or `masked`),
+and null otherwise. Note that an element with a data-absent-reason extension and no value is present, but has a null
+value, so the result of accessing the element is not null, but the result of converting it to a CQL value is null.
+CQL treats all such values as unknown, so logic that needs to distinguish the reason that a value is missing must test
+the reason explicitly using this function (see [Missing Information](https://hl7.org/fhir/uv/cql/patterns.html#missing-information)).
+*/
+define fluent function absentReason(element Element):
+  (element.ext('http://hl7.org/fhir/StructureDefinition/data-absent-reason').value as FHIR.code).value
+
+/*
+@description: Returns the data absent reasons for the given elements, for use with repeating elements
+@comment: Returns the code of the data-absent-reason extension on each of the given elements that has one
+(see the absentReason function for a single element).
+*/
+define fluent function absentReason(elements List<Element>):
+  elements E
+    where E.absentReason() is not null
+    return E.absentReason()
+
+/*
 @description: Returns any modifier extensions defined on the given resource with the specified url.
 */
 define fluent function modifierExts(domainResource DomainResource, url String):

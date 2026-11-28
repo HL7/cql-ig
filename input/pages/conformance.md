@@ -190,7 +190,7 @@ Note the parameter is single-cardinality to indicate this is a single value. Whe
   "name": "CQLBooleanExample",
   "_valueBoolean": {
     "extension": [{
-      "url": "hl7.org/fhir/StructureDefinition/data-absent-reason",
+      "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
       "valueCode": "unknown"
     }]
   }
