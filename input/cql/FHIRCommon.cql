@@ -291,6 +291,10 @@ define private function ReferenceIdFromSegments(segments List<String>):
 @comment: Returns the resource id from the literal reference (`reference.reference`), accounting for
 version-specific references (e.g. the resource id of `Condition/123/_history/2` is `123`), as well as relative
 and absolute references (see [Literal References](https://hl7.org/fhir/R4/references.html#literal)).
+NOTE: This function returns only the resource id, not the type of the referenced resource, and it is not
+always possible to verify the type of the referenced resource from the reference (e.g. contained references
+such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
+to resources of the correct type.
 */
 define fluent function resourceId(reference FHIR.Reference):
   ReferenceIdFromSegments(Split(reference.reference, '/'))
@@ -301,6 +305,10 @@ define fluent function resourceId(reference FHIR.Reference):
 reference. For version-specific references (e.g. `Condition/123/_history/2`), the resource id is the segment
 before `_history`, not the version id.
 NOTE: This function assumes resources from the same source server.
+NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
+always possible to verify the type of the referenced resource from the reference (e.g. contained references
+such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
+to resources of the correct type.
 */
 define fluent function references(reference FHIR.Reference, resource FHIR.Resource):
   resource.id = reference.resourceId()
@@ -311,6 +319,10 @@ define fluent function references(reference FHIR.Reference, resource FHIR.Resour
 For version-specific references (e.g. `Condition/123/_history/2`), the resource id is the segment before
 `_history`, not the version id.
 NOTE: This function assumes resources from the same source server.
+NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
+always possible to verify the type of the referenced resource from the reference (e.g. contained references
+such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
+to resources of the correct type.
 */
 define fluent function references(reference FHIR.Reference, resourceId String):
   resourceId = reference.resourceId()
@@ -320,6 +332,10 @@ define fluent function references(reference FHIR.Reference, resourceId String):
 @comment: Returns true if the `id` element of the given resource exactly equals the resource id of any of the
 given references, accounting for version-specific references.
 NOTE: This function assumes resources from the same source server.
+NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
+always possible to verify the type of the referenced resource from the reference (e.g. contained references
+such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
+to resources of the correct type.
 */
 define fluent function references(references List<FHIR.Reference>, resource FHIR.Resource):
   exists (references R where R.references(resource))
@@ -329,6 +345,10 @@ define fluent function references(references List<FHIR.Reference>, resource FHIR
 @comment: Returns true if the `resourceId` parameter exactly equals the resource id of any of the given
 references, accounting for version-specific references.
 NOTE: This function assumes resources from the same source server.
+NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
+always possible to verify the type of the referenced resource from the reference (e.g. contained references
+such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
+to resources of the correct type.
 */
 define fluent function references(references List<FHIR.Reference>, resourceId String):
   exists (references R where R.references(resourceId))
