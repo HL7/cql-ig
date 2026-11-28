@@ -36,6 +36,9 @@ This implementation guide establishes the following conformance requirements rel
 |Direct-reference codes|[Conformance Requirement 2.11 (Direct Referenced Codes)](using-cql.html#conformance-requirement-2-11)|
 {: .grid}
 
+Each conformance requirement in the [Using CQL](using-cql.html) topic indicates whether it is a _FHIR-specific_ requirement or an _authoring convention_. The authoring conventions, including the naming requirements for library-level identifiers (2.13), aliases and argument names (2.16), and direct-reference codes (2.11), as well as the use of `called` aliases for included libraries (2.3), value set membership testing (2.9), and concepts (2.12), are general CQL best practices that are not specific to FHIR, and are candidates for inclusion in the CQL specification.
+{:.new-content}
+
 ### Naming Best Practices
 {: #naming-best-practices}
 
