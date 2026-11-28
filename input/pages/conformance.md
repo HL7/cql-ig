@@ -62,7 +62,7 @@ The prohibition against underscores in CQL library names is required to ensure c
 |`System.String`|`FHIR.string`|
 |`System.Quantity`|`FHIR.Quantity`|
 |`System.Ratio`|`FHIR.Ratio`|
-|`System.Any`|`FHIR.Any`|
+|`System.Any`|`FHIR.Any` in R4, `FHIR.Base` in R5 and above|
 |`System.Code`|`FHIR.Coding`|
 |`System.Concept`|`FHIR.CodeableConcept`|
 |`Interval<System.Integer>`|`FHIR.Range`|
