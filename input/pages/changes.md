@@ -12,6 +12,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Compatible, Substantive Changes
 
+* [FHIR-59200](https://jira.hl7.org/browse/FHIR-59200): Recommended the cqf-cqlOptions extension for Library resources that include CQL, and summarized the information needed for complete computable and executable packages ([here](conformance.html#library-resources)) and ([here](using-elm.html#translation-to-elm))
 * [FHIR-59072](https://jira.hl7.org/browse/FHIR-59072): Added toValueSet and toActivityExtent functions to FHIRCommon, and a Terminology Functions section to the Patterns page ([here](patterns.html#terminology-functions))
 * [FHIR-59965](https://jira.hl7.org/browse/FHIR-59965): Added support for contained resource references to FHIRCommon, including an isContained function, and support for contained references in the resourceId and references functions
 * [FHIR-59966](https://jira.hl7.org/browse/FHIR-59966): Updated the FHIRCommon references functions to correctly handle version-specific references, and added a resourceId function to return the resource id of a reference

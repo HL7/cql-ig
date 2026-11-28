@@ -11,6 +11,27 @@ Tooling exists to support translation of CQL to ELM for distribution in XML or J
 included with knowledge artifacts to facilitate implementation. [The existing translator tooling](https://github.com/cqframework/clinical_quality_language/blob/master/Src/java/cql-to-elm/OVERVIEW.md) applies to both measure and decision
 support development, and has several options available to make use of different data models in different environments.
 
+For ELM content to be evaluated consistently in different environments, an executable package needs to identify the versions of, and the dependencies on, everything that was used to produce the ELM, and that can affect the results of evaluating it. The following table summarizes the information needed to support a complete executable package, and where the requirements for each are specified:
+{:.new-content}
+
+|Information|Requirements|
+|----|----|
+|CQL/ELM version|[Conformance Requirement 4.6 (Specifying CQL Version)](conformance.html#conformance-requirement-4-6)|
+|Translator name and version used to produce the ELM|The `translator` and `translatorVersion` parameters of the [CQL Options](StructureDefinition-cql-options.html) referenced by the `cqf-cqlOptions` extension, see [Conformance Requirement 5.3 (Specifying Translator Options)](#conformance-requirement-5-3), and [Conformance Requirement 5.4 (ELM Suitability)](#conformance-requirement-5-4)|
+|Translator options used to produce the ELM|[Conformance Requirements 5.2 (Recommended Translator Options)](#conformance-requirement-5-2), [5.3 (Specifying Translator Options)](#conformance-requirement-5-3), and [5.4 (ELM Suitability)](#conformance-requirement-5-4)|
+|FHIR version|The version of the data model declaration, see [Conformance Requirement 2.5 (CQL Using FHIR-based Data Models)](using-cql.html#conformance-requirement-2-5)|
+|Profile and implementation guide package versions|The namespace and version of the ModelInfo for the implementation guide, see [Conformance Requirement 6.1 (ModelInfo Libraries)](using-modelinfo.html#conformance-requirement-6-1)|
+|ModelInfo canonical URL and version|[Conformance Requirements 4.5 (Related Artifacts)](conformance.html#conformance-requirement-4-5) and [6.1 (ModelInfo Libraries)](using-modelinfo.html#conformance-requirement-6-1)|
+|ModelInfo generation approach and settings|[Derived ModelInfo](using-modelinfo.html#derived-modelinfo), [Profile-informed ModelInfo](using-modelinfo.html#profile-informed-modelinfo), and [ModelInfo Settings](using-modelinfo.html#modelinfo-settings)|
+|Generated ELM|[Conformance Requirement 5.1 (ELM Libraries)](#conformance-requirement-5-1)|
+|Source CQL (optional, to link the ELM back to the source CQL)|[Conformance Requirements 5.1 (ELM Libraries)](#conformance-requirement-5-1) and [5.2 (Recommended Translator Options)](#conformance-requirement-5-2) (the `EnableAnnotations` and `EnableLocators` options)|
+|Dependency manifest|[Conformance Requirement 4.5 (Related Artifacts)](conformance.html#conformance-requirement-4-5), and the [Version Manifest](https://hl7.org/fhir/uv/crmi/version-manifest.html) topic of the Canonical Resource Management Infrastructure (CRMI) implementation guide|
+|Test data with expected results|The [Testing](https://hl7.org/fhir/uv/crmi/testing.html) topic of the CRMI implementation guide|
+{: .grid .new-content}
+
+Before evaluating ELM, evaluating environments need to determine whether the ELM is suitable for use in that environment, as described in [ELM Suitability](#elm-suitability). Evaluating environments should not silently substitute a different ModelInfo or translator configuration than the one used to produce the ELM. If such a substitution is made (e.g. re-translating the source CQL with different translator options), it should be recorded, for example, in the results of the evaluation.
+{:.new-content}
+
 **Conformance Requirement 5.1 (ELM Libraries):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-1)
 {: #conformance-requirement-5-1}
 
@@ -38,6 +59,7 @@ For knowledge artifact development with FHIR, the following options are recommen
 {: .grid }
 
 #### Specifying Translator Options
+{: #specifying-translator-options}
 
 The FHIR specification defines the [cqlOptions](http://hl7.org/fhir/extensions/StructureDefinition-cqf-cqlOptions.html) extension to support defining the expected translator options used with a given Library, or set of Libraries. When this extension is not used, the recommended options above **SHOULD** be used. When this extension is present on a Library, it **SHALL** be used to provide options to the translator when translating CQL for that library. When this extension is present in an asset collection or implementation guide, it **SHALL** be used to provide options to the translator unless the options are provided directly by the library.
 

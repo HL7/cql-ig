@@ -10,6 +10,27 @@ This topic specifies conformance requirements for systems that support authoring
 
 In addition to the use of CQL directly in [expression-valued elements](#using-expressions), CQL content used within knowledge artifacts can be included through the use of a Library resource. These libraries can then be referenced from FHIR resources such as PlanDefinition and Measure using the `library` element (as well as the `cqf-library` extension for resources that do not declare a `library` element). The content of the CQL library is included using the `content` element of the Library.
 
+For CQL content to be compiled and evaluated consistently in different environments, a computable package needs to identify the versions of, and the dependencies on, everything that can affect the results of compiling and evaluating the CQL. The following table summarizes the information needed to support a complete computable package, and where the requirements for each are specified:
+{:.new-content}
+
+|Information|Requirements|
+|----|----|
+|CQL version|[Conformance Requirement 4.6 (Specifying CQL Version)](#conformance-requirement-4-6)|
+|Translator name and version|The `translator` and `translatorVersion` parameters of the [CQL Options](StructureDefinition-cql-options.html) referenced by the `cqf-cqlOptions` extension, see [Conformance Requirement 5.3 (Specifying Translator Options)](using-elm.html#conformance-requirement-5-3)|
+|Translator options|Item 5 of [Conformance Requirement 4.1 (Library Resources)](#conformance-requirement-4-1), and [Conformance Requirements 5.2 (Recommended Translator Options)](using-elm.html#conformance-requirement-5-2) and [5.3 (Specifying Translator Options)](using-elm.html#conformance-requirement-5-3)|
+|FHIR version|The version of the data model declaration, see [Conformance Requirement 2.5 (CQL Using FHIR-based Data Models)](using-cql.html#conformance-requirement-2-5)|
+|Profile and implementation guide package versions|The namespace and version of the ModelInfo for the implementation guide, see [Conformance Requirement 6.1 (ModelInfo Libraries)](using-modelinfo.html#conformance-requirement-6-1)|
+|ModelInfo canonical URL and version|[Conformance Requirements 4.5 (Related Artifacts)](#conformance-requirement-4-5) and [6.1 (ModelInfo Libraries)](using-modelinfo.html#conformance-requirement-6-1)|
+|ModelInfo generation approach and settings|[Derived ModelInfo](using-modelinfo.html#derived-modelinfo), [Profile-informed ModelInfo](using-modelinfo.html#profile-informed-modelinfo), and [ModelInfo Settings](using-modelinfo.html#modelinfo-settings)|
+|Source CQL|[Conformance Requirement 4.1 (Library Resources)](#conformance-requirement-4-1)|
+|Generated ELM|[Conformance Requirement 5.1 (ELM Libraries)](using-elm.html#conformance-requirement-5-1)|
+|Dependency manifest|[Conformance Requirement 4.5 (Related Artifacts)](#conformance-requirement-4-5), and the [Version Manifest](https://hl7.org/fhir/uv/crmi/version-manifest.html) topic of the Canonical Resource Management Infrastructure (CRMI) implementation guide|
+|Test data with expected results|The [Testing](https://hl7.org/fhir/uv/crmi/testing.html) topic of the CRMI implementation guide|
+{: .grid .new-content}
+
+Evaluating environments should not silently substitute a different ModelInfo or translator configuration (e.g. a different translator version, or different translator options) than the one identified by the package. If such a substitution is made, it should be recorded, for example, in the results of the evaluation.
+{:.new-content}
+
 **Conformance Requirement 4.1 (Library Resources):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-4-1)
 {: #conformance-requirement-4-1}
 
@@ -17,6 +38,7 @@ In addition to the use of CQL directly in [expression-valued elements](#using-ex
 2. For distribution to environments that support CQL compilation directly, FHIR Library resources **SHOULD** include CQL content.
 3. FHIR Library resources that include CQL content **SHALL** conform to the [CQLLibrary](StructureDefinition-cql-library.html) profile.
 4. FHIR Library resources that include CQL content **SHALL** have a `subject` element that corresponds to the single context declaration in the CQL library. See [Conformance Requirement 2.5.1 (Context Declarations)](using-cql.html#conformance-requirement-2-5-1).
+5. {:.new-content} FHIR Library resources that include CQL content **SHOULD** include a [cqf-cqlOptions]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlOptions.html) extension indicating the CQL options that are expected to be used to compile and evaluate the CQL. See the [Specifying Translator Options](using-elm.html#specifying-translator-options) and [ELM Suitability](using-elm.html#elm-suitability) discussions for more information on option compatibility.
 
 > For distribution to environments that support ELM execution directly, FHIR Library resources **MAY** include ELM content in XML or JSON format. See the [Using ELM](using-elm.html) topic for conformance requirements related to the use of ELM for distribution and implementation of CQL logic.
 
