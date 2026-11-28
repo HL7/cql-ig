@@ -1280,6 +1280,9 @@ Where the coverage extension is not present, consumers **SHALL** assume a covera
 
 More than one query pattern may be required to cover a single data requirement. Where multiple query patterns are present, they are ORed: each contributes to the data described by the data requirement, and the union of their results, de-duplicated by resource identity, represents the complete data for the requirement. A consumer that performs only some of the query patterns for a data requirement will be missing data the artifact requires.
 
+Where possible, query patterns for a data requirement should be constructed so that they do not overlap. In particular, a query pattern whose results are a subset of the results of another query pattern for the same data requirement adds a request, and results to be de-duplicated, without contributing any additional data (see the polymorphic elements example below).
+{:.new-content}
+
 **Inlined expansions:** Where a value set must be inlined rather than referenced with `:in`, the resulting list of codes may produce a URL longer than the servers and intermediaries involved will accept. In that case, the codes of the expansion are partitioned, and one query pattern is produced for each partition:
 
 {% raw %}
@@ -1308,15 +1311,20 @@ Because the partitions differ only in the codes they filter on, and code filters
   "valueString": "MedicationRequest?subject=Patient/{{context.patientId}}&code:in=http://example.org/ValueSet/Aspirin"
 }, {
   "url": "http://hl7.org/fhir/StructureDefinition/cqf-fhirQueryPattern",
-  "valueString": "MedicationRequest?subject=Patient/{{context.patientId}}&_include=MedicationRequest:medication"
+  "valueString": "MedicationRequest?subject=Patient/{{context.patientId}}&medication:missing=false&_include=MedicationRequest:medication"
 }, {
   "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-fhirQueryPatternCoverage",
   "valueCode": "partial"
 } ]
 ```
+{:.modified-content}
 {% endraw %}
 
-The first pattern covers medications specified as a `CodeableConcept`. The second covers medications specified as a reference, and uses `_include` to return the referenced `Medication` resources, which the artifact requires in order to evaluate the criteria. Because the code filter cannot be applied to the referenced `Medication` in the second pattern, it returns all of the subject's medication requests, and the coverage of the data requirement is `partial`. Where the server supports chained parameters, the second pattern can be made more selective by chaining through the reference (e.g. `medication.code:in=http://example.org/ValueSet/Aspirin`), which is a server capability rather than something that can be assumed.
+The first pattern covers medications specified as a `CodeableConcept`. The second covers medications specified as a reference: the `medication` search parameter covers only the reference choice, so `medication:missing=false` restricts the second pattern to medication requests that reference a `Medication`, and `_include` returns the referenced `Medication` resources, which the artifact requires in order to evaluate the criteria. Restricting the second pattern in this way ensures that the two patterns do not overlap; without the restriction, the second pattern would return all of the subject's medication requests, including those returned by the first pattern, making the first pattern redundant. Because the code filter cannot be applied to the referenced `Medication` in the second pattern, it returns all of the subject's medication requests that reference a `Medication`, regardless of the code of the `Medication`, and the coverage of the data requirement is `partial`. Where the server supports chained parameters, the second pattern can be made more selective by chaining through the reference (e.g. `medication.code:in=http://example.org/ValueSet/Aspirin`), which is a server capability rather than something that can be assumed.
+{:.modified-content}
+
+Note that support for the `:missing` modifier is also a server capability. Where it is not supported, the second pattern can omit the restriction; the union of the results is the same, at the cost of retrieving the results of the first pattern twice.
+{:.new-content}
 
 The relationship between the `MedicationRequest` and the included `Medication` is the same relationship described by the `cqf-relatedRequirement` extension (see [Related Data Requirements](#related-data-requirements)); a related requirement can be satisfied either with `_include` on the query pattern for the requirement that references it, or with its own query pattern.
 

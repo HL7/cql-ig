@@ -26,6 +26,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-59221](https://jira.hl7.org/browse/FHIR-59221): Reworked the polymorphic elements query pattern example so that the query patterns do not overlap, and added guidance on avoiding redundant query patterns ([here](conformance.html#multiple-query-patterns))
 * [FHIR-58807](https://jira.hl7.org/browse/FHIR-58807): Corrected the Library-level Identifiers example to match the definition in the Example library it references ([here](using-cql.html#library-level-identifiers))
 * [FHIR-59707](https://jira.hl7.org/browse/FHIR-59707): Updated the FHIRCommon hasStart and hasEnd functions to test the boundaries of the interval directly
 * [FHIR-59135](https://jira.hl7.org/browse/FHIR-59135): Updated the Code Options and Negation Rationale examples to use the toActivityExtent function, and clarified that a CQL ValueSet is identified by its canonical URL ([here](patterns.html#activity-extent))
