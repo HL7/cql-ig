@@ -480,6 +480,9 @@ ensure that:
 
 As an example of a library that makes use of these best-practices, consider the [USCoreElements](https://hl7.org/fhir/us/cql/2025May/Library-USCoreElements.html) library.
 
+See the [Conventions](conventions.html) topic for additional formatting and naming best practices, including the [Formatting Conventions](https://cql.hl7.org/14-g-formattingconventions.html) published in the CQL specification.
+{:.new-content}
+
 Conformance Requirement 2.13 captures these best-practices for Library-level identifiers in a CQL library. Note that this conformance requirement is characterized as a best-practice (i.e. a **SHOULD**) only because it is not possible to computably enforce it as a **SHALL**.
 
 **Conformance Requirement 2.13 (Library-level Identifiers):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-13)

@@ -43,6 +43,7 @@ page in the menu bar:
     -  **[Using CQL](using-cql.html)**: Conformance requirements for using Clinical Quality Language as part of authoring FHIR Knowledge Artifacts.
     -  **[Patterns](patterns.html)**: Patterns and guidance for using Clinical Quality Language as part of authoring FHIR Knowledge Artifacts.
     -  {:.new-content} **[Medication Patterns](patterns-medications.html)**: Patterns for accessing the FHIR medication resources, including ordering, administering, and dispensing medications and their negated forms.
+    -  {:.new-content} **[Conventions](conventions.html)**: Formatting and naming conventions and best practices for authoring Clinical Quality Language.
 -  **Integrating**:
     -  **[Conformance](conformance.html)**: Conformance requirements for integrating Clinical Quality Language as part of systems that support authoring, publishing, distribution, and implementing FHIR Knowledge Artifacts.
     -  **[Using ELM](using-elm.html)**: Conformance requirements for the use of Expression Logical Model (ELM) artifacts.

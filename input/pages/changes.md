@@ -12,6 +12,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Compatible, Substantive Changes
 
+* [FHIR-59076](https://jira.hl7.org/browse/FHIR-59076): Added a Conventions topic to the Authoring menu that references the formatting conventions published in the CQL specification, summarizes the naming conformance requirements, and incorporates the naming best practices from the US CQL implementation guide ([here](conventions.html))
 * [FHIR-59223](https://jira.hl7.org/browse/FHIR-59223): Clarified that profiles of complex and primitive types are not retrievable in Derived and Profile-informed ModelInfo, and corrected a typo ([here](using-modelinfo.html#derived-modelinfo))
 * [FHIR-59099](https://jira.hl7.org/browse/FHIR-59099): Added an Expression Selectivity section documenting the use of the cql-selectivity extension to support performant evaluation of cohort definitions, and removed the erroneous `total` code from the selectivity-form code system ([here](conformance.html#expression-selectivity))
 * [FHIR-59100](https://jira.hl7.org/browse/FHIR-59100): Added a Cohort Definitions page documenting the use of CQLGroupDefinition, CQLGroupResult, Group/$evaluate, and the characteristicExpression and cql-evaluatedResource extensions, with conformance requirements for cohort definition and evaluation, added a CQL Cohort Evaluation Service capability statement, and added a context declaration to the ANCCohort example library ([here](cohort-definitions.html))
