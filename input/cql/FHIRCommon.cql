@@ -287,17 +287,30 @@ define private function ReferenceIdFromSegments(segments List<String>):
   else Last(segments)
 
 /*
+@description: Returns true if the given reference is to a contained resource
+@comment: A reference to a contained resource is a local reference consisting of `#` followed by the id of the
+contained resource (e.g. `#med2`); see [Contained Resources](https://hl7.org/fhir/R4/references.html#contained).
+Note that a reference of `#` alone is a reference from a contained resource to its containing resource, not a
+reference to a contained resource.
+*/
+define fluent function isContained(reference FHIR.Reference):
+  StartsWith(reference.reference, '#')
+    and Length(reference.reference) > 1
+
+/*
 @description: Returns the resource id of the given reference
 @comment: Returns the resource id from the literal reference (`reference.reference`), accounting for
-version-specific references (e.g. the resource id of `Condition/123/_history/2` is `123`), as well as relative
-and absolute references (see [Literal References](https://hl7.org/fhir/R4/references.html#literal)).
+version-specific references (e.g. the resource id of `Condition/123/_history/2` is `123`), relative and
+absolute references (see [Literal References](https://hl7.org/fhir/R4/references.html#literal)), and references to
+contained resources (e.g. the resource id of `#med2` is `med2`).
 NOTE: This function returns only the resource id, not the type of the referenced resource, and it is not
 always possible to verify the type of the referenced resource from the reference (e.g. contained references
 such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
 to resources of the correct type.
 */
 define fluent function resourceId(reference FHIR.Reference):
-  ReferenceIdFromSegments(Split(reference.reference, '/'))
+  if reference.isContained() then Substring(reference.reference, 1)
+  else ReferenceIdFromSegments(Split(reference.reference, '/'))
 
 /*
 @description: Returns true if the given reference is to the given resource
@@ -305,6 +318,9 @@ define fluent function resourceId(reference FHIR.Reference):
 reference. For version-specific references (e.g. `Condition/123/_history/2`), the resource id is the segment
 before `_history`, not the version id.
 NOTE: This function assumes resources from the same source server.
+NOTE: For references to contained resources (e.g. `#med2`), the resource id is the id of the contained
+resource, which is only unique within the containing resource, so a contained reference should only be compared
+with the contained resources of the resource that has the reference.
 NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
 always possible to verify the type of the referenced resource from the reference (e.g. contained references
 such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
@@ -319,6 +335,9 @@ define fluent function references(reference FHIR.Reference, resource FHIR.Resour
 For version-specific references (e.g. `Condition/123/_history/2`), the resource id is the segment before
 `_history`, not the version id.
 NOTE: This function assumes resources from the same source server.
+NOTE: For references to contained resources (e.g. `#med2`), the resource id is the id of the contained
+resource, which is only unique within the containing resource, so a contained reference should only be compared
+with the contained resources of the resource that has the reference.
 NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
 always possible to verify the type of the referenced resource from the reference (e.g. contained references
 such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
@@ -330,8 +349,11 @@ define fluent function references(reference FHIR.Reference, resourceId String):
 /*
 @description: Returns true if any of the given references are to the given resource
 @comment: Returns true if the `id` element of the given resource exactly equals the resource id of any of the
-given references, accounting for version-specific references.
+given references, accounting for version-specific and contained references.
 NOTE: This function assumes resources from the same source server.
+NOTE: For references to contained resources (e.g. `#med2`), the resource id is the id of the contained
+resource, which is only unique within the containing resource, so a contained reference should only be compared
+with the contained resources of the resource that has the reference.
 NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
 always possible to verify the type of the referenced resource from the reference (e.g. contained references
 such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve
@@ -343,8 +365,11 @@ define fluent function references(references List<FHIR.Reference>, resource FHIR
 /*
 @description: Returns true if any of the given references are to the given resourceId
 @comment: Returns true if the `resourceId` parameter exactly equals the resource id of any of the given
-references, accounting for version-specific references.
+references, accounting for version-specific and contained references.
 NOTE: This function assumes resources from the same source server.
+NOTE: For references to contained resources (e.g. `#med2`), the resource id is the id of the contained
+resource, which is only unique within the containing resource, so a contained reference should only be compared
+with the contained resources of the resource that has the reference.
 NOTE: This function compares only the resource id, not the type of the referenced resource, and it is not
 always possible to verify the type of the referenced resource from the reference (e.g. contained references
 such as `#abc`, or `urn:uuid` references), so care should be taken to ensure that resource references resolve

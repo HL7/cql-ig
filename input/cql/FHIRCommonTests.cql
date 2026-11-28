@@ -131,6 +131,29 @@ define _09B_TestVersionSpecificReferenceList:
     FHIR.Reference { reference: FHIR.string { value: 'Condition/123/_history/2' } }
   }.references('123')
 
+//* _09C_ define fluent function isContained(reference FHIR.Reference):
+define _09C_TestIsContained:
+  (FHIR.Reference { reference: FHIR.string { value: '#med2' } }).isContained()
+
+define _09C_TestIsContainedNotContained:
+  not (FHIR.Reference { reference: FHIR.string { value: 'Medication/med2' } }).isContained()
+
+// A reference of # alone is a reference to the containing resource, not to a contained resource
+define _09C_TestIsContainedContainer:
+  not (FHIR.Reference { reference: FHIR.string { value: '#' } }).isContained()
+
+//* _09D_ resourceId and references with contained references (https://hl7.org/fhir/R4/references.html#contained)
+define _09D_TestResourceIdContained:
+  (FHIR.Reference { reference: FHIR.string { value: '#med2' } }).resourceId() = 'med2'
+
+// MedicationRequest/uscore-mo2 medication references the contained Medication med2
+define _09D_TestReferencesContained:
+  exists (
+    [MedicationRequest] MR
+      where MR.id = 'uscore-mo2'
+        and exists (MR.contained C where (MR.medication as FHIR.Reference).references(C))
+  )
+
 //* _10_ define fluent function includesCode(codeList List<CodeableConcept>, code Concept):
 // MedicationRequest/negation-example category includesCode community
 define _10_TestIncludesCode:

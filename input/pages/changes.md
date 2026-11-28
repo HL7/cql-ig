@@ -12,6 +12,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Compatible, Substantive Changes
 
+* [FHIR-59965](https://jira.hl7.org/browse/FHIR-59965): Added support for contained resource references to FHIRCommon, including an isContained function, and support for contained references in the resourceId and references functions
 * [FHIR-59966](https://jira.hl7.org/browse/FHIR-59966): Updated the FHIRCommon references functions to correctly handle version-specific references, and added a resourceId function to return the resource id of a reference
 * [FHIR-59895](https://jira.hl7.org/browse/FHIR-59895): Added mapping for empty string values using the cqf-isEmptyString extension ([here](conformance.html#fhir-type-mapping))
 * [FHIR-52832](https://jira.hl7.org/browse/FHIR-52832): Added a CQL Expression Evaluation Service capability statement that supports only the $cql operation ([here](capabilities.html))
