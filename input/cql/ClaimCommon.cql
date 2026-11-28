@@ -94,7 +94,7 @@ define fluent function isActive(claim FHIR.Claim):
 */
 define fluent function active(claims List<FHIR.Claim>):
   claims claim
-    where claim.status ~ "claim-active".code
+    where claim.isActive()
 
 /*
 @description: Returns true if the given claim has a status of cancelled
@@ -133,7 +133,7 @@ define fluent function isClaim(claim FHIR.Claim):
 */
 define fluent function claims(claimList List<FHIR.Claim>):
   claimList claim
-    where claim.use ~ "use-claim".code
+    where claim.isClaim()
 
 /*
 @description: Returns true if the given claim has a use of preauthorization
@@ -165,7 +165,7 @@ define fluent function isInstitutional(claim FHIR.Claim):
 */
 define fluent function institutional(claims List<FHIR.Claim>):
   claims claim
-    where claim.type ~ "type-institutional"
+    where claim.isInstitutional()
 
 /*
 @description: Returns true if the given claim has a type of professional
@@ -179,7 +179,7 @@ define fluent function isProfessional(claim FHIR.Claim):
 */
 define fluent function professional(claims List<FHIR.Claim>):
   claims claim
-    where claim.type ~ "type-professional"
+    where claim.isProfessional()
 
 /*
 @description: Returns true if the given claim has a type of pharmacy
@@ -214,7 +214,7 @@ define fluent function isActive(explanationOfBenefit FHIR.ExplanationOfBenefit):
 */
 define fluent function active(explanationsOfBenefit List<FHIR.ExplanationOfBenefit>):
   explanationsOfBenefit explanationOfBenefit
-    where explanationOfBenefit.status ~ "explanationofbenefit-active".code
+    where explanationOfBenefit.isActive()
 
 /*
 @description: Returns true if the given explanation of benefit has a status of cancelled
@@ -249,7 +249,7 @@ define fluent function isClaim(explanationOfBenefit FHIR.ExplanationOfBenefit):
 */
 define fluent function claims(explanationOfBenefitList List<FHIR.ExplanationOfBenefit>):
   explanationOfBenefitList explanationOfBenefit
-    where explanationOfBenefit.use ~ "use-claim".code
+    where explanationOfBenefit.isClaim()
 
 /*
 @description: Returns true if the given explanation of benefit has a use of preauthorization
@@ -278,7 +278,7 @@ define fluent function isInstitutional(explanationOfBenefit FHIR.ExplanationOfBe
 */
 define fluent function institutional(explanationsOfBenefit List<FHIR.ExplanationOfBenefit>):
   explanationsOfBenefit explanationOfBenefit
-    where explanationOfBenefit.type ~ "type-institutional"
+    where explanationOfBenefit.isInstitutional()
 
 /*
 @description: Returns true if the given explanation of benefit has a type of professional
@@ -291,7 +291,7 @@ define fluent function isProfessional(explanationOfBenefit FHIR.ExplanationOfBen
 */
 define fluent function professional(explanationsOfBenefit List<FHIR.ExplanationOfBenefit>):
   explanationsOfBenefit explanationOfBenefit
-    where explanationOfBenefit.type ~ "type-professional"
+    where explanationOfBenefit.isProfessional()
 
 /*
 @description: Returns true if the given explanation of benefit has a type of pharmacy

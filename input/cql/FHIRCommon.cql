@@ -686,9 +686,7 @@ define fluent function isActive(condition FHIR.Condition):
 */
 define fluent function active(conditions List<FHIR.Condition>):
   conditions C
-    where C.clinicalStatus ~ "active"
-      or C.clinicalStatus ~ "recurrence"
-      or C.clinicalStatus ~ "relapse"
+    where C.isActive()
 
 /*
 @description: Returns true if the given condition either has no verification status or has a verification status of confirmed, unconfirmed, provisional, or differential
@@ -706,12 +704,7 @@ define fluent function isVerified(condition FHIR.Condition):
 */
 define fluent function verified(conditions List<FHIR.Condition>):
   conditions C
-    where C.verificationStatus is not null implies
-      (C.verificationStatus ~ "confirmed"
-        or C.verificationStatus ~ "unconfirmed"
-        or C.verificationStatus ~ "provisional"
-        or C.verificationStatus ~ "differential"
-      )
+    where C.isVerified()
 
 /*
 @description: Returns true if the given condition has a verification status of unconfirmed
@@ -724,7 +717,7 @@ define fluent function isUnconfirmed(condition FHIR.Condition):
 */
 define fluent function unconfirmed(conditions List<FHIR.Condition>):
   conditions C
-    where C.verificationStatus ~ "unconfirmed"
+    where C.isUnconfirmed()
 
 /*
 @description: Returns true if the given condition has a verification status of provisional
@@ -737,7 +730,7 @@ define fluent function isProvisional(condition FHIR.Condition):
 */
 define fluent function provisional(conditions List<FHIR.Condition>):
   conditions C
-    where C.verificationStatus ~ "provisional"
+    where C.isProvisional()
 
 /*
 @description: Returns true if the given condition has a verification status of differential
@@ -750,7 +743,7 @@ define fluent function isDifferential(condition FHIR.Condition):
 */
 define fluent function differential(conditions List<FHIR.Condition>):
   conditions C
-    where C.verificationStatus ~ "differential"
+    where C.isDifferential()
 
 /*
 @description: Returns true if the given condition has a verification status of confirmed
@@ -763,7 +756,7 @@ define fluent function isConfirmed(condition FHIR.Condition):
 */
 define fluent function confirmed(conditions List<FHIR.Condition>):
   conditions C
-    where C.verificationStatus ~ "confirmed"
+    where C.isConfirmed()
 
 /*
 @description: Returns true if the given condition has a verification status of refuted
@@ -776,7 +769,7 @@ define fluent function isRefuted(condition FHIR.Condition):
 */
 define fluent function refuted(conditions List<FHIR.Condition>):
   conditions C
-    where C.verificationStatus ~ "refuted"
+    where C.isRefuted()
 
 /*
 @description: Returns the abatement of the given AllergyIntolerance, if present
@@ -901,7 +894,7 @@ define fluent function isActive(allergyIntolerance FHIR.AllergyIntolerance):
 */
 define fluent function active(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A
-    where A.clinicalStatus ~ "allergy-active"
+    where A.isActive()
 
 /*
 @description: Returns true if the given allergy/intolerance has a clinical status of inactive
@@ -914,7 +907,7 @@ define fluent function isInactive(allergyIntolerance FHIR.AllergyIntolerance):
 */
 define fluent function inactive(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A
-    where A.clinicalStatus ~ "allergy-inactive"
+    where A.isInactive()
 
 /*
 @description: Returns true if the given allergy/intolerance has a clinical status of resolved
@@ -927,7 +920,7 @@ define fluent function isResolved(allergyIntolerance FHIR.AllergyIntolerance):
 */
 define fluent function resolved(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A
-    where A.clinicalStatus ~ "allergy-resolved"
+    where A.isResolved()
 
 /*
 @description: Returns true if the given allergy/intolerance either has no verification status or has a verification status of confirmed or unconfirmed
@@ -943,10 +936,7 @@ define fluent function isVerified(allergyIntolerance FHIR.AllergyIntolerance):
 */
 define fluent function verified(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A
-    where A.verificationStatus is not null implies
-      (A.verificationStatus ~ "allergy-confirmed"
-        or A.verificationStatus ~ "allergy-unconfirmed"
-      )
+    where A.isVerified()
 
 /*
 @description: Returns true if the given allergy/intolerance has a verification status of confirmed
@@ -959,7 +949,7 @@ define fluent function isConfirmed(allergyIntolerance FHIR.AllergyIntolerance):
 */
 define fluent function confirmed(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A
-    where A.verificationStatus ~ "allergy-confirmed"
+    where A.isConfirmed()
 
 /*
 @description: Returns true if the given allergy/intolerance has a verification status of unconfirmed
@@ -972,7 +962,7 @@ define fluent function isUnconfirmed(allergyIntolerance FHIR.AllergyIntolerance)
 */
 define fluent function unconfirmed(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A
-    where A.verificationStatus ~ "allergy-unconfirmed"
+    where A.isUnconfirmed()
 
 /*
 @description: Returns true if the given allergy/intolerance has a verification status of refuted
@@ -985,7 +975,7 @@ define fluent function isRefuted(allergyIntolerance FHIR.AllergyIntolerance):
 */
 define fluent function refuted(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A
-    where A.verificationStatus ~ "allergy-refuted"
+    where A.isRefuted()
 
 /*
 @description: Returns true if the given observation has the given category
@@ -1080,9 +1070,7 @@ define fluent function isResulted(observation FHIR.Observation):
 */
 define fluent function resulted(observations List<FHIR.Observation>):
   observations observation
-    where observation.status ~ "observation-final".code
-      or observation.status ~ "observation-amended".code
-      or observation.status ~ "observation-corrected".code
+    where observation.isResulted()
 
 /*
 @description: Returns true if the given observation has a status of final
@@ -1095,7 +1083,7 @@ define fluent function isFinal(observation FHIR.Observation):
 */
 define fluent function final(observations List<FHIR.Observation>):
   observations observation
-    where observation.status ~ "observation-final".code
+    where observation.isFinal()
 
 /*
 @description: Returns true if the given observation has a status of amended
@@ -1108,7 +1096,7 @@ define fluent function isAmended(observation FHIR.Observation):
 */
 define fluent function amended(observations List<FHIR.Observation>):
   observations observation
-    where observation.status ~ "observation-amended".code
+    where observation.isAmended()
 
 /*
 @description: Returns true if the given observation has a status of corrected
@@ -1121,7 +1109,7 @@ define fluent function isCorrected(observation FHIR.Observation):
 */
 define fluent function corrected(observations List<FHIR.Observation>):
   observations observation
-    where observation.status ~ "observation-corrected".code
+    where observation.isCorrected()
 
 /*
 @description: Returns the most recent Condition by recordedDate
@@ -1258,6 +1246,15 @@ define fluent function fulfillmentTasks(serviceRequest FHIR.ServiceRequest):
   FulfillmentTasks(serviceRequest, 'ServiceRequest')
 
 /*
+@description: Returns true if the given communication request has been rejected, i.e. it has a fulfillment Task (either a separate
+Task whose focus is the request, or a Task contained within the request) with a status of rejected
+@comment: See the fulfillmentTasks function. Note that this function retrieves Task resources, and so introduces a
+data requirement for fulfillment Tasks.
+*/
+define fluent function isRejected(communicationRequest FHIR.CommunicationRequest):
+  exists ((communicationRequest.fulfillmentTasks()) T where T.status = 'rejected')
+
+/*
 @description: Returns the communication requests in the given list that have not been rejected, i.e. that do not have a
 fulfillment Task (either a separate Task whose focus is the request, or a Task contained within the request) with a
 status of rejected
@@ -1270,7 +1267,16 @@ for fulfillment Tasks.
 */
 define fluent function notRejected(communicationRequests List<FHIR.CommunicationRequest>):
   communicationRequests R
-    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
+    where not R.isRejected()
+
+/*
+@description: Returns true if the given device request has been rejected, i.e. it has a fulfillment Task (either a separate
+Task whose focus is the request, or a Task contained within the request) with a status of rejected
+@comment: See the fulfillmentTasks function. Note that this function retrieves Task resources, and so introduces a
+data requirement for fulfillment Tasks.
+*/
+define fluent function isRejected(deviceRequest FHIR.DeviceRequest):
+  exists ((deviceRequest.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Returns the device requests in the given list that have not been rejected, i.e. that do not have a
@@ -1285,7 +1291,16 @@ for fulfillment Tasks.
 */
 define fluent function notRejected(deviceRequests List<FHIR.DeviceRequest>):
   deviceRequests R
-    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
+    where not R.isRejected()
+
+/*
+@description: Returns true if the given medication request has been rejected, i.e. it has a fulfillment Task (either a separate
+Task whose focus is the request, or a Task contained within the request) with a status of rejected
+@comment: See the fulfillmentTasks function. Note that this function retrieves Task resources, and so introduces a
+data requirement for fulfillment Tasks.
+*/
+define fluent function isRejected(medicationRequest FHIR.MedicationRequest):
+  exists ((medicationRequest.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Returns the medication requests in the given list that have not been rejected, i.e. that do not have a
@@ -1300,7 +1315,16 @@ for fulfillment Tasks.
 */
 define fluent function notRejected(medicationRequests List<FHIR.MedicationRequest>):
   medicationRequests R
-    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
+    where not R.isRejected()
+
+/*
+@description: Returns true if the given request group has been rejected, i.e. it has a fulfillment Task (either a separate
+Task whose focus is the request, or a Task contained within the request) with a status of rejected
+@comment: See the fulfillmentTasks function. Note that this function retrieves Task resources, and so introduces a
+data requirement for fulfillment Tasks.
+*/
+define fluent function isRejected(requestGroup FHIR.RequestGroup):
+  exists ((requestGroup.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Returns the request groups in the given list that have not been rejected, i.e. that do not have a
@@ -1315,7 +1339,16 @@ for fulfillment Tasks.
 */
 define fluent function notRejected(requestGroups List<FHIR.RequestGroup>):
   requestGroups R
-    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
+    where not R.isRejected()
+
+/*
+@description: Returns true if the given service request has been rejected, i.e. it has a fulfillment Task (either a separate
+Task whose focus is the request, or a Task contained within the request) with a status of rejected
+@comment: See the fulfillmentTasks function. Note that this function retrieves Task resources, and so introduces a
+data requirement for fulfillment Tasks.
+*/
+define fluent function isRejected(serviceRequest FHIR.ServiceRequest):
+  exists ((serviceRequest.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Returns the service requests in the given list that have not been rejected, i.e. that do not have a
@@ -1330,7 +1363,7 @@ for fulfillment Tasks.
 */
 define fluent function notRejected(serviceRequests List<FHIR.ServiceRequest>):
   serviceRequests R
-    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
+    where not R.isRejected()
 
 /*
 @description: Creates a list of integers from 1 to how many days are in the interval. Note, this wont create an index for

@@ -105,7 +105,7 @@ define fluent function isActive(medicationRequest FHIR.MedicationRequest):
 */
 define fluent function active(medicationRequests List<FHIR.MedicationRequest>):
   medicationRequests medicationRequest
-    where medicationRequest.status ~ "medicationrequest-active".code
+    where medicationRequest.isActive()
 
 /*
 @description: Returns true if the given medication request has a status of on-hold
@@ -118,7 +118,7 @@ define fluent function isOnHold(medicationRequest FHIR.MedicationRequest):
 */
 define fluent function onHold(medicationRequests List<FHIR.MedicationRequest>):
   medicationRequests medicationRequest
-    where medicationRequest.status ~ "medicationrequest-on-hold".code
+    where medicationRequest.isOnHold()
 
 /*
 @description: Returns true if the given medication request has a status of completed
@@ -131,7 +131,7 @@ define fluent function isCompleted(medicationRequest FHIR.MedicationRequest):
 */
 define fluent function completed(medicationRequests List<FHIR.MedicationRequest>):
   medicationRequests medicationRequest
-    where medicationRequest.status ~ "medicationrequest-completed".code
+    where medicationRequest.isCompleted()
 
 /*
 @description: Returns true if the given medication request has a status of cancelled
@@ -303,7 +303,7 @@ define fluent function isCompleted(medicationAdministration FHIR.MedicationAdmin
 */
 define fluent function completed(medicationAdministrations List<FHIR.MedicationAdministration>):
   medicationAdministrations medicationAdministration
-    where medicationAdministration.status ~ "medicationadministration-completed".code
+    where medicationAdministration.isCompleted()
 
 /*
 @description: Returns true if the given medication administration has a status of in-progress
@@ -360,7 +360,7 @@ define fluent function isInpatient(medicationAdministration FHIR.MedicationAdmin
 */
 define fluent function inpatient(medicationAdministrations List<FHIR.MedicationAdministration>):
   medicationAdministrations medicationAdministration
-    where medicationAdministration.category ~ "medicationadministration-inpatient"
+    where medicationAdministration.isInpatient()
 
 /*
 @description: Returns true if the given medication administration has a category of outpatient
@@ -373,7 +373,7 @@ define fluent function isOutpatient(medicationAdministration FHIR.MedicationAdmi
 */
 define fluent function outpatient(medicationAdministrations List<FHIR.MedicationAdministration>):
   medicationAdministrations medicationAdministration
-    where medicationAdministration.category ~ "medicationadministration-outpatient"
+    where medicationAdministration.isOutpatient()
 
 /*
 @description: Returns true if the given medication administration has a category of community
@@ -386,7 +386,7 @@ define fluent function isCommunity(medicationAdministration FHIR.MedicationAdmin
 */
 define fluent function community(medicationAdministrations List<FHIR.MedicationAdministration>):
   medicationAdministrations medicationAdministration
-    where medicationAdministration.category ~ "medicationadministration-community"
+    where medicationAdministration.isCommunity()
 
 /*
  * MedicationDispense status
@@ -403,7 +403,7 @@ define fluent function isCompleted(medicationDispense FHIR.MedicationDispense):
 */
 define fluent function completed(medicationDispenses List<FHIR.MedicationDispense>):
   medicationDispenses medicationDispense
-    where medicationDispense.status ~ "medicationdispense-completed".code
+    where medicationDispense.isCompleted()
 
 /*
 @description: Returns true if the given medication dispense has a status of in-progress

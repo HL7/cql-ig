@@ -957,7 +957,7 @@ define "Antithrombotic Therapy Requested":
 ```
 {:.modified-content}
 
-To make this check easier, the FHIRCommon library also defines a `notRejected()` function for each of these request resources, which returns the requests in the given list that do not have a fulfillment Task (either separate or contained) with a status of `rejected`:
+To make this check easier, the FHIRCommon library also defines, for each of these request resources, an `isRejected()` function, which returns true if the request has a fulfillment Task (either separate or contained) with a status of `rejected`, and a `notRejected()` function, which returns the requests in the given list that have not been rejected:
 {:.new-content}
 
 ```cql

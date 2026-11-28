@@ -958,6 +958,16 @@ define _75E_TestFulfillmentTasks:
     and not exists (singleton from ([DeviceRequest] R where R.id = 'contained-approve-rejected-example')).fulfillmentTasks()
     and not exists (singleton from ([ServiceRequest] R where R.id = 'example')).fulfillmentTasks()
 
+//* _75G_ define fluent function isRejected(medicationRequest FHIR.MedicationRequest) (and the other request types):
+define _75G_TestIsRejected:
+  (singleton from ([MedicationRequest] R where R.id = 'rejected-example')).isRejected()
+    and (singleton from ([MedicationRequest] R where R.id = 'contained-rejected-example')).isRejected()
+    and not (singleton from ([MedicationRequest] R where R.id = 'example')).isRejected()
+    and (singleton from ([RequestGroup] R where R.id = 'rejected-example')).isRejected()
+    and not (singleton from ([RequestGroup] R where R.id = 'not-rejected-example')).isRejected()
+    and not (singleton from ([ServiceRequest] R where R.id = 'contained-completed-example')).isRejected()
+    and not (singleton from ([DeviceRequest] R where R.id = 'contained-approve-rejected-example')).isRejected()
+
 //* _76_ define fluent function toDayNumbers(period Interval<DateTime>):
 define _76_TestToDayNumbers:
   (Interval[@2024-01-01, @2024-01-10]).toDayNumbers() = { 1, 2, 3, 4, 5, 6, 7, 8, 9 }

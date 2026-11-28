@@ -767,7 +767,7 @@ define TestMedicationDispenseStatusPredicatesExclusive:
 define TestNegationMedicationRequest:
   case "Case"
     when '08-Negation' then
-      "SameIds"("Request Ids"("Requests" MR where MR.doNotPerform), { 'mr-08-not-requested' })
+      "SameIds"("Request Ids"("Requests" MR where MR.doNotPerform is true), { 'mr-08-not-requested' })
         and "SameIds"("Request Ids"("Requests".completed()), { 'mr-08-not-requested' })
         and not exists "Requests".active()
     else true
