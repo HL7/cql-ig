@@ -31,6 +31,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-59071](https://jira.hl7.org/browse/FHIR-59071): Added an Interval Calculations section documenting the FHIRCommon interval helper functions (toInterval, earliest, latest, hasStart, and hasEnd) ([here](patterns.html#interval-calculations))
 * [FHIR-59956](https://jira.hl7.org/browse/FHIR-59956): Added guidance on the use of post-coordinated expressions, including normalized forms defined by code systems, and the need for terminology support where comparison or membership testing requires inferencing ([here](patterns.html#post-coordinated-expressions))
 * [FHIR-50989](https://jira.hl7.org/browse/FHIR-50989): Indicated for each conformance requirement in the Using CQL topic whether it is a FHIR-specific requirement or an authoring convention (a CQL best practice that is a candidate for inclusion in the CQL specification), with the rationale for each, and restated the data type and element name requirements (2.14 and 2.15) in terms of matching the names in the model ([here](using-cql.html))
 * [FHIR-55466](https://jira.hl7.org/browse/FHIR-55466): Documented that headers required to access endpoints passed to the $cql, Library/$evaluate, and Group/$evaluate operations, such as authorization credentials, are provided using the `header` element of the Endpoint ([here](operations.html#endpoint-security))

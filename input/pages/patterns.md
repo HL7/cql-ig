@@ -441,6 +441,41 @@ For more information on `Date`, `DateTime`, and `Time` comparison, see [Comparin
 
 > Note that a new feature of CQL R2, [_default comparison precision_](https://cql.hl7.org/2025Sep/03-developersguide.html#defaultcomparisonprecision) may be useful in supporting this best practice.
 
+### Interval Calculations
+{: #interval-calculations .new-content}
+
+See [Interval Values](https://cql.hl7.org/02-authorsguide.html#interval-values) in the CQL Author's Guide for a discussion of intervals and the available operations in CQL generally.
+{:.new-content}
+
+Within FHIR specifically, interval-valued elements are common, and the following helper functions are defined in the [FHIRCommon](Library-FHIRCommon.html) library to facilitate access to time-valued elements as intervals and interval components, simplifying the use of FHIR resource elements in CQL timing phrases:
+{:.new-content}
+
+* {:.new-content} `.toInterval()`: Converts a choice of FHIR timing types (`date`, `dateTime`, `instant`, `Period`, `Age`, and `Range`) to an `Interval<DateTime>`. An `Age` or `Range` is converted to the interval during which the patient was that age, or in that range of ages. A single interval cannot be computed from a `Timing` or `string`, so the function raises an error for those types.
+* {:.new-content} `.earliest()`: Converts a choice of FHIR timing types (`dateTime`, `Period`, `Age`, and `Range`) to the earliest `DateTime`, i.e. the start of the interval if it has one, otherwise the end
+* {:.new-content} `.latest()`: Converts a choice of FHIR timing types (`dateTime`, `Period`, `Age`, and `Range`) to the latest `DateTime`, i.e. the end of the interval if it has one, otherwise the start
+* {:.new-content} `.hasStart()`: Determines whether an interval has a starting boundary (i.e. the start is not null, and is not the minimum `DateTime` value)
+* {:.new-content} `.hasEnd()`: Determines whether an interval has an ending boundary (i.e. the end is not null, and is not the maximum `DateTime` value)
+
+For example:
+{:.new-content}
+
+```cql
+define "Procedures During Measurement Period":
+  [Procedure] P
+    where P.status = 'completed'
+      and P.performed.toInterval() during "Measurement Period"
+
+define "Administrations Starting During Measurement Period":
+  [MedicationAdministration] A
+    where A.status = 'completed'
+      and A.effective.earliest() during "Measurement Period"
+
+define "Encounters Without An End":
+  [Encounter] E
+    where not E.period.toInterval().hasEnd()
+```
+{:.new-content}
+
 ### Timezone and Timezone Offset Handling
 
 In CQL generally, logic is always evaluated with an _evaluation request timestamp_ that is used to ensure consistent and deterministic behavior of expressions that involve time. In particular, the result of the `Now`, `Today`, and `TimeOfDay` functions are based on the evaluation request timestamp, so that they always return the same value within a given evaluation request, and that value is relative to the request, not to the server evaluating the logic.
