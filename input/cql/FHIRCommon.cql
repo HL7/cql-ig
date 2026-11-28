@@ -295,7 +295,7 @@ reference to a contained resource.
 */
 define fluent function isContained(reference FHIR.Reference):
   StartsWith(reference.reference, '#')
-    and Length(reference.reference) > 1
+    and reference.reference != '#'
 
 /*
 @description: Returns the resource id of the given reference
