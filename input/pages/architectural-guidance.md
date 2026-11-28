@@ -75,6 +75,67 @@ followed by subsequent filtering locally based on the `"Diabetes"` value set.
 
 In addition, performing requests to the server in parallel can reduce the overall time required to retrieve the data.
 
+### Errors and Messages
+{: #errors-and-messages .new-content}
+
+This section describes how errors and messages arise during the translation and evaluation of CQL, where they surface in the operations defined by this implementation guide, and how implementers and authors can handle them, particularly when evaluating artifacts over populations of subjects.
+{:.new-content}
+
+#### Sources of Errors and Messages
+{: #sources-of-errors-and-messages .new-content}
+
+Errors and messages can arise from several sources:
+{:.new-content}
+
+* {:.new-content} **Translation:** Translating CQL to ELM may produce errors, warnings, and informational messages, depending on the `errorLevel` translator option (see [Specifying Translator Options](using-elm.html#specifying-translator-options)). These are an authoring and publishing concern: an artifact whose CQL does not translate without errors should not be published, and systems that evaluate ELM should not evaluate a library whose translation reported errors.
+* {:.new-content} **The language:** Some CQL operations raise a run-time error when they cannot produce a result, for example `singleton from` applied to a list with more than one element, a strict `cast` to a type the value does not have, a value set or code system reference that cannot be resolved, or a parameter value that does not satisfy a [parameter constraint](conformance.html#parameter-constraints). Note that most operations return `null`, rather than raising an error, when their inputs are missing or unknown.
+* {:.new-content} **The logic:** Logic can raise messages explicitly using the [Message](https://cql.hl7.org/09-b-cqlreference.html#message) operator, with a severity of `Trace`, `Message`, `Warning`, or `Error`. Only the `Error` severity stops evaluation; the other severities return the message to the calling environment and continue evaluation. Libraries may also call functions that raise errors, such as the FHIRCommon `toInterval()` function, which raises an error for a `Timing` or `string` value.
+* {:.new-content} **The environment:** Accessing data, content, or terminology may fail, for example because a server is unavailable, a request is not authorized, or a value set cannot be expanded.
+{:.new-content}
+
+#### Where Errors and Messages Surface
+{: #where-errors-and-messages-surface .new-content}
+
+For the [$cql](OperationDefinition-cql-cql.html) and [Library/$evaluate](OperationDefinition-cql-library-evaluate.html) operations, an error that stops evaluation means that the operation cannot return a result, so the operation fails, and the response is an OperationOutcome describing the error, following the usual FHIR conventions for [operation responses](https://hl7.org/fhir/R4/operations.html#response). Messages that do not stop evaluation are returned with the result, using the `_messages` output parameter, which contains an OperationOutcome with an issue for each message.
+{:.new-content}
+
+For the [Group/$evaluate](OperationDefinition-cql-group-evaluate.html) operation, messages generated during the evaluation are included in the resulting Group using the `cqf-messages` extension (see [Conformance Requirement 7.3](cohort-definitions.html#conformance-requirement-7-3)), and the treatment of an error depends on whether it affects the evaluation as a whole, or only some subjects, as described below.
+{:.new-content}
+
+When representing messages as OperationOutcome issues, a natural mapping of the severity of the `Message` operator is `Message` to an issue severity of `information`, `Warning` to `warning`, and `Error` to `error`. `Trace` messages are intended for debugging and tracing mechanisms (such as logs), and are typically not returned in the result. The `code` and `message` arguments of the `Message` operator can be conveyed in the `details` (or `diagnostics`) of the issue, and the `expression` or `location` of the issue, or the issue text, can identify the library, expression, and subject involved.
+{:.new-content}
+
+#### Evaluating Populations
+{: #evaluating-populations .new-content}
+
+When an artifact is evaluated over a population, as in the evaluation of a cohort definition or a quality measure, evaluation is typically performed for each subject separately, and an error that stops evaluation for one subject does not prevent the evaluation of the other subjects. Implementers should distinguish between:
+{:.new-content}
+
+* {:.new-content} **Errors that affect the evaluation as a whole**, such as a library that cannot be loaded, a parameter value that does not satisfy a parameter constraint, or a terminology or data source that is unavailable. Because these errors would affect every subject, the evaluation as a whole should fail, and the error should be reported as the outcome of the operation, rather than producing a result that may be incomplete or incorrect.
+* {:.new-content} **Errors that affect individual subjects**, such as an error raised because of unexpected data for a particular subject. In this case, the evaluation can continue for the remaining subjects, but the result for the affected subject is unknown: the subject should be counted neither as meeting nor as not meeting the criteria, and the result should report the error, identifying the affected subject, so that the result is not silently incomplete.
+{:.new-content}
+
+Whether a result that includes errors for some subjects is acceptable, or whether the evaluation should be treated as failed (for example, above some threshold of affected subjects), is a decision for the evaluating environment and the program in which the artifact is used, and environments should make that policy clear to consumers of the results.
+{:.new-content}
+
+Messages that do not stop evaluation can be numerous when an artifact is evaluated over a large population. A warning raised for one subject out of ten thousand may identify a data quality issue for that subject, whereas the same warning raised for every subject is likely a sign of a systemic issue. Rather than repeating a message for every subject, implementers should consider aggregating messages, for example by the code of the message, with a count of the subjects affected and a reference to each affected subject (or a representative sample of them).
+{:.new-content}
+
+Because messages can include information from the data being evaluated, implementers should take care that messages returned with population-level results, and in particular `Trace` messages, do not disclose protected health information beyond what the consumer of the result is entitled to see.
+{:.new-content}
+
+#### Authoring Considerations
+{: #error-authoring-considerations .new-content}
+
+From the authoring perspective:
+{:.new-content}
+
+* {:.new-content} Use the `Error` severity only for conditions in which the logic cannot produce a meaningful result, such as invalid parameter values, and prefer [parameter constraints](conformance.html#parameter-constraints) (in CQL 2.0) for validating parameters. For data quality issues that affect a particular subject, prefer the `Warning` severity, together with logic that handles the issue (for example, by excluding the affected data), so that evaluation can continue.
+* {:.new-content} Avoid constructs that raise run-time errors on unexpected but valid data, such as `singleton from` on elements or extensions that can repeat (see [Extensions](patterns.html#extensions)), strict casts, or functions such as `toInterval()` on choice elements that may contain types the function does not support.
+* {:.new-content} Do not use errors to represent missing information; missing information results in `null`, which logic should handle explicitly (see [Missing Information](patterns.html#missing-information)).
+* {:.new-content} Use a stable, descriptive `code` for each message, so that environments can aggregate and act on messages, and avoid including protected health information in message text.
+* {:.new-content} Include test cases that exercise the conditions under which messages and errors are raised.
+
 ### Conventions
 {: #architectural-conventions}
 

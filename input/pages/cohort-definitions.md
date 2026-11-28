@@ -115,6 +115,9 @@ The result of evaluating a cohort definition is an _actual_ Group (i.e. `Group.a
 
 The result may also include the input parameters used for the evaluation (with the [cqf-inputParameters]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-inputParameters.html) extension), and any messages generated during the evaluation (with the [cqf-messages]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-messages.html) extension).
 
+See [Errors and Messages](architectural-guidance.html#errors-and-messages) for guidance on how errors and messages raised during evaluation, including errors that affect only some subjects, can be handled and reported.
+{:.new-content}
+
 For each member of the result, the [cql-evaluatedResource](StructureDefinition-cql-evaluatedResource.html) extension identifies the resources that were referenced during the evaluation of the membership criteria for that member. This provides traceability for the membership of each subject, allowing consumers of the result to determine what data was used to establish that the subject is a member of the cohort (for example, to review or audit the result, or to explain it to a user). Note that the evaluated resources are the resources that were referenced during the evaluation, which may include resources that did not ultimately contribute to the result.
 
 For example, the following [ANC Cohort](Group-ANCCohort.html) is the result of evaluating the ANC Cohort Definition above, with `Patient/example` as the only member, and the Observation used to determine that pregnancy has been confirmed as an evaluated resource:

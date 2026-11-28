@@ -252,6 +252,9 @@ define fluent function checkImplicitRules(resource Resource, knownImplicitRules 
   )
 ```
 
+See [Errors and Messages](architectural-guidance.html#errors-and-messages) for guidance on the use of the `Message` operator, and on how errors and messages surface when artifacts are evaluated.
+{:.new-content}
+
 ### Accessing Data
 
 To summarize, _cardinality_ determines whether data will be present at all, _must support_ determines whether the element can reasonably be expected to be present, and _modifier_ elements must always be considered to determine the impact of possible values of the element on the result of the expression.
