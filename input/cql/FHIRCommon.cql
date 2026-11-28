@@ -389,7 +389,7 @@ define fluent function includesCode(codeList List<CodeableConcept>, code Concept
 @description: Returns the canonical reference to the ValueSet referred to by the codeOptions extension, if present
 @comment: This function is usable on any CodeableConcept, and looks for the [codeOptions](https://hl7.org/fhir/extensions/StructureDefinition-codeOptions.html)
 extension, returning the canonical reference to the ValueSet identifying the set of possible codes for the activity.
-@seealso: [Activity Extent](https://build.fhir.org/ig/HL7/cql-ig/patterns.html#activity-extent)
+@seealso: [Activity Extent](https://hl7.org/fhir/uv/cql/patterns.html#activity-extent)
 */
 define fluent function codeOptions(code CodeableConcept):
   (code.ext('http://hl7.org/fhir/StructureDefinition/codeOptions').value as canonical)
@@ -431,7 +431,7 @@ define fluent function toValueSet(canonical FHIR.canonical):
 @comment: If the given CodeableConcept has a [codeOptions](https://hl7.org/fhir/extensions/StructureDefinition-codeOptions.html)
 extension, this function returns the value set it references (as a CQL ValueSet), indicating that the activity may be any
 of the codes in the value set. Otherwise, this function returns the CodeableConcept.
-@seealso: [Activity Extent](https://build.fhir.org/ig/HL7/cql-ig/patterns.html#activity-extent)
+@seealso: [Activity Extent](https://hl7.org/fhir/uv/cql/patterns.html#activity-extent)
 */
 define fluent function toActivityExtent(codeableConcept FHIR.CodeableConcept):
   if codeableConcept.codeOptions() is not null
