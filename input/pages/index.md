@@ -49,6 +49,7 @@ page in the menu bar:
     -  **[Using ELM](using-elm.html)**: Conformance requirements for the use of Expression Logical Model (ELM) artifacts.
     -  **[Using ModelInfo](using-modelinfo.html)**: Conformance requirements for the use of Model Info.
     -  {:.new-content} **[Cohort Definitions](cohort-definitions.html)**: Conformance requirements for the use of CQL to define cohorts, and the evaluation of cohort definitions.
+    -  {:.new-content} **[Architectural Guidance](architectural-guidance.html)**: Architectural guidance for implementers of systems that evaluate CQL-based knowledge artifacts, including data access, terminology, and performance considerations.
 -  **CQL Artifacts**:
     -  **[FHIR ModelInfo](fhir-modelinfo.html)**: Description of the contents of the base FHIR ModelInfo
     -  **[FHIRHelpers](Library-FHIRHelpers.html)**: Conversion functions used to simplify access to FHIR data types
