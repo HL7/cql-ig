@@ -382,6 +382,17 @@ And for direct-reference codes (e.g. `code "Inpatient"`), use `~`:
   where Encounter.class ~ "Inpatient"
 ```
 
+#### Terminology Functions
+{: #terminology-functions .new-content}
+
+The [FHIRCommon](Library-FHIRCommon.html) library includes several functions to facilitate the use of terminology-valued elements in FHIR:
+{:.new-content}
+
+* {:.new-content} `.includesCode(code)`: Returns true if a list of CodeableConcepts contains the given code. This is the CQL 1.5 equivalent of the CQL 2.0 [`~contains`](https://cql.hl7.org/09-b-cqlreference.html#equivalentcontains) operator.
+* {:.new-content} `.codeOptions()`: Returns the value set referenced by the [codeOptions]({{site.data.fhir.ver.ext}}/StructureDefinition-codeOptions.html) extension of a CodeableConcept, if present, null otherwise. See [Activity Extent](#activity-extent) and [Negation in FHIR](#negation-in-fhir) for more information.
+* {:.new-content} `.toValueSet()`: Returns the CQL ValueSet representation of a canonical reference to a value set.
+* {:.new-content} `.toActivityExtent()`: Returns the extent of an activity, either the CodeableConcept, or, if the CodeableConcept uses the codeOptions extension, the ValueSet it references. See [Activity Extent](#activity-extent) for more information.
+
 ### Date, Time, and DateTime Values
 
 Comparing `Date` and `DateTime` values results in implicit conversion of the `Date` to a `DateTime` with `null` components, and this can lead to unexpected partial comparison case. Authors should be explicit about precision when comparing `Date` and `DateTime` values, as comparing with mismatched precision can yield `null` results (which are often intepreted as `false`). In most cases, using `day of` precision is appropriate when comparing a `Date` and a `DateTime`.

@@ -180,6 +180,31 @@ define _12_TestGetCanonicalURLFromVersioned: (FHIR.canonical { value: 'http://ex
 define _13_TestGetCanonicalVersionFromVersionless: (FHIR.canonical { value: 'http://example.org/ValueSet/ABC' }).version() is null
 define _13_TestGetCanonicalVersionFromVersioned: (FHIR.canonical { value: 'http://example.org/ValueSet/ABC|123' }).version() = '123'
 
+//* _13A_ define fluent function toValueSet(canonical FHIR.canonical):
+define _13A_TestToValueSetVersionless:
+  ((FHIR.canonical { value: 'http://example.org/ValueSet/ABC' }).toValueSet()) VS
+    return VS.id = 'http://example.org/ValueSet/ABC'
+      and VS.version is null
+
+define _13A_TestToValueSetVersioned:
+  ((FHIR.canonical { value: 'http://example.org/ValueSet/ABC|123' }).toValueSet()) VS
+    return VS.id = 'http://example.org/ValueSet/ABC'
+      and VS.version = '123'
+
+//* _13B_ define fluent function toActivityExtent(codeableConcept FHIR.CodeableConcept):
+// MedicationRequest/negation-example medication uses the codeOptions extension, so the extent is the value set
+define _13B_TestToActivityExtentValueSet:
+  exists (
+    [MedicationRequest] MR
+      where MR.id = 'negation-example'
+        and ((MR.medication as FHIR.CodeableConcept).toActivityExtent() as System.ValueSet).id
+          = 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.117.1.7.1.201'
+  )
+
+// A CodeableConcept without the codeOptions extension is its own extent
+define _13B_TestToActivityExtentCodeableConcept:
+  (FHIR.CodeableConcept { text: FHIR.string { value: 'Aspirin' } }).toActivityExtent() is FHIR.CodeableConcept
+
 //* _14_ define fluent function exts(domainResource DomainResource, url String):
 define _14_TestExts:
   exists (Patient.exts('http://hl7.org/fhir/StructureDefinition/patient-interpreterRequired'))

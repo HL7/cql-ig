@@ -413,6 +413,32 @@ define fluent function version(canonical FHIR.canonical):
   Split(canonical, '|').skip(1).first()
 
 /*
+@description: Returns the System.ValueSet instance with the url and version (if present) of the given canonical reference
+@comment: This function returns the CQL ValueSet representation of the given canonical reference to a value set,
+with the `id` set to the url portion of the canonical reference, and the `version` set to the version portion of the
+canonical reference, if present.
+For example, given the canonical reference `http://example.org/ValueSet/ABC|123`, this function returns
+`ValueSet { id: 'http://example.org/ValueSet/ABC', version: '123' }`.
+*/
+define fluent function toValueSet(canonical FHIR.canonical):
+  System.ValueSet {
+    id: canonical.url(),
+    version: canonical.version()
+  }
+
+/*
+@description: Returns the extent of the activity described by the given CodeableConcept, either the CodeableConcept, or a ValueSet
+@comment: If the given CodeableConcept has a [codeOptions](https://hl7.org/fhir/extensions/StructureDefinition-codeOptions.html)
+extension, this function returns the value set it references (as a CQL ValueSet), indicating that the activity may be any
+of the codes in the value set. Otherwise, this function returns the CodeableConcept.
+@seealso: [Activity Extent](https://build.fhir.org/ig/HL7/cql-ig/patterns.html#activity-extent)
+*/
+define fluent function toActivityExtent(codeableConcept FHIR.CodeableConcept):
+  if codeableConcept.codeOptions() is not null
+    then codeableConcept.codeOptions().toValueSet()
+    else codeableConcept
+
+/*
 @description: Returns any extensions defined on the given resource with the specified url
 */
 define fluent function exts(domainResource DomainResource, url String):
