@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "07-Diagnosis-Procedure-Type",
+  "name": [
+    {
+      "family": "ClaimCommonTest",
+      "given": [
+        "07-Diagnosis-Procedure-Type"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

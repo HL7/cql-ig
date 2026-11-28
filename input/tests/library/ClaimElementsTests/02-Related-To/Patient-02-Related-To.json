@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "02-Related-To",
+  "name": [
+    {
+      "family": "ClaimElementsTest",
+      "given": [
+        "02-Related-To"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

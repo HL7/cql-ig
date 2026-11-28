@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "02-Claim-Use",
+  "name": [
+    {
+      "family": "ClaimCommonTest",
+      "given": [
+        "02-Claim-Use"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

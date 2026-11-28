@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "08-No-Claims",
+  "name": [
+    {
+      "family": "ClaimCommonTest",
+      "given": [
+        "08-No-Claims"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

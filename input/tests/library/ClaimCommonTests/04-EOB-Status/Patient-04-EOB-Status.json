@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "04-EOB-Status",
+  "name": [
+    {
+      "family": "ClaimCommonTest",
+      "given": [
+        "04-EOB-Status"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

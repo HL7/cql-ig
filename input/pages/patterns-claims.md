@@ -1,0 +1,210 @@
+{:toc}
+
+{: #patterns-claims}
+
+This topic provides patterns for using claim information in CQL. FHIR uses the [Claim](https://hl7.org/fhir/R4/claim.html) resource for provider-submitted billing information, and the [ExplanationOfBenefit](https://hl7.org/fhir/R4/explanationofbenefit.html) resource for the payer-adjudicated response. Logic reaches into these resources for billing-related information that is not reliably available in the clinical record, such as which diagnosis was principal, which procedure was primary, and whether a diagnosis was present on admission. For background, see the [Financial module](https://hl7.org/fhir/R4/financial-module.html) in the base FHIR specification.
+
+The patterns in this topic are built on two libraries, which content IGs can use by including them:
+
+* [ClaimCommon](Library-ClaimCommon.html) defines status, use, and type functions for Claim and ExplanationOfBenefit, and type functions for claim diagnoses and procedures.
+* [ClaimElements](Library-ClaimElements.html) unfolds the items, diagnoses, and procedures of a Claim into flat elements, and defines a function to relate claim information to an encounter.
+
+```cql
+include hl7.fhir.uv.cql.ClaimCommon
+include hl7.fhir.uv.cql.ClaimElements
+```
+
+> NOTE: Many aspects of claims are defined by realm-specific implementation guides rather than the base specification, such as the institutional claim subtypes used to distinguish inpatient from outpatient institutional claims, the supporting information categories used for discharge status and point of origin, and the code systems used for present-on-admission indicators. These libraries cover only the universal aspects; see the relevant realm-specific implementation guides for the rest.
+
+### Claim Status, Use, and Type
+{: #claim-status-use-and-type}
+
+The `ClaimCommon` library defines status, use, and type functions for Claim and ExplanationOfBenefit, following the conventions used in FHIRCommon: an `is` prefixed predicate over a single resource, and an unprefixed form that filters a list:
+
+| Aspect | Functions |
+|----|----|
+| Status | `isActive()`, `isCancelled()`, `isDraft()`, `isEnteredInError()`, and the list form `active()` |
+| Use | `isClaim()`, `isPreauthorization()`, `isPredetermination()`, and the list form `claims()` |
+| Type | `isInstitutional()`, `isProfessional()`, `isPharmacy()`, `isOral()`, `isVision()`, and the list forms `institutional()`, `professional()` |
+{: .grid}
+
+Each function is defined for both Claim and ExplanationOfBenefit. Note that the two resources do not share a status code system, though the codes in each are the same.
+
+In most cases, logic should consider only active claims that are requests for adjudication (a use of `claim`), rather than preauthorizations or predeterminations:
+
+```cql
+define "Active Claims":
+  [Claim] C
+    where C.isActive()
+      and C.isClaim()
+```
+
+No aggregate function is defined for recurring combinations of status, use, and type, such as an active claim with a use of claim of an institutional or professional type, because naming one requires agreement on what it means. Compose the individual predicates instead:
+
+```cql
+define "Active Institutional Or Professional Claims":
+  [Claim] C
+    where C.isActive()
+      and C.isClaim()
+      and (C.isInstitutional() or C.isProfessional())
+```
+
+### Institutional and Professional Claims
+{: #institutional-and-professional-claims}
+
+The `type` element of a claim distinguishes institutional claims, submitted by hospitals and other facilities for both inpatient and outpatient services, from professional claims, submitted by physicians and other practitioners for their services. The two often describe the same encounter from different perspectives: a hospital stay may result in an institutional claim from the hospital, and professional claims from each of the practitioners involved.
+
+```cql
+define "Institutional Claims":
+  [Claim] C
+    where C.isActive()
+      and C.isClaim()
+      and C.isInstitutional()
+```
+
+Distinguishing inpatient from outpatient institutional claims uses the `subType` element, which has no universal value set; realm-specific implementation guides define the codes to use.
+
+### Claim Elements
+{: #claim-elements}
+
+A claim relates to an encounter through its items, and carries diagnoses and procedures in parallel lists keyed by sequence:
+
+| Element | Used for |
+|----|----|
+| `Claim.item.encounter` | Relating a claim item to an encounter |
+| `Claim.item.serviced[x]` | The date or period the item's service was provided |
+| `Claim.item.diagnosisSequence` / `Claim.item.procedureSequence` | Selecting the diagnoses and procedures that apply to the item |
+| `Claim.diagnosis.diagnosis[x]` | The diagnosis itself, as a code or a reference to a Condition |
+| `Claim.diagnosis.sequence` | Matching a diagnosis to an item's `diagnosisSequence` |
+| `Claim.diagnosis.type` | Identifying the principal, admitting, or discharge diagnosis |
+| `Claim.diagnosis.onAdmission` | Whether the diagnosis was present on admission |
+| `Claim.procedure.procedure[x]` | The procedure itself, as a code or a reference to a Procedure |
+| `Claim.procedure.sequence` / `Claim.procedure.type` | Matching a procedure to an item, and identifying the primary procedure |
+| `Claim.billablePeriod` | The period for which charges are being submitted |
+{: .grid}
+
+Navigating that structure directly is verbose, so the `ClaimElements` library flattens it. Each definition considers only active claims with a use of claim, and returns a flat element carrying the claim-level context alongside the item, diagnosis, or procedure, so that logic filters rather than traverses:
+
+| Definition | Returns |
+|----|----|
+| `Claim Item` | One element per claim item, carrying the claim it came from in a `claim` element, and the item's service details |
+| `Claim Encounter Item` | The same, with one element for each encounter an item references; an item that references no encounter is not included |
+| `Claim Diagnosis` | One element per claim diagnosis, with its sequence, type, and present-on-admission indicator |
+| `Claim Item Diagnosis` | Each item joined to the diagnoses its `diagnosisSequence` selects |
+| `Claim Procedure` | One element per claim procedure, with its sequence, type, and date |
+| `Claim Item Procedure` | Each item joined to the procedures its `procedureSequence` selects |
+{: .grid}
+
+In each item-based element, `serviced` is an `Interval<DateTime>`: `Claim.item.serviced[x]` is a date or a period, and a date becomes a day-precision interval that starts and ends on that date. So elements can be compared directly, as in `D.serviced during E.period`.
+
+Because each element carries the claim it came from in its `claim` element, the ClaimCommon functions apply to the elements as well, as in `D.claim.isInstitutional()`.
+
+> NOTE: `Claim.diagnosis.diagnosis[x]` and `Claim.procedure.procedure[x]` are choices of a CodeableConcept or a Reference, so logic should handle both if there is an expectation that both will be present in the source data.
+
+### Relating Claim Information to an Encounter
+{: #relating-claim-information-to-an-encounter}
+
+There are multiple ways that claim item information can be related to an encounter:
+
+1. by direct encounter reference, using the `encounter` element
+2. temporally, using the `serviced` element
+3. temporally, using the `claim.billablePeriod` element
+
+```cql
+define "Encounters With Claim Item Diagnosis By Reference":
+  [Encounter] E
+    with ClaimElements."Claim Item Diagnosis" D
+      such that D.encounter.references(E)
+```
+
+```cql
+define "Encounters With Claim Item Diagnosis By Serviced Date":
+  [Encounter] E
+    with ClaimElements."Claim Item Diagnosis" D
+      such that D.serviced during E.period
+```
+
+```cql
+define "Encounters With Claim Item Diagnosis By Billable Period":
+  [Encounter] E
+    with ClaimElements."Claim Item Diagnosis" D
+      such that D.claim.billablePeriod during E.period
+```
+
+Authors may need to use more than one method, depending on the likelihood of the information being available (claims sourced from a payer may not have a direct encounter reference, for example). The most comprehensive approach allows any of the three, and the `isRelatedTo()` function in ClaimElements captures that combination for `Claim Item Diagnosis` elements:
+
+```cql
+define "Encounters With Related Claim Item Diagnosis":
+  [Encounter] E
+    with ClaimElements."Claim Item Diagnosis" D
+      such that D.isRelatedTo(E)
+```
+
+`isRelatedTo()` returns false only if all three tests are false. The reference test is never null, but either date test is null when its interval is missing (no `serviced` element, no billable period, or an encounter with no period) or can't be compared at the precision given, such as a `serviced` date on the day the encounter starts. If none of the tests is true and either date test is null, the result is null. As with any CQL expression, the null is propagated rather than treated as false, so `not D.isRelatedTo(E)` is null too. Such an element is neither included as related nor counted as unrelated, which matters when the function is negated.
+
+For `Claim Item Procedure` elements, compose the tests as in the examples above.
+
+### Diagnoses on Claims
+{: #diagnoses-on-claims}
+
+The `Claim Item Diagnosis` element can be used to look for a diagnosis on any claim related to a given encounter:
+
+```cql
+define "Encounters With Asthma Claim Diagnosis":
+  [Encounter] E
+    with ClaimElements."Claim Item Diagnosis" D
+      such that D.isRelatedTo(E)
+        and D.diagnosis in "Asthma"
+```
+
+or for a history of a condition, regardless of encounter:
+
+```cql
+define "History of Asthma From Claims":
+  ClaimElements."Claim Item Diagnosis" D
+    where D.diagnosis in "Asthma"
+```
+
+A principal diagnosis is the condition chiefly responsible for the encounter. On a claim it is identified by `diagnosis.type` including the `principal` code, which the ClaimCommon `isPrincipalDiagnosis()` function tests for (with `isAdmittingDiagnosis()` and `isDischargeDiagnosis()` for the admitting and discharge diagnoses):
+
+```cql
+define "Encounters With Principal Diagnosis Of Asthma":
+  [Encounter] E
+    with ClaimElements."Claim Item Diagnosis" D
+      such that D.isRelatedTo(E)
+        and D.diagnosis in "Asthma"
+        and D.diagnosisType.isPrincipalDiagnosis()
+```
+
+Whether a diagnosis was present on admission is recorded on the claim diagnosis in the `onAdmission` element, which `Claim Item Diagnosis` carries as `onAdmission`. The code system for present-on-admission indicators is realm-specific, so test it against a value set defined for the realm:
+
+```cql
+define "Encounters With Asthma Present On Admission":
+  [Encounter] E
+    with ClaimElements."Claim Item Diagnosis" D
+      such that D.isRelatedTo(E)
+        and D.diagnosis in "Asthma"
+        and D.onAdmission in "Present On Admission"
+```
+
+> NOTE: There are multiple reasons that a present-on-admission indicator may not be present for a given diagnosis on a claim, such as the diagnosis being exempt from reporting, or the claim being for an encounter in a setting where reporting is not required. Logic should account for a missing indicator as appropriate to its intent.
+
+### Procedures on Claims
+{: #procedures-on-claims}
+
+The `Claim Item Procedure` element can be used to look for a procedure on a claim related to an encounter. The primary procedure is identified by `procedure.type` including the `primary` code, which the ClaimCommon `isPrimaryProcedure()` function tests for (with `isSecondaryProcedure()` for a secondary procedure):
+
+```cql
+define "Encounters With Primary Colonoscopy":
+  [Encounter] E
+    with ClaimElements."Claim Item Procedure" P
+      such that (
+        P.encounter.references(E)
+          or P.serviced during E.period
+          or P.claim.billablePeriod during E.period
+      )
+        and P.procedure in "Colonoscopy"
+        and P.procedureType.isPrimaryProcedure()
+```
+
+> NOTE: The procedure type code system defines a `primary` code, but no `principal` code, though the term _principal procedure_ is often encountered as well. The concept is the same.

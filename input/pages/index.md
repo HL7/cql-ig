@@ -24,7 +24,7 @@ The intent of this implementation guide is to support the use of CQL with FHIR i
 * Evaluation support profiles to facilitate the representation of structured information about a logic library, as well as the result of evaluating a logic library
 * {:.modified-content} CQL Evaluation Service, CQL Expression Evaluation Service, and CQL Cohort Evaluation Service capability statements
 * Model Information (ModelInfo)-related profiles to facilitate configuration of ModelInfo for FHIR implementation guides
-* {:.modified-content} Universally applicable CQL Artifacts for use with FHIR, including FHIR-ModelInfo, FHIRHelpers, FHIRCommon, and MedicationCommon
+* {:.modified-content} Universally applicable CQL Artifacts for use with FHIR, including FHIR-ModelInfo, FHIRHelpers, FHIRCommon, MedicationCommon, ClaimCommon, and ClaimElements
 
 ### How to read this Guide
 {: #how-to-read-this-guide}
@@ -43,6 +43,7 @@ page in the menu bar:
     -  **[Using CQL](using-cql.html)**: Conformance requirements for using Clinical Quality Language as part of authoring FHIR Knowledge Artifacts.
     -  **[Patterns](patterns.html)**: Patterns and guidance for using Clinical Quality Language as part of authoring FHIR Knowledge Artifacts.
     -  {:.new-content} **[Medication Patterns](patterns-medications.html)**: Patterns for accessing the FHIR medication resources, including ordering, administering, and dispensing medications and their negated forms.
+    -  {:.new-content} **[Claim Patterns](patterns-claims.html)**: Patterns for using claim information, including claim status, use, and type, institutional and professional claims, flattening claim items to consider diagnoses and procedures, and relating claim information to an encounter.
     -  {:.new-content} **[Conventions](conventions.html)**: Formatting and naming conventions and best practices for authoring Clinical Quality Language.
 -  **Integrating**:
     -  **[Conformance](conformance.html)**: Conformance requirements for integrating Clinical Quality Language as part of systems that support authoring, publishing, distribution, and implementing FHIR Knowledge Artifacts.
@@ -55,6 +56,8 @@ page in the menu bar:
     -  **[FHIRHelpers](Library-FHIRHelpers.html)**: Conversion functions used to simplify access to FHIR data types
     -  **[FHIRCommon](Library-FHIRCommon.html)**: Library of common functions and declarations for use in FHIR artifacts
     -  {:.new-content} **[MedicationCommon](Library-MedicationCommon.html)**: Library of status, intent, category, and selection functions for the FHIR medication resources
+    -  {:.new-content} **[ClaimCommon](Library-ClaimCommon.html)**: Library of status, use, and type functions for the FHIR Claim and ExplanationOfBenefit resources, and type functions for claim diagnoses and procedures
+    -  {:.new-content} **[ClaimElements](Library-ClaimElements.html)**: Library of element expressions that flatten the items, diagnoses, and procedures of FHIR Claim resources, and a function to relate claim information to an encounter
 -  **FHIR Artifacts**: 
     -  **[Profiles](profiles.html)**: List of profiles defined for use by knowledge artifacts.
     -  **[Extensions](extensions.html)**: List of extensions defined and used by knowledge artifacts.

@@ -1,0 +1,68 @@
+{
+  "resourceType": "Claim",
+  "id": "cl-01-preauthorization",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+        "code": "professional"
+      }
+    ]
+  },
+  "use": "preauthorization",
+  "patient": {
+    "reference": "Patient/01-Items"
+  },
+  "created": "2026-03-10",
+  "provider": {
+    "display": "Example Provider"
+  },
+  "priority": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/processpriority",
+        "code": "normal"
+      }
+    ]
+  },
+  "insurance": [
+    {
+      "sequence": 1,
+      "focal": true,
+      "coverage": {
+        "display": "Example Coverage"
+      }
+    }
+  ],
+  "diagnosis": [
+    {
+      "sequence": 1,
+      "diagnosisCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/claim-test-codes",
+            "code": "dx-preauth"
+          }
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "sequence": 1,
+      "productOrService": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/claim-test-codes",
+            "code": "service-preauth"
+          }
+        ]
+      },
+      "diagnosisSequence": [
+        1
+      ],
+      "servicedDate": "2026-03-01"
+    }
+  ]
+}

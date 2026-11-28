@@ -1,0 +1,33 @@
+{
+  "resourceType": "ExplanationOfBenefit",
+  "id": "eob-06-vision",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+        "code": "vision"
+      }
+    ]
+  },
+  "use": "claim",
+  "patient": {
+    "reference": "Patient/06-EOB-Type"
+  },
+  "created": "2026-03-10",
+  "insurer": {
+    "display": "Example Insurer"
+  },
+  "provider": {
+    "display": "Example Provider"
+  },
+  "outcome": "complete",
+  "insurance": [
+    {
+      "focal": true,
+      "coverage": {
+        "display": "Example Coverage"
+      }
+    }
+  ]
+}

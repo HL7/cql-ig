@@ -1,0 +1,160 @@
+{
+  "resourceType": "Claim",
+  "id": "cl-01-main",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+        "code": "institutional"
+      }
+    ]
+  },
+  "use": "claim",
+  "patient": {
+    "reference": "Patient/01-Items"
+  },
+  "created": "2026-03-10",
+  "provider": {
+    "display": "Example Provider"
+  },
+  "priority": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/processpriority",
+        "code": "normal"
+      }
+    ]
+  },
+  "insurance": [
+    {
+      "sequence": 1,
+      "focal": true,
+      "coverage": {
+        "display": "Example Coverage"
+      }
+    }
+  ],
+  "billablePeriod": {
+    "start": "2026-03-01",
+    "end": "2026-03-05"
+  },
+  "diagnosis": [
+    {
+      "sequence": 1,
+      "diagnosisCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/claim-test-codes",
+            "code": "dx-1"
+          }
+        ]
+      },
+      "type": [
+        {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype",
+              "code": "principal"
+            }
+          ]
+        }
+      ],
+      "onAdmission": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/present-on-admission",
+            "code": "Y"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "diagnosisCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/claim-test-codes",
+            "code": "dx-2"
+          }
+        ]
+      },
+      "onAdmission": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/present-on-admission",
+            "code": "N"
+          }
+        ]
+      }
+    }
+  ],
+  "procedure": [
+    {
+      "sequence": 1,
+      "procedureCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/claim-test-codes",
+            "code": "px-1"
+          }
+        ]
+      },
+      "type": [
+        {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/ex-procedure-type",
+              "code": "primary"
+            }
+          ]
+        }
+      ],
+      "date": "2026-03-01T10:00:00Z"
+    }
+  ],
+  "item": [
+    {
+      "sequence": 1,
+      "productOrService": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/claim-test-codes",
+            "code": "service-1"
+          }
+        ]
+      },
+      "diagnosisSequence": [
+        1,
+        2
+      ],
+      "procedureSequence": [
+        1
+      ],
+      "servicedDate": "2026-03-01",
+      "encounter": [
+        {
+          "reference": "Encounter/enc-01"
+        }
+      ]
+    },
+    {
+      "sequence": 2,
+      "productOrService": {
+        "coding": [
+          {
+            "system": "http://example.org/fhir/CodeSystem/claim-test-codes",
+            "code": "service-2"
+          }
+        ]
+      },
+      "diagnosisSequence": [
+        2
+      ],
+      "servicedPeriod": {
+        "start": "2026-03-02",
+        "end": "2026-03-04"
+      }
+    }
+  ]
+}

@@ -205,6 +205,9 @@ include hl7.fhir.uv.cql.FHIRCommon
 For the FHIR medication resources, this implementation guide also provides a [MedicationCommon](Library-MedicationCommon.html) library that defines status, intent, category, and selection functions for MedicationRequest, MedicationAdministration, and MedicationDispense. See [Medication Patterns](patterns-medications.html) for patterns that make use of this library.
 {:.new-content}
 
+For the FHIR financial resources, this implementation guide also provides a [ClaimCommon](Library-ClaimCommon.html) library that defines status, use, and type functions for Claim and ExplanationOfBenefit, and a [ClaimElements](Library-ClaimElements.html) library that flattens the items, diagnoses, and procedures of a Claim. See [Claim Patterns](patterns-claims.html) for patterns that make use of these libraries.
+{:.new-content}
+
 ### Element Considerations
 
 Whether logic in general should make use of the various elements of a resource (or profile of a resource) depends on measure or rule intent. However, there are some general guidelines that should be followed to ensure correct expression and evaluation of CQL.
