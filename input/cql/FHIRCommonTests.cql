@@ -90,6 +90,47 @@ define _09_TestReferences:
       where E.id = 'example'
   )
 
+//* _09A_ define fluent function resourceId(reference FHIR.Reference):
+define _09A_TestResourceId:
+  (FHIR.Reference { reference: FHIR.string { value: 'Condition/123' } }).resourceId() = '123'
+
+define _09A_TestResourceIdVersionSpecific:
+  (FHIR.Reference { reference: FHIR.string { value: 'Condition/123/_history/2' } }).resourceId() = '123'
+
+define _09A_TestResourceIdAbsoluteVersionSpecific:
+  (FHIR.Reference { reference: FHIR.string { value: 'http://example.org/fhir/Condition/123/_history/2' } }).resourceId() = '123'
+
+define _09A_TestResourceIdNoReference:
+  (FHIR.Reference { display: FHIR.string { value: 'No literal reference' } }).resourceId() is null
+
+//* _09B_ references with version-specific references (https://hl7.org/fhir/R4/references.html#literal)
+// A version-specific reference matches the resource id, not the version id
+define _09B_TestVersionSpecificReference:
+  (FHIR.Reference { reference: FHIR.string { value: 'Condition/123/_history/2' } }).references('123')
+
+define _09B_TestVersionSpecificReferenceNotVersionId:
+  not (FHIR.Reference { reference: FHIR.string { value: 'Condition/123/_history/2' } }).references('2')
+
+define _09B_TestAbsoluteVersionSpecificReference:
+  (FHIR.Reference { reference: FHIR.string { value: 'http://example.org/fhir/Condition/123/_history/2' } }).references('123')
+
+define _09B_TestAbsoluteReference:
+  (FHIR.Reference { reference: FHIR.string { value: 'http://example.org/fhir/Condition/123' } }).references('123')
+
+define _09B_TestVersionSpecificReferenceResource:
+  (FHIR.Reference { reference: FHIR.string { value: 'Condition/123/_history/2' } })
+    .references(FHIR.Condition { id: FHIR.id { value: '123' } })
+
+define _09B_TestVersionSpecificReferenceResourceNotVersionId:
+  not (FHIR.Reference { reference: FHIR.string { value: 'Condition/123/_history/2' } })
+    .references(FHIR.Condition { id: FHIR.id { value: '2' } })
+
+define _09B_TestVersionSpecificReferenceList:
+  {
+    FHIR.Reference { reference: FHIR.string { value: 'Condition/456' } },
+    FHIR.Reference { reference: FHIR.string { value: 'Condition/123/_history/2' } }
+  }.references('123')
+
 //* _10_ define fluent function includesCode(codeList List<CodeableConcept>, code Concept):
 // MedicationRequest/negation-example category includesCode community
 define _10_TestIncludesCode:

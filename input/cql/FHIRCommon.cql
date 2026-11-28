@@ -278,32 +278,56 @@ define fluent function earliest(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.A
       else end of period
 
 /*
+@description: Returns the resource id from the given segments of a literal reference
+@comment: If the reference is version-specific (i.e. the second-to-last segment is `_history`), the resource
+id is the segment before `_history`; otherwise, the resource id is the last segment.
+*/
+define private function ReferenceIdFromSegments(segments List<String>):
+  if segments[Count(segments) - 2] = '_history' then segments[Count(segments) - 3]
+  else Last(segments)
+
+/*
+@description: Returns the resource id of the given reference
+@comment: Returns the resource id from the literal reference (`reference.reference`), accounting for
+version-specific references (e.g. the resource id of `Condition/123/_history/2` is `123`), as well as relative
+and absolute references (see [Literal References](https://hl7.org/fhir/R4/references.html#literal)).
+*/
+define fluent function resourceId(reference FHIR.Reference):
+  ReferenceIdFromSegments(Split(reference.reference, '/'))
+
+/*
 @description: Returns true if the given reference is to the given resource
-@comment: Returns true if the `id` element of the given resource exactly equals the tail of the given reference.
+@comment: Returns true if the `id` element of the given resource exactly equals the resource id of the given
+reference. For version-specific references (e.g. `Condition/123/_history/2`), the resource id is the segment
+before `_history`, not the version id.
 NOTE: This function assumes resources from the same source server.
 */
 define fluent function references(reference FHIR.Reference, resource FHIR.Resource):
-  resource.id = Last(Split(reference.reference, '/'))  
+  resource.id = reference.resourceId()
 
 /*
 @description: Returns true if the given reference is to the given resourceId
-@comment: Returns true if the `resourceId` parameter exactly equals the tail of the given reference.
+@comment: Returns true if the `resourceId` parameter exactly equals the resource id of the given reference.
+For version-specific references (e.g. `Condition/123/_history/2`), the resource id is the segment before
+`_history`, not the version id.
 NOTE: This function assumes resources from the same source server.
 */
 define fluent function references(reference FHIR.Reference, resourceId String):
-  resourceId = Last(Split(reference.reference, '/'))
+  resourceId = reference.resourceId()
 
 /*
 @description: Returns true if any of the given references are to the given resource
-@comment: Returns true if the `id` element of the given resource exactly equals the tail of any of the given references.
+@comment: Returns true if the `id` element of the given resource exactly equals the resource id of any of the
+given references, accounting for version-specific references.
 NOTE: This function assumes resources from the same source server.
 */
 define fluent function references(references List<FHIR.Reference>, resource FHIR.Resource):
   exists (references R where R.references(resource))
-  
+
 /*
 @description: Returns true if any of the given references are to the given resourceId
-@comment: Returns true if the `resourceId` parameter exactly equals the tail of any of the given references.
+@comment: Returns true if the `resourceId` parameter exactly equals the resource id of any of the given
+references, accounting for version-specific references.
 NOTE: This function assumes resources from the same source server.
 */
 define fluent function references(references List<FHIR.Reference>, resourceId String):
