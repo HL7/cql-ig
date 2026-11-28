@@ -1213,6 +1213,15 @@ Although query patterns are primarily used to satisfy a data requirement for a s
 |Value Set|`depends-on` with `url` of the ValueSet (e.g. `http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1116.89`)|
 {: .grid .modified-content}
 
+#### Terminology Transformations
+{: #terminology-transformations}
+
+In addition to code systems and value sets, computable artifacts may depend on terminology transformations, such as a ConceptMap used to translate clinical codes to administrative codes (e.g. SNOMED CT to CPT), or to normalize local codes before evaluation. Because a mapping can materially change the results of evaluating an artifact even when the logic and value sets of the artifact are unchanged, these dependencies need to be declared and managed in the same way as other terminology dependencies.
+{:.new-content}
+
+These requirements apply broadly to computable artifacts, not only to CQL libraries, so rather than defining them here, this implementation guide defers to the Terminology Transformations section of the [Packaging](https://hl7.org/fhir/uv/crmi/packaging.html) page of the Canonical Resource Management Infrastructure (CRMI) implementation guide. That section describes how terminology transformations are identified as dependencies, and the information to be identified for a ConceptMap, such as the source and target code systems and versions, the publisher and steward, the effective period, the relationship (equivalence) semantics, the mapping rule or context, the review status, and the licensing conditions.
+{:.new-content}
+
 #### CQL Version
 {: #cql-version}
 

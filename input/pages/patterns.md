@@ -335,6 +335,9 @@ As a general rule, the equivalent (`~`) operator should be used whenever the ter
 
 > Note that although the `contains` operator is also concerned with the concept of membership, the current version of the CQL specification does not include a terminological overload of the `contains` operator. A terminological contains operation is being considered for inclusion in the next version of CQL, but until the specification supports it, the `contains` operator should not be used with terminology-valued elements in FHIR. As a workaround, the `FHIRCommon` library defines an `includesCode` function that can be used to provide a terminological contains operation.
 
+In some cases, logic depends on terminology transformations, such as a ConceptMap used to translate or normalize codes before they are evaluated. Because a mapping can change the results of the logic even when the logic and value sets are unchanged, such transformations are dependencies of the artifact, in the same way as the code systems and value sets it uses, and need to be declared and managed as such. See [Terminology Transformations](conformance.html#terminology-transformations) for more information.
+{:.new-content}
+
 #### code
 
 In FHIR, code-valued elements are most often used with required bindings, meaning that the only values that can appear are established by the specification. Because of this, basic string comparison can be used, for example:
