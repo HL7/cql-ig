@@ -201,6 +201,17 @@ define fluent function animal(patient Patient):
 ```
 {:.modified-content}
 
+The [FHIRCommon](Library-FHIRCommon.html) library includes the following functions for accessing extensions:
+{:.new-content}
+
+* {:.new-content} `.ext(url)`: Returns the extension with the given url from a resource or element, if present, null otherwise, and results in a run-time error if more than one such extension is present
+* {:.new-content} `.exts(url)`: Returns the extensions with the given url from a resource or element
+* {:.new-content} `.modifierExt(url)`: Returns the modifier extension with the given url from a resource or backbone element, if present, null otherwise, and results in a run-time error if more than one such extension is present
+* {:.new-content} `.modifierExts(url)`: Returns the modifier extensions with the given url from a resource or backbone element
+
+Because `.ext()` and `.modifierExt()` result in a run-time error when more than one extension with the given url is present, they should only be used for extensions that cannot repeat; for extensions that can repeat, use `.exts()` or `.modifierExts()` (see the note on `singleton from` above). Note also that modifier extensions can only appear on resources and backbone elements. For accessing the [data-absent-reason]({{site.data.fhir.ver.ext}}/StructureDefinition-data-absent-reason.html) extension of an element, FHIRCommon also provides the `.absentReason()` function (see [Missing Information](#missing-information)).
+{:.new-content}
+
 #### References
 {: #references .new-content}
 
