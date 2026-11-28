@@ -31,6 +31,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-59059](https://jira.hl7.org/browse/FHIR-59059): Updated the complex extension examples to use the patient-animal extension, which can appear at most once, rather than the repeating citizenship extension, and noted that `singleton from` is only appropriate for extensions that cannot repeat ([here](patterns.html#extensions))
 * [FHIR-59057](https://jira.hl7.org/browse/FHIR-59057): Clarified that because identifiers are case-sensitive in CQL, alias and argument names that differ from other identifiers only in case do not result in name hiding, and corrected the quoted data type name in the example ([here](using-cql.html#aliases-and-argument-names))
 * [FHIR-59096](https://jira.hl7.org/browse/FHIR-59096): Added an end-to-end [Worked Example](worked-example.html) connecting the ANC cohort examples, from the CQL library and its Library resource, through the cohort definition, its data requirements and FHIR query patterns, and a Group/$evaluate request, to the cohort result and a Library/$evaluate result; added a Measurement Period parameter and version to the ANCCohort example library
 * [FHIR-59056](https://jira.hl7.org/browse/FHIR-59056): Clarified when library-level identifiers should be quoted identifiers, and noted that library-level identifiers become parameter names when a library is used in a FHIR operation such as Library/$evaluate ([here](using-cql.html#library-level-identifiers))

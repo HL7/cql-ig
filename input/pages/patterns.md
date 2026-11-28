@@ -145,36 +145,41 @@ define "Patient Interpreter Required (refined)":
     where P.interpreterRequired() is true
 ```
 
-This approach can be used for _complex_ extensions as well (i.e. extensions that have multiple elements, rather than just a single value). For example, consider the [citizenship]({{site.data.fhir.ver.ext}}/StructureDefinition-patient-citizenship.html) extension which defines `code` and `period`:
+This approach can be used for _complex_ extensions as well (i.e. extensions that have multiple elements, rather than just a single value). For example, consider the [animal]({{site.data.fhir.ver.ext}}/StructureDefinition-patient-animal.html) extension, which can appear at most once on a Patient, and defines `species`, `breed`, and `genderStatus`:
+{:.modified-content}
 
 ```cql
-define "Patient With Citizenship In Switzerland":
+define "Canine Patient":
   Patient P
-    let 
-      citizenship: singleton from (
-        P.extension E where E.url.value = 'http://hl7.org/fhir/StructureDefinition/patient-citizenship'
+    let
+      animal: singleton from (
+        P.extension E where E.url.value = 'http://hl7.org/fhir/StructureDefinition/patient-animal'
       ),
-      "code": singleton from (citizenship.extension E where E.url = 'code' return E.value as CodeableConcept),
-      period: singleton from (citizenship.extension E where E.url = 'period' return E.value as Period)
-    where "code" ~ "Switzerland (CH)"
-      and period includes Today()
+      species: singleton from (animal.extension E where E.url = 'species' return E.value as CodeableConcept),
+      breed: singleton from (animal.extension E where E.url = 'breed' return E.value as CodeableConcept)
+    where species ~ "Dog"
 ```
+{:.modified-content}
+
+> NOTE: The `singleton from` operator results in a run-time error if its argument contains more than one element, so it is only appropriate for extensions (and elements within extensions) that can appear at most once. Logic that accesses an extension that can repeat, such as the [citizenship]({{site.data.fhir.ver.ext}}/StructureDefinition-patient-citizenship.html) extension, needs to account for multiple occurrences, for example by testing whether any of them meets the criteria using `exists`.
+{:.new-content}
 
 Again, these can be accessed directly using a let clause as above, or by defining a fluent function:
 
 ```cql
-define fluent function citizenship(patient Patient):
-  (patient.extension E where E.url = 'http://hl7.org/fhir/StructureDefinition/patient-citizenship') C
+define fluent function animal(patient Patient):
+  (singleton from (patient.extension E where E.url = 'http://hl7.org/fhir/StructureDefinition/patient-animal')) A
     return {
-      "code": singleton from (C.extension E where E.url = 'code' return E.value as CodeableConcept),
-      period: singleton from (C.extension E where E.url = 'period' return E.value as Period)
+      species: singleton from (A.extension E where E.url = 'species' return E.value as CodeableConcept),
+      breed: singleton from (A.extension E where E.url = 'breed' return E.value as CodeableConcept),
+      genderStatus: singleton from (A.extension E where E.url = 'genderStatus' return E.value as CodeableConcept)
     }
 
-define "Patient With Citizenship In Switzerland (refined)":
+define "Canine Patient (refined)":
   Patient P
-    return P.citizenship().single()."code" ~ "Switzerland (CH)"
-      and P.citizenship().single().period includes Today()
+    where P.animal().species ~ "Dog"
 ```
+{:.modified-content}
 
 To make this even easier, the FHIRCommon library discussed in the next section introduces fluent functions for dealing with extensions generally, so that these examples can be further simplified to:
 
@@ -186,13 +191,15 @@ define fluent function interpreterRequired(patient Patient):
 and
 
 ```cql
-define fluent function citizenship(patient Patient):
-  (patient.exts('http://hl7.org/fhir/StructureDefinition/patient-citizenship')) C
+define fluent function animal(patient Patient):
+  (patient.ext('http://hl7.org/fhir/StructureDefinition/patient-animal')) A
     return {
-      "code": C.ext('code').value as CodeableConcept,
-      period: C.ext('period').value as Period
+      species: A.ext('species').value as CodeableConcept,
+      breed: A.ext('breed').value as CodeableConcept,
+      genderStatus: A.ext('genderStatus').value as CodeableConcept
     }
 ```
+{:.modified-content}
 
 #### FHIRCommon
 
