@@ -1,0 +1,29 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "mr-03-inpatient",
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "243670",
+        "display": "aspirin 81 MG Oral Tablet"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/03-Request-Category"
+  },
+  "authoredOn": "2026-03-01T12:00:00.000+00:00",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+          "code": "inpatient"
+        }
+      ]
+    }
+  ]
+}

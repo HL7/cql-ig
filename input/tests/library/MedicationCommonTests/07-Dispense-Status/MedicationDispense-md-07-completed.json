@@ -1,0 +1,17 @@
+{
+  "resourceType": "MedicationDispense",
+  "id": "md-07-completed",
+  "status": "completed",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "243670",
+        "display": "aspirin 81 MG Oral Tablet"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/07-Dispense-Status"
+  }
+}

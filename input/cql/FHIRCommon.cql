@@ -13,7 +13,6 @@ codesystem "ICD10CM": 'http://hl7.org/fhir/sid/icd-10-cm'
 codesystem "RoleCode": 'http://terminology.hl7.org/CodeSystem/v3-RoleCode'
 codesystem "Diagnosis Role": 'http://terminology.hl7.org/CodeSystem/diagnosis-role'
 codesystem "RequestIntent": 'http://hl7.org/fhir/request-intent'
-codesystem "MedicationRequestCategory": 'http://terminology.hl7.org/CodeSystem/medicationrequest-category'
 codesystem "ConditionClinicalStatusCodes": 'http://terminology.hl7.org/CodeSystem/condition-clinical'
 codesystem "ConditionVerificationStatusCodes": 'http://terminology.hl7.org/CodeSystem/condition-ver-status'
 codesystem "AllergyIntoleranceClinicalStatusCodes": 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical'
@@ -53,12 +52,6 @@ code "allergy-resolved": 'resolved' from "AllergyIntoleranceClinicalStatusCodes"
 code "allergy-unconfirmed": 'unconfirmed' from AllergyIntoleranceVerificationStatusCodes
 code "allergy-confirmed": 'confirmed' from AllergyIntoleranceVerificationStatusCodes
 code "allergy-refuted": 'refuted' from AllergyIntoleranceVerificationStatusCodes
-
-// MedicationRequest Category Codes
-code "Inpatient": 'inpatient' from "MedicationRequestCategory" display 'Inpatient'
-code "Outpatient": 'outpatient' from "MedicationRequestCategory" display 'Outpatient'
-code "Community": 'community' from "MedicationRequestCategory" display 'Community'
-code "Discharge": 'discharge' from "MedicationRequestCategory" display 'Discharge'
 
 // Diagnosis Role Codes
 code "AD": 'AD' from "Diagnosis Role" display 'Admission diagnosis'
@@ -1035,30 +1028,6 @@ define fluent function corrected(observations List<FHIR.Observation>):
     where observation.status ~ "observation-corrected".code
 
 /*
-@description: Returns true if the given MedicationRequest has a category of Community
-*/
-define fluent function isCommunity(medicationRequest MedicationRequest):
-  exists (medicationRequest.category C
-    where C ~ Community
-  )
-
-/*
-@description: Returns true if the given MedicationRequest has a category of Discharge
-*/
-define fluent function isDischarge(medicationRequest MedicationRequest):
-  exists (medicationRequest.category C
-    where C ~ Discharge
-  )
-
-/*
-@description: Returns true if the given MedicationRequest has the given category
-*/
-define fluent function hasCategory(medicationRequest MedicationRequest, category Code):
-  exists (medicationRequest.category C
-    where C ~ category
-  )
-
-/*
 @description: Returns the most recent Condition by recordedDate
 */
 define fluent function mostRecent(conditions List<Condition>):
@@ -1083,15 +1052,6 @@ define fluent function mostRecent(procedures List<FHIR.Procedure>):
   Last(
     procedures P
       sort by start of performed.toInterval()
-  )
-
-/*
-@description: Returns the most recent MedicationRequest by authoredOn
-*/
-define fluent function mostRecent(medicationRequests List<"MedicationRequest">):
-  Last(
-    medicationRequests MR
-      sort by authoredOn.value
   )
 
 /*

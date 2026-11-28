@@ -1,0 +1,19 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "mr-01-entered-in-error",
+  "status": "entered-in-error",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "243670",
+        "display": "aspirin 81 MG Oral Tablet"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/01-Request-Status"
+  },
+  "authoredOn": "2026-03-01T12:00:00.000+00:00"
+}

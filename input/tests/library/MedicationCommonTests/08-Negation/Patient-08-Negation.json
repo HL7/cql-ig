@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "08-Negation",
+  "name": [
+    {
+      "family": "MedicationCommonTest",
+      "given": [
+        "08-Negation"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

@@ -6,6 +6,10 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 ### STU3 Publication (version 3.0.0)
 
+#### Non-Compatible Changes
+
+* [FHIR-58912](https://jira.hl7.org/browse/FHIR-58912): Added the MedicationCommon library, and moved the MedicationRequest category functions (hasCategory, isCommunity, isDischarge), their code declarations, and the MedicationRequest overload of mostRecent from FHIRCommon to MedicationCommon, and added a [Medication Patterns](patterns-medications.html) topic
+
 #### Compatible, Substantive Changes
 
 * [FHIR-59708](https://jira.hl7.org/browse/FHIR-59708): Added prevalencePeriod, relevantDate, and relevantPeriod functions for Condition and AllergyIntolerance to FHIRCommon, and deprecated prevalenceInterval

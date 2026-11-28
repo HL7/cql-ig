@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "01-Request-Status",
+  "name": [
+    {
+      "family": "MedicationCommonTest",
+      "given": [
+        "01-Request-Status"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

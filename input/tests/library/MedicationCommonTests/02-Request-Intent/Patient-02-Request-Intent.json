@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "02-Request-Intent",
+  "name": [
+    {
+      "family": "MedicationCommonTest",
+      "given": [
+        "02-Request-Intent"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

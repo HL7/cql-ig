@@ -5,6 +5,10 @@ using FHIR version '4.0.1'
 include FHIRHelpers version '4.0.2'
 include FHIRCommon
 
+codesystem "MedicationRequestCategory": 'http://terminology.hl7.org/CodeSystem/medicationrequest-category'
+
+code "Community": 'community' from "MedicationRequestCategory" display 'Community'
+
 context Patient
 
 //* _01_ define fluent function toInterval(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.Timing, FHIR.instant, FHIR.string, FHIR.Age, FHIR.Range>):
@@ -92,7 +96,7 @@ define _10_TestIncludesCode:
   exists (
     [MedicationRequest] MR
       where MR.id = 'negation-example'
-        and MR.category.includesCode(FHIRCommon.Community)
+        and MR.category.includesCode("Community")
   )
 
 //* _11_ define fluent function codeOptions(code CodeableConcept):
@@ -746,30 +750,6 @@ define _68_TestCorrected:
       where O.id = 'example'
   ).corrected()
     
-//* _69_ define fluent function isCommunity(medicationRequest MedicationRequest):
-define _69_TestIsCommunity:
-  exists (
-    [MedicationRequest] MR
-      where MR.id = 'negation-example'
-        and MR.isCommunity()
-  )
-
-//* _70_ define fluent function isDischarge(medicationRequest MedicationRequest):
-define _70_TestIsDischarge:
-  not exists (
-    [MedicationRequest] MR
-      where MR.id = 'negation-example'
-        and MR.isDischarge()
-  )
-
-//* _71_ define fluent function hasCategory(medicationRequest MedicationRequest, category Code):
-define _71_TestHasCategory:
-  exists (
-    [MedicationRequest] MR
-      where MR.id = 'negation-example'
-        and MR.hasCategory(FHIRCommon.Community)
-  )
-
 //* _72_ define fluent function mostRecent(conditions List<Condition>):
 define _72_TestMostRecent:
   ([Condition]).mostRecent().id = 'example'
@@ -781,10 +761,6 @@ define _73_TestMostRecent:
 //* _73A_ define fluent function mostRecent(procedures List<FHIR.Procedure>):
 define _73A_TestMostRecent:
   ([Procedure]).mostRecent().id = 'defib-implant'
-
-//* _74_ define fluent function mostRecent(medicationRequests List<"MedicationRequest">):
-define _74_TestMostRecent:
-  ([MedicationRequest]).mostRecent().id = 'self-tylenol'
 
 //* _75_ define fluent function mostRecent(serviceRequests List<FHIR.ServiceRequest>):
 define _75_TestMostRecent:

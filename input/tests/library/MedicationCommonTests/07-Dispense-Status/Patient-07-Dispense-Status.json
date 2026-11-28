@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "07-Dispense-Status",
+  "name": [
+    {
+      "family": "MedicationCommonTest",
+      "given": [
+        "07-Dispense-Status"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

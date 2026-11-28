@@ -1,0 +1,31 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "mr-08-not-requested",
+  "status": "completed",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "243670",
+        "display": "aspirin 81 MG Oral Tablet"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/08-Negation"
+  },
+  "doNotPerform": true,
+  "authoredOn": "2026-03-01T12:00:00.000+00:00",
+  "reasonCode": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "183966005",
+          "display": "Drug treatment not indicated"
+        }
+      ]
+    }
+  ]
+}

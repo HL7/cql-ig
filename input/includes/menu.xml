@@ -5,6 +5,7 @@
     <ul class="dropdown-menu">
       <li><a href="using-cql.html" class="item">Using CQL</a></li>
       <li><a href="patterns.html" class="item">Patterns</a></li>
+      <li><a href="patterns-medications.html" class="item">Medication Patterns</a></li>
     </ul>
   </li>
   <li class="dropdown">
@@ -21,6 +22,7 @@
       <li><a href="fhir-modelinfo.html" class="item">FHIR ModelInfo</a></li>
       <li><a href="Library-FHIRHelpers.html" class="item">FHIRHelpers</a></li>
       <li><a href="Library-FHIRCommon.html" class="item">FHIRCommon</a></li>
+      <li><a href="Library-MedicationCommon.html" class="item">MedicationCommon</a></li>
     </ul>
   </li>
   <li class="dropdown">

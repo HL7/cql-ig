@@ -1,0 +1,29 @@
+{
+  "resourceType": "MedicationAdministration",
+  "id": "ma-08-not-done",
+  "status": "not-done",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "243670",
+        "display": "aspirin 81 MG Oral Tablet"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/08-Negation"
+  },
+  "effectiveDateTime": "2026-03-01T12:00:00.000+00:00",
+  "statusReason": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "183966005",
+          "display": "Drug treatment not indicated"
+        }
+      ]
+    }
+  ]
+}

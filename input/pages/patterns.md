@@ -202,6 +202,9 @@ For common use cases, this implementation guide provides a [FHIRCommon](Library-
 include hl7.fhir.uv.cql.FHIRCommon
 ```
 
+For the FHIR medication resources, this implementation guide also provides a [MedicationCommon](Library-MedicationCommon.html) library that defines status, intent, category, and selection functions for MedicationRequest, MedicationAdministration, and MedicationDispense. See [Medication Patterns](patterns-medications.html) for patterns that make use of this library.
+{:.new-content}
+
 ### Element Considerations
 
 Whether logic in general should make use of the various elements of a resource (or profile of a resource) depends on measure or rule intent. However, there are some general guidelines that should be followed to ensure correct expression and evaluation of CQL.
@@ -697,10 +700,12 @@ define "Antithrombotic Therapy Prohibited":
   [MedicationRequest: "Antithrombotic Therapy"] Prohibited
     where Prohibited.status = 'active'
       and Prohibited.doNotPerform is true
-      and Prohibited.statusReason in "Medical Reason"
+      and Prohibited.reasonCode in "Medical Reason"
 ```
+{:.modified-content}
 
-This example retrieves `MedicationRequest` resources with a code in the `Antithrombotic Therapy` value set that have a status of `active`, a doNotPerform of `true`, and a statusReason in the `Medical Reason` value set.
+This example retrieves `MedicationRequest` resources with a code in the `Antithrombotic Therapy` value set that have a status of `active`, a doNotPerform of `true`, and a reasonCode in the `Medical Reason` value set. The `reasonCode` element of MedicationRequest captures the reason for ordering, or not ordering, the medication.
+{:.modified-content}
 
 As with negation of events, the extent of the activity can be accounted for by searching for instances that make use of the `codeOptions` extension.
 

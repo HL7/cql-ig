@@ -1,0 +1,26 @@
+{
+  "resourceType": "MedicationDispense",
+  "id": "md-08-declined",
+  "status": "declined",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "243670",
+        "display": "aspirin 81 MG Oral Tablet"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/08-Negation"
+  },
+  "statusReasonCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "183966005",
+        "display": "Drug treatment not indicated"
+      }
+    ]
+  }
+}
