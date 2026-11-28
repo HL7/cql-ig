@@ -1,0 +1,20 @@
+{
+  "resourceType": "Task",
+  "id": "reject-medicationrequest",
+  "status": "rejected",
+  "intent": "order",
+  "code": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/CodeSystem/task-code",
+        "code": "fulfill"
+      }
+    ]
+  },
+  "focus": {
+    "reference": "MedicationRequest/rejected-example"
+  },
+  "for": {
+    "reference": "Patient/example"
+  }
+}

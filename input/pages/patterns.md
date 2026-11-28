@@ -952,4 +952,21 @@ define "Antithrombotic Therapy Requested":
 ```
 {:.modified-content}
 
-> NOTE: We seek comment on whether this pattern should be adopted generally. Specifically, ARE implementers using Tasks to reject orders in this way, and is the overhead of having to check that every request is not rejected worth it? Is there an alternative approach?
+To make this check easier, the [FHIRCommon](Library-FHIRCommon.html) library defines a `notRejected()` function for each of the request resources that may be rejected in this way (CommunicationRequest, DeviceRequest, MedicationRequest, and ServiceRequest), which returns the requests in the given list that do not have a fulfillment Task with a status of `rejected`:
+{:.new-content}
+
+```cql
+define "Antithrombotic Therapy Requested":
+  (
+    [MedicationRequest: "Antithrombotic Therapy"] MR
+      where MR.isActive()
+        and MR.doNotPerform is not true
+  ).notRejected()
+```
+{:.new-content}
+
+Applying `notRejected()` to the result of the query, rather than to the retrieve, keeps the criteria of the query in a form that data access layers can use to optimize data retrieval (see [Authoring for Retrievability](#authoring-for-retrievability)). Note also that the `notRejected()` function retrieves Task resources, and so introduces a data requirement for fulfillment Tasks into any artifact that uses it.
+{:.new-content}
+
+> **STU Note:** We seek comment on whether the use of Task to represent the rejection of a request should be adopted generally. Specifically, are implementers using Tasks to reject requests in this way, and is the overhead of having to check that every positive request is not rejected (whether using the `notRejected()` functions or otherwise) worth it? Is there an alternative approach? For example, authoring tools and CQL-to-ELM translators could warn authors when logic tests for a positive request without checking for rejection. This pattern is also used by the [Task Rejected](https://fhir.org/guides/onc/us-quality-core/0.5.0/en/StructureDefinition-us-quality-core-taskrejected.html) profile and the [negation patterns](https://fhir.org/guides/onc/us-quality-core/0.5.0/en/negation.html) of US Quality Core, and feedback from communities defining patterns for requests, such as US Core and the International Patient Summary (IPS), is particularly welcome.
+{:.stu-note .modified-content}

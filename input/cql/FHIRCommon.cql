@@ -1160,6 +1160,66 @@ define fluent function mostRecent(serviceRequests List<FHIR.ServiceRequest>):
   )
 
 /*
+@description: Returns the communication requests in the given list that have not been rejected, i.e. that do not have a
+fulfillment Task with a status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
+request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
+Because such a rejection may be associated with any request, logic that is looking for a positive request
+should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
+so introduces a data requirement for fulfillment Tasks.
+*/
+define fluent function notRejected(communicationRequests List<FHIR.CommunicationRequest>):
+  communicationRequests R
+    without [Task: "Fulfill"] T
+      such that T.focus.references(R)
+        and T.status = 'rejected'
+
+/*
+@description: Returns the device requests in the given list that have not been rejected, i.e. that do not have a
+fulfillment Task with a status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
+request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
+Because such a rejection may be associated with any request, logic that is looking for a positive request
+should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
+so introduces a data requirement for fulfillment Tasks.
+*/
+define fluent function notRejected(deviceRequests List<FHIR.DeviceRequest>):
+  deviceRequests R
+    without [Task: "Fulfill"] T
+      such that T.focus.references(R)
+        and T.status = 'rejected'
+
+/*
+@description: Returns the medication requests in the given list that have not been rejected, i.e. that do not have a
+fulfillment Task with a status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
+request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
+Because such a rejection may be associated with any request, logic that is looking for a positive request
+should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
+so introduces a data requirement for fulfillment Tasks.
+*/
+define fluent function notRejected(medicationRequests List<FHIR.MedicationRequest>):
+  medicationRequests R
+    without [Task: "Fulfill"] T
+      such that T.focus.references(R)
+        and T.status = 'rejected'
+
+/*
+@description: Returns the service requests in the given list that have not been rejected, i.e. that do not have a
+fulfillment Task with a status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
+request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
+Because such a rejection may be associated with any request, logic that is looking for a positive request
+should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
+so introduces a data requirement for fulfillment Tasks.
+*/
+define fluent function notRejected(serviceRequests List<FHIR.ServiceRequest>):
+  serviceRequests R
+    without [Task: "Fulfill"] T
+      such that T.focus.references(R)
+        and T.status = 'rejected'
+
+/*
 @description: Creates a list of integers from 1 to how many days are in the interval. Note, this wont create an index for
 the final day if it is less than 24 hours. This also includes the first 24 hour period.
 */

@@ -1,0 +1,20 @@
+{
+  "resourceType": "Task",
+  "id": "reject-devicerequest",
+  "status": "rejected",
+  "intent": "order",
+  "code": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/CodeSystem/task-code",
+        "code": "fulfill"
+      }
+    ]
+  },
+  "focus": {
+    "reference": "DeviceRequest/rejected-example"
+  },
+  "for": {
+    "reference": "Patient/example"
+  }
+}

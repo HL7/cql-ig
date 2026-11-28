@@ -1,0 +1,13 @@
+{
+  "resourceType": "CommunicationRequest",
+  "id": "rejected-example",
+  "status": "active",
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "payload": [
+    {
+      "contentString": "Please schedule a follow-up visit"
+    }
+  ]
+}

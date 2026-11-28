@@ -1,0 +1,17 @@
+{
+  "resourceType": "ServiceRequest",
+  "id": "rejected-example",
+  "status": "active",
+  "intent": "order",
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "73761001"
+      }
+    ]
+  }
+}

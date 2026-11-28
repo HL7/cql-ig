@@ -1,0 +1,20 @@
+{
+  "resourceType": "Task",
+  "id": "reject-communicationrequest",
+  "status": "rejected",
+  "intent": "order",
+  "code": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/CodeSystem/task-code",
+        "code": "fulfill"
+      }
+    ]
+  },
+  "focus": {
+    "reference": "CommunicationRequest/rejected-example"
+  },
+  "for": {
+    "reference": "Patient/example"
+  }
+}

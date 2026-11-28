@@ -891,6 +891,39 @@ define _73A_TestMostRecent:
 define _75_TestMostRecent:
   ([ServiceRequest]).mostRecent().id = 'appropriateness-example'
 
+// Requests that have not been rejected, used by the _75A_ to _75D_ tests
+define "Not Rejected CommunicationRequests": ([CommunicationRequest]).notRejected()
+define "Not Rejected DeviceRequests": ([DeviceRequest]).notRejected()
+define "Not Rejected MedicationRequests": ([MedicationRequest]).notRejected()
+define "Not Rejected ServiceRequests": ([ServiceRequest]).notRejected()
+
+//* _75A_ define fluent function notRejected(communicationRequests List<FHIR.CommunicationRequest>):
+define _75A_TestNotRejected:
+  exists ([CommunicationRequest] R where R.id = 'rejected-example')
+    and not exists ("Not Rejected CommunicationRequests" R where R.id = 'rejected-example')
+
+//* _75B_ define fluent function notRejected(deviceRequests List<FHIR.DeviceRequest>):
+define _75B_TestNotRejected:
+  exists ([DeviceRequest] R where R.id = 'rejected-example')
+    and not exists ("Not Rejected DeviceRequests" R where R.id = 'rejected-example')
+    and exists ("Not Rejected DeviceRequests" R where R.id = 'example')
+
+//* _75C_ define fluent function notRejected(medicationRequests List<FHIR.MedicationRequest>):
+// MedicationRequest/example has a fulfillment Task that is completed, not rejected, so it is not filtered
+define _75C_TestNotRejected:
+  exists ([MedicationRequest] R where R.id = 'rejected-example')
+    and not exists ("Not Rejected MedicationRequests" R where R.id = 'rejected-example')
+    and exists ("Not Rejected MedicationRequests" R where R.id = 'example')
+    and Count("Not Rejected MedicationRequests") = Count([MedicationRequest]) - 1
+
+//* _75D_ define fluent function notRejected(serviceRequests List<FHIR.ServiceRequest>):
+// ServiceRequest/example has a rejected Task that is not a fulfillment Task, so it is not filtered
+define _75D_TestNotRejected:
+  exists ([ServiceRequest] R where R.id = 'rejected-example')
+    and not exists ("Not Rejected ServiceRequests" R where R.id = 'rejected-example')
+    and exists ("Not Rejected ServiceRequests" R where R.id = 'example')
+    and Count("Not Rejected ServiceRequests") = Count([ServiceRequest]) - 1
+
 //* _76_ define fluent function toDayNumbers(period Interval<DateTime>):
 define _76_TestToDayNumbers:
   (Interval[@2024-01-01, @2024-01-10]).toDayNumbers() = { 1, 2, 3, 4, 5, 6, 7, 8, 9 }

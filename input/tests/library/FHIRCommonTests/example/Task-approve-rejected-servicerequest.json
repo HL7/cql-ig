@@ -1,0 +1,20 @@
+{
+  "resourceType": "Task",
+  "id": "approve-rejected-servicerequest",
+  "status": "rejected",
+  "intent": "order",
+  "code": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/CodeSystem/task-code",
+        "code": "approve"
+      }
+    ]
+  },
+  "focus": {
+    "reference": "ServiceRequest/example"
+  },
+  "for": {
+    "reference": "Patient/example"
+  }
+}

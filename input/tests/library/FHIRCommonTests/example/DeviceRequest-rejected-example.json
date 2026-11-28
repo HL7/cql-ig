@@ -1,0 +1,17 @@
+{
+  "resourceType": "DeviceRequest",
+  "id": "rejected-example",
+  "status": "active",
+  "intent": "order",
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "codeCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "23562009"
+      }
+    ]
+  }
+}

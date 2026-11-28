@@ -1,0 +1,17 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "rejected-example",
+  "status": "active",
+  "intent": "order",
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "243670"
+      }
+    ]
+  }
+}
