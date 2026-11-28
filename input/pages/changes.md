@@ -31,6 +31,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-58895](https://jira.hl7.org/browse/FHIR-58895): Added a References topic to the FHIR Patterns discussion describing the FHIRHelpers and FHIRCommon reference functions, with guidance on temporal relationships, business identifiers, and the use of resolve() ([here](patterns.html#references))
 * [FHIR-59097](https://jira.hl7.org/browse/FHIR-59097): Added an Errors and Messages section to the Architectural Guidance topic describing the sources of errors and messages, where they surface in the $cql, Library/$evaluate, and Group/$evaluate operations, how errors interact with population-level evaluation, and authoring considerations ([here](architectural-guidance.html#errors-and-messages))
 * [FHIR-59059](https://jira.hl7.org/browse/FHIR-59059): Updated the complex extension examples to use the patient-animal extension, which can appear at most once, rather than the repeating citizenship extension, and noted that `singleton from` is only appropriate for extensions that cannot repeat ([here](patterns.html#extensions))
 * [FHIR-59057](https://jira.hl7.org/browse/FHIR-59057): Clarified that because identifiers are case-sensitive in CQL, alias and argument names that differ from other identifiers only in case do not result in name hiding, and corrected the quoted data type name in the example ([here](using-cql.html#aliases-and-argument-names))

@@ -201,6 +201,53 @@ define fluent function animal(patient Patient):
 ```
 {:.modified-content}
 
+#### References
+{: #references .new-content}
+
+Many elements of FHIR resources are [references](https://hl7.org/fhir/R4/references.html) to other resources. A reference is always represented in one direction, from a source to a target, and references target a resource based on its identity. There are several types of resource [identities](https://hl7.org/fhir/R4/resource.html#id) in FHIR, and a reference may be a relative or absolute URL (optionally version-specific), a reference to a resource contained within the source resource, or a logical reference using a business identifier.
+{:.new-content}
+
+The FHIRHelpers and FHIRCommon libraries include several functions for dealing with references in FHIR:
+{:.new-content}
+
+* {:.new-content} `reference(String)` (FHIRHelpers): Returns a `FHIR.Reference` with the given value as the reference target
+* {:.new-content} `reference(Resource)` (FHIRHelpers): Returns a `FHIR.Reference` to the given resource
+* {:.new-content} `.references(Resource)` (FHIRCommon): Returns true if the reference (or any of a list of references) is to the given resource
+* {:.new-content} `.references(String)` (FHIRCommon): Returns true if the reference (or any of a list of references) is to a resource with the given id
+* {:.new-content} `.resourceId()` (FHIRCommon): Returns the id of the resource targeted by the reference, for relative, absolute, version-specific, and contained references
+* {:.new-content} `.isContained()` (FHIRCommon): Returns true if the reference is to a resource contained within the source resource
+
+For example, to determine whether an Observation references an Encounter:
+{:.new-content}
+
+```cql
+define "Encounters With Blood Pressure Observation":
+  [Encounter] E
+    with [Observation: "Blood Pressure"] BP
+      such that BP.encounter.references(E)
+```
+{:.new-content}
+
+These reference functions are used throughout the patterns in this guide to establish relationships between resources. Note that the `references` functions compare only the id of the targeted resource, not its type, and assume that the referenced resources are on the same server as the source resource (or, for contained references, are contained within the source resource). See the documentation of the functions in [FHIRCommon](Library-FHIRCommon.html) for more information.
+{:.new-content}
+
+Note also that references are not always populated in the source data, and establishing a temporal relationship can often be more robust:
+{:.new-content}
+
+```cql
+define "Encounters With Blood Pressure Observation During Encounter":
+  [Encounter] E
+    with [Observation: "Blood Pressure"] BP
+      such that BP.effective.toInterval() during E.period
+```
+{:.new-content}
+
+> NOTE: Although FHIR provides a mechanism for business identifiers to be used for both the source and target of a reference, this is not a common practice, and should typically be avoided. Implementation guides commonly specify that references include a logical id, rather than a business identifier (for example, US Core specifies this for [references to US Core profiles](https://hl7.org/fhir/us/core/general-guidance.html#referencing-us-core-profiles)).
+{:.new-content}
+
+> NOTE: Although FHIRHelpers provides a `resolve()` function that can be used to retrieve the resource targeted by a reference, this approach is not recommended in CQL, because CQL already has a retrieve mechanism. Using `resolve()` means that implementing systems need to support multiple ways of accomplishing the same underlying task. As well, CQL data access layers use the retrieve syntax in CQL as a primary optimization strategy, and the `resolve()` function is not likely to be understood or used by those optimization strategies (see [Authoring for Retrievability](#authoring-for-retrievability)).
+{:.new-content}
+
 #### FHIRCommon
 
 For common use cases, this implementation guide provides a [FHIRCommon](Library-FHIRCommon.html) library that defines many of these types of functions and declarations that are commonly used with CQL and FHIR. By including a reference to this implementation guide, content IGs can build CQL that refers to these common functions by including the FHIRCommon library:
