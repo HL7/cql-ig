@@ -12,6 +12,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-59062](https://jira.hl7.org/browse/FHIR-59062): Corrected the reference to String-based Membership Testing in the Code pattern discussion
 * QA: Versioned FHIRHelpers as 4.0.2 (rather than 4.0.2-ballot), and clarified that 4.0.2 supersedes the FHIRHelpers content built in to the CQL-to-ELM translator, and that applications that do not need the `getValue()` functions may continue to use 4.0.1 ([here](using-modelinfo.html))
 
 ### STU3 Ballot (version 3.0.0-ballot)
