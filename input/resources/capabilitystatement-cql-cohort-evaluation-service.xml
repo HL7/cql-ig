@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CapabilityStatement xmlns="http://hl7.org/fhir">
+  <id value="cql-cohort-evaluation-service"/>
+  <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm">
+    <valueInteger value="2"/>
+  </extension>
+  <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-wg">
+    <valueCode value="cds"/>
+  </extension>
+  <extension url="http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status">
+    <valueCode value="trial-use"/>
+  </extension>
+  <url value="http://hl7.org/fhir/uv/cql/CapabilityStatement/cql-cohort-evaluation-service"/>
+  <name value="CQLCohortEvaluationService"/>
+  <title value="CQL Cohort Evaluation Service"/>
+  <status value="active"/>
+  <experimental value="false"/>
+  <publisher value="HL7, Inc"/>
+  <contact>
+    <name value="FHIR Project"/>
+    <telecom>
+      <system value="url"/>
+      <value value="http://hl7.org/fhir"/>
+    </telecom>
+  </contact>
+  <description value="Capability statement for a service supporting the evaluation of cohort definitions (Group resources that use CQL to define membership criteria) using the Group/$evaluate operation."/>
+  <kind value="requirements"/>
+  <fhirVersion value="4.0.1"/>
+  <format value="json"/>
+  <format value="xml"/>
+  <implementationGuide value="http://hl7.org/fhir/uv/cql/ImplementationGuide/hl7.fhir.uv.cql"/>
+  <rest>
+    <mode value="server"/>
+    <documentation value="RESTful CQL Cohort Evaluation Service"/>
+    <security>
+      <cors value="true"/>
+      <service>
+        <coding>
+          <system value="http://terminology.hl7.org/CodeSystem/restful-security-service"/>
+          <code value="Certificates"/>
+        </coding>
+      </service>
+    </security>
+    <resource>
+      <type value="Group"/>
+      <supportedProfile value="http://hl7.org/fhir/uv/cql/StructureDefinition/cql-groupdefinition"/>
+      <supportedProfile value="http://hl7.org/fhir/uv/cql/StructureDefinition/cql-groupresult"/>
+      <documentation value="Cohort definitions are represented as Group resources conforming to the CQLGroupDefinition profile, and the results of evaluating them as Group resources conforming to the CQLGroupResult profile. See the Cohort Definitions topic of this implementation guide."/>
+      <interaction>
+        <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
+          <valueCode value="SHALL"/>
+        </extension>
+        <code value="read"/>
+        <documentation value="Read allows clients to get the cohort definitions available on the server"/>
+      </interaction>
+      <operation>
+        <extension url="http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation">
+          <valueCode value="SHALL"/>
+        </extension>
+        <name value="evaluate"/>
+        <definition value="http://hl7.org/fhir/uv/cql/OperationDefinition/cql-group-evaluate"/>
+        <documentation value="Evaluates a cohort definition and returns the result as an actual Group"/>
+      </operation>
+    </resource>
+  </rest>
+</CapabilityStatement>

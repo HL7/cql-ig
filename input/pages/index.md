@@ -22,7 +22,7 @@ The intent of this implementation guide is to support the use of CQL with FHIR i
 
 * Library profiles to support packaging of CQL (and compiled CQL, or Expression Logical Model (ELM)) as FHIR Library resources
 * Evaluation support profiles to facilitate the representation of structured information about a logic library, as well as the result of evaluating a logic library
-* {:.modified-content} CQL Evaluation Service and CQL Expression Evaluation Service capability statements
+* {:.modified-content} CQL Evaluation Service, CQL Expression Evaluation Service, and CQL Cohort Evaluation Service capability statements
 * Model Information (ModelInfo)-related profiles to facilitate configuration of ModelInfo for FHIR implementation guides
 * {:.modified-content} Universally applicable CQL Artifacts for use with FHIR, including FHIR-ModelInfo, FHIRHelpers, FHIRCommon, and MedicationCommon
 
@@ -47,6 +47,7 @@ page in the menu bar:
     -  **[Conformance](conformance.html)**: Conformance requirements for integrating Clinical Quality Language as part of systems that support authoring, publishing, distribution, and implementing FHIR Knowledge Artifacts.
     -  **[Using ELM](using-elm.html)**: Conformance requirements for the use of Expression Logical Model (ELM) artifacts.
     -  **[Using ModelInfo](using-modelinfo.html)**: Conformance requirements for the use of Model Info.
+    -  {:.new-content} **[Cohort Definitions](cohort-definitions.html)**: Conformance requirements for the use of CQL to define cohorts, and the evaluation of cohort definitions.
 -  **CQL Artifacts**:
     -  **[FHIR ModelInfo](fhir-modelinfo.html)**: Description of the contents of the base FHIR ModelInfo
     -  **[FHIRHelpers](Library-FHIRHelpers.html)**: Conversion functions used to simplify access to FHIR data types

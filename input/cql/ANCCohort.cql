@@ -9,6 +9,8 @@ codesystem "ANCM Concept Codes": 'http://hl7.org/fhir/uv/cql/CodeSystem/example'
 
 code "Pregnancy Confirmed": 'ANC.B4.DE1' from "ANCM Concept Codes" display 'Pregnancy Confirmed'
 
+context Patient
+
 define "Is Antenatal Care Applicable":
   "Is Pregnancy Confirmed" is true
 
