@@ -267,6 +267,52 @@ define "Active Confirmed Allergies and Intolerances":
   "All Allergies and Intolerances".allergyActive().allergyConfirmed()
 ```
 
+### Authoring for Retrievability
+{: #authoring-for-retrievability .new-content}
+
+The data requirements of an artifact are derived from the retrieves in its CQL, together with any criteria on those retrieves that can be determined by analyzing the logic (see [Artifact Data Requirements](https://cql.hl7.org/05-languagesemantics.html#artifact-data-requirements) in the CQL specification). Systems providing data to the artifact may then express each data requirement as one or more FHIR queries, as described in [FHIR Query Patterns](conformance.html#fhir-query-patterns), where the _coverage_ of those queries indicates how much of the data requirement the queries express, and therefore how much of the data retrieved must still be filtered by the evaluating system. Reduced coverage never makes the results of the artifact incorrect, because a criterion that cannot be expressed in a query is omitted rather than approximated, but it increases the amount of data that must be retrieved and processed.
+{:.new-content}
+
+Authoring choices have a predictable effect on coverage. In general, coverage is improved by:
+{:.new-content}
+
+* {:.new-content} Expressing terminology criteria in the retrieve itself (e.g. `[Encounter: "Inpatient Encounter"]`, or `[Condition: category in "Problem List Categories"]` for a path other than the primary code path), rather than in a `where` clause. Terminology criteria in the retrieve are always represented in the data requirement, while criteria in a `where` clause are only represented if the data requirements analysis can infer them.
+* {:.new-content} Comparing elements of the retrieved resources directly against values that can be determined without evaluating the logic, such as literals and parameters (e.g. `E.status = 'finished'`, or `E.period during "Measurement Period"`). Criteria that compare against values computed from other data, or that are expressed through function calls (including fluent functions such as `toInterval()`, or status functions such as those in FHIRCommon), may not be visible to the analysis.
+* {:.new-content} Filtering on elements that have a corresponding search parameter in the base specification.
+{:.new-content}
+
+The following authoring choices predictably reduce coverage:
+{:.new-content}
+
+|Authoring Choice|Effect on Coverage|
+|---|---|
+|A `where` clause on an element that has no corresponding search parameter (e.g. `Encounter.hospitalization.dischargeDisposition`)|The criterion cannot be expressed in a query, so all resources of the type (within any other criteria) are retrieved and filtered by the evaluating system|
+|A filter on a polymorphic element, where the search parameters cover only some of its choices (e.g. a code filter on `MedicationRequest.medication`, whose `code` search parameter covers only the CodeableConcept choice, or a date filter on `Condition.onset`, whose `onset-date` search parameter does not cover the Age, Range, or string choices)|Either more than one query is required (see [Multiple Query Patterns](conformance.html#multiple-query-patterns)), or resources using the uncovered choices are retrieved without the criterion|
+|A retrieve of a profile-typed class (e.g. a type from a ModelInfo derived from FHIR profiles), against a data source that does not declare profile conformance in `meta.profile`, or does not support the `_profile` search parameter|Profile conformance cannot be expressed in the query without excluding data the artifact requires, so the query omits it and the evaluating system determines conformance|
+|A date criterion on a period-valued or range-valued element|FHIR search uses overlap semantics, so the query returns a superset of the data described by the criterion|
+|A criterion expressed through a function call, or against a value computed from other data|The criterion may not be represented in the data requirement at all|
+{: .grid .new-content}
+
+For example, both of the following expressions return the same result, but the first expresses the terminology, status, and date criteria in a form that can be represented in the data requirement for the retrieve, whereas the second may result in a data requirement that describes all Encounters for the patient:
+{:.new-content}
+
+```cql
+define "Inpatient Encounters During Measurement Period":
+  [Encounter: "Inpatient Encounter"] E
+    where E.status = 'finished'
+      and E.period during "Measurement Period"
+
+define "Inpatient Encounters Filtered In Logic":
+  [Encounter] E
+    where E.type in "Inpatient Encounter"
+      and E.status = 'finished'
+      and E.period.toInterval() during "Measurement Period"
+```
+{:.new-content}
+
+Reduced coverage is sometimes unavoidable, or an acceptable cost of clearer or more reusable logic, and criteria on elements without search parameters are often necessary to express the intent of the artifact. Authors should be aware of the trade-off, and should review the data requirements produced for an artifact, including the [query patterns and coverage](conformance.html#indicating-coverage) where these are provided, to confirm that they describe the data the artifact needs as precisely as practical.
+{:.new-content}
+
 ### Derived ModelInfo
 
 Note that in addition to using FHIR directly, CQL also supports models derived from implementation guides specifically. For example:

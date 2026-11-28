@@ -1111,6 +1111,9 @@ The context tokens available depend solely on the subject type of the artifact:
 
 The remainder of this section describes how to construct query patterns from a data requirement, how to determine and communicate how completely the resulting queries cover that data requirement, and when more than one query pattern is required.
 
+For guidance on how authoring choices in CQL affect the coverage of the resulting query patterns, see [Authoring for Retrievability](patterns.html#authoring-for-retrievability).
+{:.new-content}
+
 ###### Constructing a Query Pattern
 {: #constructing-a-query-pattern}
 
