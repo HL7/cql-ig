@@ -146,6 +146,11 @@ pages:
     - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
       valueCode: informative
     title: Architectural Guidance
+  worked-example.md:
+    extension:
+    - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
+      valueCode: informative
+    title: Worked Example
   fhir-modelinfo.md:
     extension:
     - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
@@ -242,6 +247,18 @@ resources:
     name: Example Patient
     description: Example Patient resource used as part of the observation negation example.
     exampleBoolean: true
+  Library/ANCCohortModuleDefinition:
+    name: Example ANC Cohort Module Definition
+    description: Example module definition describing the effective data requirements of the ANC Cohort Definition, including FHIR query patterns and coverage, as returned by the $data-requirements operation. Part of the end-to-end worked example.
+    exampleCanonical: http://hl7.org/fhir/uv/cql/StructureDefinition/cql-module
+  Parameters/anc-cohort-evaluate-request:
+    name: Example ANC Cohort Evaluation Request
+    description: Example input Parameters for evaluating the ANC Cohort Definition using the Group/$evaluate operation, with a Measurement Period parameter. Part of the end-to-end worked example.
+    exampleBoolean: true
+  Parameters/anc-cohort-evaluation-result:
+    name: Example ANC Cohort Library Evaluation Result
+    description: Example result of evaluating the ANCCohort library using the Library/$evaluate operation, illustrating the mapping of CQL results to FHIR. Part of the end-to-end worked example.
+    exampleCanonical: http://hl7.org/fhir/uv/cql/StructureDefinition/cql-parameters
   Group/ANCCohort:
     name: Example ANC Cohort
     description: Example illustrating the result of evaluating the ANC Cohort Definition Group

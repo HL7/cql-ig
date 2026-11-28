@@ -51,6 +51,7 @@ page in the menu bar:
     -  **[Using ModelInfo](using-modelinfo.html)**: Conformance requirements for the use of Model Info.
     -  {:.new-content} **[Cohort Definitions](cohort-definitions.html)**: Conformance requirements for the use of CQL to define cohorts, and the evaluation of cohort definitions.
     -  {:.new-content} **[Architectural Guidance](architectural-guidance.html)**: Architectural guidance for implementers of systems that evaluate CQL-based knowledge artifacts, including data access, terminology, and performance considerations.
+    -  {:.new-content} **[Worked Example](worked-example.html)**: An end-to-end example, from a CQL library, through the FHIR Library resource, a cohort definition, its data requirements and query patterns, and evaluation with Group/$evaluate, to the cohort result.
 -  **CQL Artifacts**:
     -  **[FHIR ModelInfo](fhir-modelinfo.html)**: Description of the contents of the base FHIR ModelInfo
     -  **[FHIRHelpers](Library-FHIRHelpers.html)**: Conversion functions used to simplify access to FHIR data types

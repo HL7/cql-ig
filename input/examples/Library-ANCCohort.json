@@ -1,6 +1,9 @@
 {
   "resourceType": "Library",
   "id": "ANCCohort",
+  "meta": {
+    "profile": [ "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-library" ]
+  },
   "contained": [ {
     "resourceType": "Parameters",
     "id": "options",

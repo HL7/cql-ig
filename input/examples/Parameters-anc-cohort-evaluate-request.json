@@ -1,0 +1,30 @@
+{
+  "resourceType": "Parameters",
+  "id": "anc-cohort-evaluate-request",
+  "parameter": [
+    {
+      "name": "subject",
+      "valueString": "Patient/example"
+    },
+    {
+      "name": "parameters",
+      "resource": {
+        "resourceType": "Parameters",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-parameters"
+          ]
+        },
+        "parameter": [
+          {
+            "name": "Measurement Period",
+            "valuePeriod": {
+              "start": "2013-01-01T00:00:00.000Z",
+              "end": "2013-12-31T23:59:59.999Z"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
