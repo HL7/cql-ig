@@ -930,14 +930,19 @@ define "Antithrombotic Therapy Requested":
 
 define "Antithrombotic Therapy Rejected":
   "Antithrombotic Therapy Requested" MR
-    with [Task: Fulfill] T
-      such that T.focus.references(MR)
-        and T.status = 'rejected'
-        and T.statusReason in "Medical Reason"
+    where exists (
+      (MR.fulfillmentTasks()) T
+        where T.status = 'rejected'
+          and T.statusReason in "Medical Reason"
+    )
 ```
 {:.modified-content}
 
-This example retrieves "Antithrombotic Therapy Requested" resources that have a fulfillment Task focused on the request, a status of `rejected`, and a statusReason in the `Medical Reason` value set.
+This example retrieves "Antithrombotic Therapy Requested" resources that have a fulfillment Task with a status of `rejected` and a statusReason in the `Medical Reason` value set.
+{:.modified-content}
+
+A fulfillment Task may be a separate resource whose `focus` references the request, or, where a source system does not track fulfillment independently of the request, it may be contained within the request (see the discussion of fulfillment in the [Request pattern](https://hl7.org/fhir/request.html)). The `fulfillmentTasks()` function defined in the [FHIRCommon](Library-FHIRCommon.html) library for each of the request resources that may be rejected in this way (CommunicationRequest, DeviceRequest, MedicationRequest, RequestGroup, and ServiceRequest) returns both: the Tasks with a code of `fulfill` whose `focus` references the request (verifying the type of the request from the reference), and the Tasks with a code of `fulfill` that are contained within the request.
+{:.new-content}
 
 As with negation of events, the extent of the activity can be accounted for by searching for request instances that make use of the `codeOptions` extension.
 
@@ -946,13 +951,13 @@ Note that because a rejected task may appear on any request, whenever logic is s
 ```cql
 define "Antithrombotic Therapy Requested":
   [MedicationRequest: "Antithrombotic Therapy"] MR
-    without [Task: Fulfill] T such that T.focus.references(MR) and T.status = 'rejected'
     where MR.isActive()
       and MR.doNotPerform is not true
+      and not exists ((MR.fulfillmentTasks()) T where T.status = 'rejected')
 ```
 {:.modified-content}
 
-To make this check easier, the [FHIRCommon](Library-FHIRCommon.html) library defines a `notRejected()` function for each of the request resources that may be rejected in this way (CommunicationRequest, DeviceRequest, MedicationRequest, and ServiceRequest), which returns the requests in the given list that do not have a fulfillment Task with a status of `rejected`:
+To make this check easier, the FHIRCommon library also defines a `notRejected()` function for each of these request resources, which returns the requests in the given list that do not have a fulfillment Task (either separate or contained) with a status of `rejected`:
 {:.new-content}
 
 ```cql
@@ -965,7 +970,7 @@ define "Antithrombotic Therapy Requested":
 ```
 {:.new-content}
 
-Applying `notRejected()` to the result of the query, rather than to the retrieve, keeps the criteria of the query in a form that data access layers can use to optimize data retrieval (see [Authoring for Retrievability](#authoring-for-retrievability)). Note also that the `notRejected()` function retrieves Task resources, and so introduces a data requirement for fulfillment Tasks into any artifact that uses it.
+Applying `notRejected()` to the result of the query, rather than to the retrieve, keeps the criteria of the query in a form that data access layers can use to optimize data retrieval (see [Authoring for Retrievability](#authoring-for-retrievability)). Note also that the `fulfillmentTasks()` and `notRejected()` functions retrieve Task resources, and so introduce a data requirement for fulfillment Tasks into any artifact that uses them.
 {:.new-content}
 
 > **STU Note:** We seek comment on whether the use of Task to represent the rejection of a request should be adopted generally. Specifically, are implementers using Tasks to reject requests in this way, and is the overhead of having to check that every positive request is not rejected (whether using the `notRejected()` functions or otherwise) worth it? Is there an alternative approach? For example, authoring tools and CQL-to-ELM translators could warn authors when logic tests for a positive request without checking for rejection. This pattern is also used by the [Task Rejected](https://fhir.org/guides/onc/us-quality-core/0.5.0/en/StructureDefinition-us-quality-core-taskrejected.html) profile and the [negation patterns](https://fhir.org/guides/onc/us-quality-core/0.5.0/en/negation.html) of US Quality Core, and feedback from communities defining patterns for requests, such as US Core and the International Patient Summary (IPS), is particularly welcome.

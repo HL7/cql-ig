@@ -1160,64 +1160,177 @@ define fluent function mostRecent(serviceRequests List<FHIR.ServiceRequest>):
   )
 
 /*
+@description: Returns true if the given reference is to a resource of the given type with the given id
+@comment: The reference may be relative or absolute, and may be version-specific. Unlike the references functions,
+this function verifies the type of the referenced resource from the reference, so contained and `urn:uuid` references
+are not matched.
+*/
+define private fluent function isReferenceTo(reference FHIR.Reference, resourceType String, resourceId String):
+  reference.resourceId() = resourceId
+    and (
+      StartsWith(reference.reference, resourceType + '/')
+        or PositionOf('/' + resourceType + '/', reference.reference) >= 0
+    )
+
+/*
+@description: Returns the fulfillment Tasks for the given request, of the given resource type
+*/
+define private function FulfillmentTasks(request DomainResource, resourceType String):
+  ([Task: "Fulfill"] T where T.focus.isReferenceTo(resourceType, request.id))
+    union (
+      (request.contained C where C is FHIR.Task return C as FHIR.Task) T
+        where T.code ~ "Fulfill"
+    )
+
+/*
+@description: Returns the fulfillment Tasks for the given communication request, i.e. the Tasks with a code of `fulfill` whose focus
+is the request, together with any Tasks with a code of `fulfill` that are contained within the request
+@comment: Fulfillment Tasks are used to track the fulfillment of a request, including its rejection by the performer
+(see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). A source system that does not
+track fulfillment independently of the request may surface fulfillment information using one or more Tasks contained
+within the request (see [Request Pattern](https://hl7.org/fhir/R4/request.html)). A separate Task is identified by a
+focus that references the request, including its type (so a relative, absolute, or version-specific reference). The
+focus of a contained fulfillment Task, if specified, references its containing request, so contained Tasks are
+identified by their code alone. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
+*/
+define fluent function fulfillmentTasks(communicationRequest FHIR.CommunicationRequest):
+  FulfillmentTasks(communicationRequest, 'CommunicationRequest')
+
+/*
+@description: Returns the fulfillment Tasks for the given device request, i.e. the Tasks with a code of `fulfill` whose focus
+is the request, together with any Tasks with a code of `fulfill` that are contained within the request
+@comment: Fulfillment Tasks are used to track the fulfillment of a request, including its rejection by the performer
+(see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). A source system that does not
+track fulfillment independently of the request may surface fulfillment information using one or more Tasks contained
+within the request (see [Request Pattern](https://hl7.org/fhir/R4/request.html)). A separate Task is identified by a
+focus that references the request, including its type (so a relative, absolute, or version-specific reference). The
+focus of a contained fulfillment Task, if specified, references its containing request, so contained Tasks are
+identified by their code alone. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
+*/
+define fluent function fulfillmentTasks(deviceRequest FHIR.DeviceRequest):
+  FulfillmentTasks(deviceRequest, 'DeviceRequest')
+
+/*
+@description: Returns the fulfillment Tasks for the given medication request, i.e. the Tasks with a code of `fulfill` whose focus
+is the request, together with any Tasks with a code of `fulfill` that are contained within the request
+@comment: Fulfillment Tasks are used to track the fulfillment of a request, including its rejection by the performer
+(see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). A source system that does not
+track fulfillment independently of the request may surface fulfillment information using one or more Tasks contained
+within the request (see [Request Pattern](https://hl7.org/fhir/R4/request.html)). A separate Task is identified by a
+focus that references the request, including its type (so a relative, absolute, or version-specific reference). The
+focus of a contained fulfillment Task, if specified, references its containing request, so contained Tasks are
+identified by their code alone. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
+*/
+define fluent function fulfillmentTasks(medicationRequest FHIR.MedicationRequest):
+  FulfillmentTasks(medicationRequest, 'MedicationRequest')
+
+/*
+@description: Returns the fulfillment Tasks for the given request group, i.e. the Tasks with a code of `fulfill` whose focus
+is the request, together with any Tasks with a code of `fulfill` that are contained within the request
+@comment: Fulfillment Tasks are used to track the fulfillment of a request, including its rejection by the performer
+(see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). A source system that does not
+track fulfillment independently of the request may surface fulfillment information using one or more Tasks contained
+within the request (see [Request Pattern](https://hl7.org/fhir/R4/request.html)). A separate Task is identified by a
+focus that references the request, including its type (so a relative, absolute, or version-specific reference). The
+focus of a contained fulfillment Task, if specified, references its containing request, so contained Tasks are
+identified by their code alone. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
+*/
+define fluent function fulfillmentTasks(requestGroup FHIR.RequestGroup):
+  FulfillmentTasks(requestGroup, 'RequestGroup')
+
+/*
+@description: Returns the fulfillment Tasks for the given service request, i.e. the Tasks with a code of `fulfill` whose focus
+is the request, together with any Tasks with a code of `fulfill` that are contained within the request
+@comment: Fulfillment Tasks are used to track the fulfillment of a request, including its rejection by the performer
+(see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). A source system that does not
+track fulfillment independently of the request may surface fulfillment information using one or more Tasks contained
+within the request (see [Request Pattern](https://hl7.org/fhir/R4/request.html)). A separate Task is identified by a
+focus that references the request, including its type (so a relative, absolute, or version-specific reference). The
+focus of a contained fulfillment Task, if specified, references its containing request, so contained Tasks are
+identified by their code alone. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
+*/
+define fluent function fulfillmentTasks(serviceRequest FHIR.ServiceRequest):
+  FulfillmentTasks(serviceRequest, 'ServiceRequest')
+
+/*
 @description: Returns the communication requests in the given list that have not been rejected, i.e. that do not have a
-fulfillment Task with a status of rejected
-@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
-request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
-Because such a rejection may be associated with any request, logic that is looking for a positive request
-should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
-so introduces a data requirement for fulfillment Tasks.
+fulfillment Task (either a separate Task whose focus is the request, or a Task contained within the request) with a
+status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill` and a status of
+`rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). The fulfillment
+Task may be a separate resource whose focus is the request, or it may be contained within the request. Because such
+a rejection may be associated with any request, logic that is looking for a positive request should ensure that the
+request has not been rejected. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
 */
 define fluent function notRejected(communicationRequests List<FHIR.CommunicationRequest>):
   communicationRequests R
-    without [Task: "Fulfill"] T
-      such that T.focus.references(R)
-        and T.status = 'rejected'
+    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Returns the device requests in the given list that have not been rejected, i.e. that do not have a
-fulfillment Task with a status of rejected
-@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
-request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
-Because such a rejection may be associated with any request, logic that is looking for a positive request
-should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
-so introduces a data requirement for fulfillment Tasks.
+fulfillment Task (either a separate Task whose focus is the request, or a Task contained within the request) with a
+status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill` and a status of
+`rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). The fulfillment
+Task may be a separate resource whose focus is the request, or it may be contained within the request. Because such
+a rejection may be associated with any request, logic that is looking for a positive request should ensure that the
+request has not been rejected. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
 */
 define fluent function notRejected(deviceRequests List<FHIR.DeviceRequest>):
   deviceRequests R
-    without [Task: "Fulfill"] T
-      such that T.focus.references(R)
-        and T.status = 'rejected'
+    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Returns the medication requests in the given list that have not been rejected, i.e. that do not have a
-fulfillment Task with a status of rejected
-@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
-request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
-Because such a rejection may be associated with any request, logic that is looking for a positive request
-should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
-so introduces a data requirement for fulfillment Tasks.
+fulfillment Task (either a separate Task whose focus is the request, or a Task contained within the request) with a
+status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill` and a status of
+`rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). The fulfillment
+Task may be a separate resource whose focus is the request, or it may be contained within the request. Because such
+a rejection may be associated with any request, logic that is looking for a positive request should ensure that the
+request has not been rejected. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
 */
 define fluent function notRejected(medicationRequests List<FHIR.MedicationRequest>):
   medicationRequests R
-    without [Task: "Fulfill"] T
-      such that T.focus.references(R)
-        and T.status = 'rejected'
+    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
+
+/*
+@description: Returns the request groups in the given list that have not been rejected, i.e. that do not have a
+fulfillment Task (either a separate Task whose focus is the request, or a Task contained within the request) with a
+status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill` and a status of
+`rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). The fulfillment
+Task may be a separate resource whose focus is the request, or it may be contained within the request. Because such
+a rejection may be associated with any request, logic that is looking for a positive request should ensure that the
+request has not been rejected. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
+*/
+define fluent function notRejected(requestGroups List<FHIR.RequestGroup>):
+  requestGroups R
+    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Returns the service requests in the given list that have not been rejected, i.e. that do not have a
-fulfillment Task with a status of rejected
-@comment: A request may be rejected by the performer using a Task with a code of `fulfill`, focused on the
-request, and a status of `rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)).
-Because such a rejection may be associated with any request, logic that is looking for a positive request
-should ensure that the request has not been rejected. Note that this function retrieves Task resources, and
-so introduces a data requirement for fulfillment Tasks.
+fulfillment Task (either a separate Task whose focus is the request, or a Task contained within the request) with a
+status of rejected
+@comment: A request may be rejected by the performer using a Task with a code of `fulfill` and a status of
+`rejected` (see [Rejected Requests](https://hl7.org/fhir/uv/cql/patterns.html#rejected-requests)). The fulfillment
+Task may be a separate resource whose focus is the request, or it may be contained within the request. Because such
+a rejection may be associated with any request, logic that is looking for a positive request should ensure that the
+request has not been rejected. Note that this function retrieves Task resources, and so introduces a data requirement
+for fulfillment Tasks.
 */
 define fluent function notRejected(serviceRequests List<FHIR.ServiceRequest>):
   serviceRequests R
-    without [Task: "Fulfill"] T
-      such that T.focus.references(R)
-        and T.status = 'rejected'
+    where not exists ((R.fulfillmentTasks()) T where T.status = 'rejected')
 
 /*
 @description: Creates a list of integers from 1 to how many days are in the interval. Note, this wont create an index for

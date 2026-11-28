@@ -1,0 +1,9 @@
+{
+  "resourceType": "RequestGroup",
+  "id": "rejected-example",
+  "status": "active",
+  "intent": "order",
+  "subject": {
+    "reference": "Patient/example"
+  }
+}

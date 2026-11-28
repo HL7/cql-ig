@@ -896,6 +896,7 @@ define "Not Rejected CommunicationRequests": ([CommunicationRequest]).notRejecte
 define "Not Rejected DeviceRequests": ([DeviceRequest]).notRejected()
 define "Not Rejected MedicationRequests": ([MedicationRequest]).notRejected()
 define "Not Rejected ServiceRequests": ([ServiceRequest]).notRejected()
+define "Not Rejected RequestGroups": ([RequestGroup]).notRejected()
 
 //* _75A_ define fluent function notRejected(communicationRequests List<FHIR.CommunicationRequest>):
 define _75A_TestNotRejected:
@@ -907,14 +908,19 @@ define _75B_TestNotRejected:
   exists ([DeviceRequest] R where R.id = 'rejected-example')
     and not exists ("Not Rejected DeviceRequests" R where R.id = 'rejected-example')
     and exists ("Not Rejected DeviceRequests" R where R.id = 'example')
+    // A contained rejected Task that is not a fulfillment Task does not reject the request
+    and exists ("Not Rejected DeviceRequests" R where R.id = 'contained-approve-rejected-example')
 
 //* _75C_ define fluent function notRejected(medicationRequests List<FHIR.MedicationRequest>):
 // MedicationRequest/example has a fulfillment Task that is completed, not rejected, so it is not filtered
 define _75C_TestNotRejected:
   exists ([MedicationRequest] R where R.id = 'rejected-example')
     and not exists ("Not Rejected MedicationRequests" R where R.id = 'rejected-example')
+    // A contained rejected fulfillment Task rejects the request
+    and exists ([MedicationRequest] R where R.id = 'contained-rejected-example')
+    and not exists ("Not Rejected MedicationRequests" R where R.id = 'contained-rejected-example')
     and exists ("Not Rejected MedicationRequests" R where R.id = 'example')
-    and Count("Not Rejected MedicationRequests") = Count([MedicationRequest]) - 1
+    and Count("Not Rejected MedicationRequests") = Count([MedicationRequest]) - 2
 
 //* _75D_ define fluent function notRejected(serviceRequests List<FHIR.ServiceRequest>):
 // ServiceRequest/example has a rejected Task that is not a fulfillment Task, so it is not filtered
@@ -922,7 +928,35 @@ define _75D_TestNotRejected:
   exists ([ServiceRequest] R where R.id = 'rejected-example')
     and not exists ("Not Rejected ServiceRequests" R where R.id = 'rejected-example')
     and exists ("Not Rejected ServiceRequests" R where R.id = 'example')
+    // A contained fulfillment Task that is not rejected does not reject the request
+    and exists ("Not Rejected ServiceRequests" R where R.id = 'contained-completed-example')
     and Count("Not Rejected ServiceRequests") = Count([ServiceRequest]) - 1
+
+//* _75F_ define fluent function notRejected(requestGroups List<FHIR.RequestGroup>):
+define _75F_TestNotRejected:
+  exists ([RequestGroup] R where R.id = 'rejected-example')
+    and not exists ("Not Rejected RequestGroups" R where R.id = 'rejected-example')
+    and not exists ("Not Rejected RequestGroups" R where R.id = 'contained-rejected-example')
+    and exists ("Not Rejected RequestGroups" R where R.id = 'not-rejected-example')
+    and Count("Not Rejected RequestGroups") = Count([RequestGroup]) - 2
+
+//* _75E_ define fluent function fulfillmentTasks(medicationRequest FHIR.MedicationRequest) (and the other request types):
+// Separate fulfillment Tasks whose focus is the request (verifying the type of the request, since the test data reuses
+// ids across request types), and fulfillment Tasks contained within the request
+define function "Task Statuses"(tasks List<FHIR.Task>):
+  tasks T return all T.status.value
+
+define _75E_TestFulfillmentTasks:
+  "Task Statuses"((singleton from ([MedicationRequest] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and "Task Statuses"((singleton from ([MedicationRequest] R where R.id = 'example')).fulfillmentTasks()) = { 'completed' }
+    and "Task Statuses"((singleton from ([MedicationRequest] R where R.id = 'contained-rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and "Task Statuses"((singleton from ([ServiceRequest] R where R.id = 'contained-completed-example')).fulfillmentTasks()) = { 'completed' }
+    and "Task Statuses"((singleton from ([CommunicationRequest] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and "Task Statuses"((singleton from ([RequestGroup] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and "Task Statuses"((singleton from ([RequestGroup] R where R.id = 'contained-rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and not exists (singleton from ([RequestGroup] R where R.id = 'not-rejected-example')).fulfillmentTasks()
+    and not exists (singleton from ([DeviceRequest] R where R.id = 'contained-approve-rejected-example')).fulfillmentTasks()
+    and not exists (singleton from ([ServiceRequest] R where R.id = 'example')).fulfillmentTasks()
 
 //* _76_ define fluent function toDayNumbers(period Interval<DateTime>):
 define _76_TestToDayNumbers:
