@@ -209,3 +209,66 @@ define fluent function hospitalizationEncounters(encounter FHIR.Encounter, encou
 */
 define fluent function hospitalizationLengthOfStay(encounter FHIR.Encounter, encounters List<FHIR.Encounter>):
   encounter.hospitalization(encounters).lengthInDays()
+
+/*
+ * Hospital days
+ */
+
+/*
+@description: Returns midnight at the start of the date of the given date time, with the precision and timezone
+offset of the given date time
+@comment: Used to determine the start of hospital day 1. Preserving the precision of the given date time ensures that
+comparing a day boundary with date times at that precision does not produce an uncertain result.
+*/
+define private function StartOfDay(dateTime DateTime):
+  DateTime(
+    year from dateTime,
+    month from dateTime,
+    day from dateTime,
+    if hour from dateTime is not null then 0 else null,
+    if minute from dateTime is not null then 0 else null,
+    if second from dateTime is not null then 0 else null,
+    if millisecond from dateTime is not null then 0 else null,
+    timezoneoffset from dateTime
+  )
+
+/*
+@description: Returns the interval covering the given hospital days of the given hospitalization, or null if the
+starting day begins after the hospitalization ends
+@comment: Hospital day 1 is the calendar date on which the hospitalization starts, and each subsequent hospital day
+starts at midnight, in the timezone offset of the start of the hospitalization. The interval starts at midnight on
+the starting day, or at the start of the hospitalization if that is later, and ends just before midnight after the
+ending day, or at the end of the hospitalization (inclusive) if that is earlier. A null `endDayNumber` means through
+the end of the hospitalization. The hospitalization is typically the result of the `hospitalization()` function.
+*/
+define fluent function hospitalDays(hospitalization Interval<DateTime>, startDayNumber Integer, endDayNumber Integer):
+  hospitalization H
+    let
+      dayOne: StartOfDay(start of H),
+      daysStart: dayOne + ((startDayNumber - 1) * 1 day),
+      daysEnd: dayOne + (endDayNumber * 1 day)
+    return
+      if daysStart > end of H then null
+      else if daysEnd is null or end of H < daysEnd then Interval[Max({ start of H, daysStart }), end of H]
+      else Interval[Max({ start of H, daysStart }), daysEnd)
+
+/*
+@description: Returns the interval covering the given hospital day of the given hospitalization, or null if the day
+begins after the hospitalization ends
+@comment: Equivalent to `hospitalDays(dayNumber, dayNumber)`; see `hospitalDays()`.
+*/
+define fluent function hospitalDay(hospitalization Interval<DateTime>, dayNumber Integer):
+  hospitalization.hospitalDays(dayNumber, dayNumber)
+
+/*
+@description: Returns the hospital day number of the given date time within the given hospitalization: 1 on the date
+the hospitalization starts, 2 on the following date, and so on
+@comment: Uses `difference in days between`, which counts the calendar dates from the start of the hospitalization to
+the given date time, so a date time on the date before the hospitalization starts has a day number of 0. As the CQL
+specification defines for calculations at day precision, each date is taken in the timezone offset of its own value,
+so the result agrees with `hospitalDay()` when the date time has the same timezone offset as the start of the
+hospitalization. Subtracting two day numbers and adding 1 gives the number of calendar hospital days from one date time
+to the other, counting both, so the number of hospital days in a hospitalization is the day number of its end.
+*/
+define fluent function hospitalDayNumber(hospitalization Interval<DateTime>, dateTime DateTime):
+  (difference in days between start of hospitalization and dateTime) + 1

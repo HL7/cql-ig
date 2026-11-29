@@ -182,3 +182,68 @@ define TestHospitalizationLengthOfStay:
     when '01-Hospitalization' then "Inpatient".hospitalizationLengthOfStay("Finished Encounters") = 5
     else true
   end
+
+/*
+ * Hospital days
+ */
+
+// A hospitalization from the evening of January 10 to the morning of January 15: 6 hospital days, length of stay 5
+define "Hospital Stay": Interval[@2024-01-10T20:00:00.000Z, @2024-01-15T09:00:00.000Z]
+
+// The same hospitalization recorded with a -05:00 offset, so that hospital days start at midnight -05:00
+define "Offset Hospital Stay": Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-15T09:00:00.000-05:00]
+
+define TestHospitalDayNumber:
+  "Hospital Stay".hospitalDayNumber(@2024-01-10T20:00:00.000Z) = 1
+    and "Hospital Stay".hospitalDayNumber(@2024-01-10T23:59:59.999Z) = 1
+    and "Hospital Stay".hospitalDayNumber(@2024-01-11T00:00:00.000Z) = 2
+    and "Hospital Stay".hospitalDayNumber(@2024-01-13T08:00:00.000Z) = 4
+    // The number of hospital days is the day number of the end, one more than the length of stay
+    and "Hospital Stay".hospitalDayNumber(end of "Hospital Stay") = 6
+    and "Hospital Stay".lengthInDays() = 5
+
+define TestHospitalDayNumberBeforeStart:
+  // The date before the hospitalization starts is day 0, even within 24 hours of the start
+  "Hospital Stay".hospitalDayNumber(@2024-01-10T08:00:00.000Z) = 1
+    and "Hospital Stay".hospitalDayNumber(@2024-01-09T23:00:00.000Z) = 0
+    and "Hospital Stay".hospitalDayNumber(@2024-01-08T12:00:00.000Z) = -1
+
+define TestHospitalDayNumberOffset:
+  "Offset Hospital Stay".hospitalDayNumber(@2024-01-10T23:00:00.000-05:00) = 1
+    and "Offset Hospital Stay".hospitalDayNumber(@2024-01-11T00:00:00.000-05:00) = 2
+    // At day precision, each date is taken in the offset of its own value (no normalization), so 03:00Z on
+    // January 11 is day 2, although it falls within hospital day 1 at -05:00
+    and "Offset Hospital Stay".hospitalDayNumber(@2024-01-11T03:00:00.000Z) = 2
+    and @2024-01-11T03:00:00.000Z during "Offset Hospital Stay".hospitalDay(1)
+
+define TestHospitalDays:
+  // Day 1 starts at the start of the hospitalization, not at midnight
+  "Hospital Stay".hospitalDays(1, 3) = Interval[@2024-01-10T20:00:00.000Z, @2024-01-13T00:00:00.000Z)
+    // A null end day means through the end of the hospitalization
+    and "Hospital Stay".hospitalDays(4, null) = Interval[@2024-01-13T00:00:00.000Z, @2024-01-15T09:00:00.000Z]
+    // The last day ends at the end of the hospitalization
+    and "Hospital Stay".hospitalDays(5, 10) = Interval[@2024-01-14T00:00:00.000Z, @2024-01-15T09:00:00.000Z]
+    // A day that starts after the hospitalization ends
+    and "Hospital Stay".hospitalDays(7, null) is null
+    and "Offset Hospital Stay".hospitalDays(2, 2)
+      = Interval[@2024-01-11T00:00:00.000-05:00, @2024-01-12T00:00:00.000-05:00)
+
+define TestHospitalDay:
+  "Hospital Stay".hospitalDay(1) = Interval[@2024-01-10T20:00:00.000Z, @2024-01-11T00:00:00.000Z)
+    and "Hospital Stay".hospitalDay(2) = Interval[@2024-01-11T00:00:00.000Z, @2024-01-12T00:00:00.000Z)
+    and "Hospital Stay".hospitalDay(6) = Interval[@2024-01-15T00:00:00.000Z, @2024-01-15T09:00:00.000Z]
+    and "Hospital Stay".hospitalDay(7) is null
+
+define TestHospitalDaysPrecision:
+  // Midnight takes the precision of the start of the hospitalization, so comparisons are certain
+  Interval[@2024-01-10T20:00Z, @2024-01-12T10:00Z].hospitalDay(2) = Interval[@2024-01-11T00:00Z, @2024-01-12T00:00Z)
+    and Interval[@2024-01-10T20:00Z, @2024-01-12T10:00Z].hospitalDayNumber(@2024-01-11T00:00Z) = 2
+
+define TestHospitalDaysOfHospitalization:
+  case "Case"
+    when '01-Hospitalization' then
+      "Inpatient".hospitalization("Finished Encounters").hospitalDays(4, null)
+        = Interval[@2024-01-13T00:00:00Z, @2024-01-15T09:00:00Z]
+        and "Inpatient".hospitalization("Finished Encounters").hospitalDayNumber(@2024-01-11T10:30:00Z) = 2
+    else true
+  end

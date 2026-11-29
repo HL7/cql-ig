@@ -236,3 +236,47 @@ define "Hospitalization Emergency Department Arrival Time":
         return start of L.period
     )
 ```
+
+### Hospital Days
+{: #hospital-days}
+
+Some logic counts a hospitalization in _hospital days_ rather than as a length of time. Hospital day 1 is the calendar date on which the hospitalization starts, day 2 begins at the following midnight, and so on, so a hospital day is a calendar date, not a 24-hour period. For example, a measure of hospital-onset infections may treat an infection identified on hospital days 1 through 3 as present on admission, and one identified on day 4 or later as hospital onset.
+
+The EncounterCommon library defines the following functions for working with hospital days. Each one is a fluent function on the hospitalization period, normally the result of the `hospitalization()` function (see [Hospitalization](#hospitalization)), so that day 1 is the date of the first encounter in the hospitalization, such as an emergency department visit that preceded the inpatient admission:
+
+* `.hospitalDayNumber(dateTime)`: Returns the hospital day number of the given date and time: 1 on the date the hospitalization starts, 2 on the following date, and so on
+* `.hospitalDay(dayNumber)`: Returns the interval covering the given hospital day
+* `.hospitalDays(startDayNumber, endDayNumber)`: Returns the interval covering the given hospital days, where a null `endDayNumber` means through the end of the hospitalization
+
+The intervals returned by `hospitalDays()` and `hospitalDay()` are limited to the hospitalization: day 1 starts at the start of the hospitalization rather than at midnight, the last day ends at the end of the hospitalization, and the result is null if the starting day begins after the hospitalization ends.
+
+To test whether an event occurred on a range of hospital days, determine the interval covering those days, and test whether the event falls within it. Where the window is used more than once, define it as a fluent function on the encounter, which also gives the concept a name:
+
+```cql
+define fluent function hospitalOnsetWindow(encounter Encounter):
+  encounter.hospitalization("Hospital Encounters").hospitalDays(4, null)
+
+define "Hospitalizations With Blood Culture On Day 4 Or Later":
+  "Inpatient Hospitalizations" E
+    with [Observation: "Blood Culture"] BloodCulture
+      such that BloodCulture.status in { 'final', 'amended', 'corrected' }
+        and BloodCulture.effective.toInterval() starts during E.hospitalOnsetWindow()
+```
+
+The same test can be written with the day number, as `E.hospitalization("Hospital Encounters").hospitalDayNumber(start of BloodCulture.effective.toInterval()) >= 4`.
+
+The number of calendar hospital days from one date and time to another, counting both, is the difference of their day numbers plus 1. So the number of hospital days in a hospitalization is the day number of its end, and the number of hospital days of a hospitalization within the measurement period is:
+
+```cql
+define function "Count Hospital Days During Measurement Period"(encounter Encounter):
+  (encounter.hospitalization("Hospital Encounters")) Hospitalization
+    let duringPeriod: Hospitalization intersect "Measurement Period"
+    return Hospitalization.hospitalDayNumber(end of duringPeriod)
+      - Hospitalization.hospitalDayNumber(start of duringPeriod) + 1
+```
+
+Note the following about hospital days:
+
+* **Hospital days are not the length of stay.** The `hospitalizationLengthOfStay()` function counts the midnights crossed during the hospitalization, so a hospitalization from the evening of one day to the morning of the next has a length of stay of 1, but covers 2 hospital days. The number of hospital days is one more than the length of stay.
+* **Day boundaries depend on timezone offsets.** The intervals returned by `hospitalDays()` and `hospitalDay()` start at midnight in the timezone offset of the start of the hospitalization. The `hospitalDayNumber()` function calculates the difference in days, which the CQL specification defines without normalizing timezone offsets, so it uses the date of each value in its own timezone offset. The two agree when the date and time has the same timezone offset as the start of the hospitalization, but may differ by a day when it does not (for example, a time recorded in UTC). If the data for a hospitalization may be recorded with different timezone offsets, including across a daylight saving change, consider which day boundary the use case requires (see [Timezone and Timezone Offset Handling](patterns.html#timezone-and-timezone-offset-handling)).
+* **Precision is preserved.** Midnight is calculated with the same precision as the start of the hospitalization, so comparing a day boundary with date and time values at that precision does not produce an uncertain result.
