@@ -1,0 +1,18 @@
+{
+  "resourceType": "DeviceRequest",
+  "id": "plan-example",
+  "status": "active",
+  "intent": "plan",
+  "codeCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "702172008",
+        "display": "Home continuous positive airway pressure unit"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example"
+  }
+}

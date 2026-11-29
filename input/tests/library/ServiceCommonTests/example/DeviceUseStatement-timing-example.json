@@ -1,0 +1,16 @@
+{
+  "resourceType": "DeviceUseStatement",
+  "id": "timing-example",
+  "status": "active",
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "timingPeriod": {
+    "start": "2024-01-01T00:00:00Z",
+    "end": "2024-06-30T00:00:00Z"
+  },
+  "recordedOn": "2024-01-02T10:00:00Z",
+  "device": {
+    "reference": "Device/example"
+  }
+}

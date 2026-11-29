@@ -1,10 +1,11 @@
 /*
-@description: Status, use, and type functions for the FHIR Claim and ExplanationOfBenefit resources.
+@description: Status, use, and type functions for the FHIR Claim and ExplanationOfBenefit resources, and status
+functions for the Coverage resource.
 
-@comment: FHIRCommon defines status functions for Observation, Condition, and AllergyIntolerance, but
-nothing equivalent for the financial resources. Logic that reaches into claim information therefore
-repeats inline tests such as `C.status = 'active' and C.use = 'claim'`, which is both verbose and easy
-to get wrong.
+@comment: The area libraries define status functions for clinical resources (such as ObservationCommon,
+for Observation, and ConditionCommon, for Condition and AllergyIntolerance), but nothing equivalent for
+the financial resources. Logic that reaches into claim information therefore repeats inline tests such
+as `C.status = 'active' and C.use = 'claim'`, which is both verbose and easy to get wrong.
 
 This library supplies those functions, following the conventions used in FHIRCommon: an `is` prefixed
 predicate that operates on a single resource, and an unprefixed function of the same meaning that
@@ -34,7 +35,7 @@ using FHIR version '4.0.1'
 include FHIRHelpers version '4.0.2'
 
 // Note that Claim and ExplanationOfBenefit do not share a status code system, though the codes in
-// each are the same. The use and type code systems are shared, but do not share a base: use is
+// each are the same. Coverage uses the same status code system as Claim. The use and type code systems are shared, but do not share a base: use is
 // defined in the FHIR code system space, type in the terminology space.
 codesystem "ClaimStatusCodes": 'http://hl7.org/fhir/fm-status'
 codesystem "ExplanationOfBenefitStatusCodes": 'http://hl7.org/fhir/explanationofbenefit-status'
@@ -48,6 +49,12 @@ code "claim-active": 'active' from "ClaimStatusCodes" display 'Active'
 code "claim-cancelled": 'cancelled' from "ClaimStatusCodes" display 'Cancelled'
 code "claim-draft": 'draft' from "ClaimStatusCodes" display 'Draft'
 code "claim-entered-in-error": 'entered-in-error' from "ClaimStatusCodes" display 'Entered in Error'
+
+// Coverage status codes
+code "coverage-active": 'active' from "ClaimStatusCodes" display 'Active'
+code "coverage-cancelled": 'cancelled' from "ClaimStatusCodes" display 'Cancelled'
+code "coverage-draft": 'draft' from "ClaimStatusCodes" display 'Draft'
+code "coverage-entered-in-error": 'entered-in-error' from "ClaimStatusCodes" display 'Entered in Error'
 
 // ExplanationOfBenefit status codes
 code "explanationofbenefit-active": 'active' from "ExplanationOfBenefitStatusCodes" display 'Active'
@@ -348,3 +355,42 @@ define fluent function isPrimaryProcedure(procedureType List<FHIR.CodeableConcep
 */
 define fluent function isSecondaryProcedure(procedureType List<FHIR.CodeableConcept>):
   exists (procedureType T where T ~ "proceduretype-secondary")
+
+/*
+ * Coverage status
+ */
+
+/*
+@description: Returns true if the given coverage has a status of active
+@comment: The status of a coverage indicates whether the coverage record is in force, not whether the
+coverage applied on a particular date, which is determined by its `period` element (see
+https://hl7.org/fhir/uv/cql/patterns-claims.html#coverage).
+*/
+define fluent function isActive(coverage FHIR.Coverage):
+  coverage.status ~ "coverage-active".code
+
+/*
+@description: Returns the coverages in the given list that have a status of active
+*/
+define fluent function active(coverages List<FHIR.Coverage>):
+  coverages coverage
+    where coverage.isActive()
+
+/*
+@description: Returns true if the given coverage has a status of cancelled
+*/
+define fluent function isCancelled(coverage FHIR.Coverage):
+  coverage.status ~ "coverage-cancelled".code
+
+/*
+@description: Returns true if the given coverage has a status of draft
+*/
+define fluent function isDraft(coverage FHIR.Coverage):
+  coverage.status ~ "coverage-draft".code
+
+/*
+@description: Returns true if the given coverage has a status of entered-in-error
+@comment: A coverage with this status is an erroneous record and should be excluded from consideration.
+*/
+define fluent function isEnteredInError(coverage FHIR.Coverage):
+  coverage.status ~ "coverage-entered-in-error".code

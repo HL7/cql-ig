@@ -1,0 +1,17 @@
+{
+  "resourceType": "Coverage",
+  "id": "cov-09-draft",
+  "status": "draft",
+  "beneficiary": {
+    "reference": "Patient/09-Coverage-Status"
+  },
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "payor": [
+    {
+      "display": "Example Payer"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "resourceType": "Condition",
+  "id": "cond-other",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "44054006",
+        "display": "Diabetes mellitus type 2"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  },
+  "encounter": {
+    "reference": "Encounter/inp-1"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "09-Coverage-Status",
+  "name": [
+    {
+      "family": "ClaimCommonTest",
+      "given": [
+        "09-Coverage-Status"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

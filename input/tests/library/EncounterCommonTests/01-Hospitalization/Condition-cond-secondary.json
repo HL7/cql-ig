@@ -1,0 +1,16 @@
+{
+  "resourceType": "Condition",
+  "id": "cond-secondary",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "38341003",
+        "display": "Hypertensive disorder"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  }
+}

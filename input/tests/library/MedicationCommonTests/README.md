@@ -6,7 +6,7 @@ name**), and the folder name is the label of the test case. Results are written 
 [../../results/MedicationCommonTests.txt](../../results/MedicationCommonTests.txt).
 
 The resources are base FHIR R4, and the tests find resources, and compare the results of the list
-functions, by resource id. All medications are inline RxNorm `243670` (aspirin 81 MG Oral Tablet).
+functions, by resource id. All medications are inline RxNorm `243670` (aspirin 81 MG Oral Tablet), and all immunizations are CVX `140`.
 
 A missing status or intent (both required) is not tested.
 
@@ -23,3 +23,4 @@ A missing status or intent (both required) is not tested.
 | 07 | `07-Dispense-Status` | `md-07-<status>` for each MedicationDispense status | Dispense status predicates, `completed`, and the positive-event composition |
 | 08 | `08-Negation` | `mr-08-not-requested` (doNotPerform, completed), `ma-08-not-done` (status not-done), `md-08-declined` (status declined) | The functions run on resources that record a medication that was not requested, administered, or dispensed |
 | 09 | `09-No-Medications` | None | The list functions return empty lists and `mostRecent` null on empty retrieves |
+| 10 | `10-Immunization` | `im-10-completed` (occurrence and recorded), `im-10-subpotent` (completed, `isSubpotent` true, no recorded), `im-10-not-done`, `im-10-entered-in-error` | Immunization status predicates and `completed` (a subpotent immunization is still completed), and the Immunization `relevantPeriod` and `authorDateTime` accessors |

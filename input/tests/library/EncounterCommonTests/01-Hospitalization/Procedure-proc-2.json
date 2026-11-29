@@ -1,0 +1,18 @@
+{
+  "resourceType": "Procedure",
+  "id": "proc-2",
+  "status": "completed",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "40701008",
+        "display": "Echocardiography"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  },
+  "performedDateTime": "2024-01-12T12:00:00Z"
+}

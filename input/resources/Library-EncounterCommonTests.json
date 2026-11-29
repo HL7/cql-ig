@@ -1,0 +1,39 @@
+{
+  "resourceType": "Library",
+  "id": "EncounterCommonTests",
+  "extension": [ {
+      "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+      "valueInteger" : 1
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+      "valueCode" : "cds"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
+      "valueCode" : "informative"
+  } ],
+  "url": "http://hl7.org/fhir/uv/cql/Library/EncounterCommonTests",
+  "name": "EncounterCommonTests",
+  "title": "Encounter Common Tests",
+  "status": "active",
+  "experimental": true,
+  "type": {
+    "coding": [ {
+      "system": "http://terminology.hl7.org/CodeSystem/library-type",
+      "code": "logic-library"
+    } ]
+  },
+  "date": "2026-11-28",
+  "description": "This library defines tests for the EncounterCommon library",
+  "topic": [ {
+    "text": "FHIR"
+  }, {
+    "text": "CQL"
+  }, {
+    "text": "Encounter"
+  } ],
+  "content": [{
+    "id": "ig-loader-EncounterCommonTests.cql"
+  }]
+}

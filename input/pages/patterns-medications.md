@@ -2,11 +2,11 @@
 
 {: #patterns-medications}
 
-This topic provides patterns for accessing the FHIR medication resources (MedicationRequest, MedicationAdministration, and MedicationDispense) in CQL, principally the positive and negated forms of ordering, administering, and dispensing a medication. For background, see the [Medications module](https://hl7.org/fhir/R4/medications-module.html) in the base FHIR specification.
+This topic provides patterns for accessing the FHIR medication resources (MedicationRequest, MedicationAdministration, and MedicationDispense) in CQL, principally the positive and negated forms of ordering, administering, and dispensing a medication, as well as the Immunization and ImmunizationRecommendation resources (see [Immunizations](#immunizations)). For background, see the [Medications module](https://hl7.org/fhir/R4/medications-module.html) in the base FHIR specification.
 
 Two considerations apply throughout. First, `status`, `intent`, and `doNotPerform` are all [modifier elements](patterns.html#modifier-elements) on MedicationRequest, as is `status` on MedicationAdministration and MedicationDispense, so where a profile does not fix them, expressions must account for every value they may take. Second, each of these resources identifies the medication through the `medication` element, which may be a code or a reference; see [Accessing Medications with Terminology](#accessing-medications-with-terminology).
 
-The status, intent, and category functions used in the examples below are defined in the [MedicationCommon](Library-MedicationCommon.html) library, which content IGs can use by including it:
+The status, intent, category, and temporal accessor functions used in the examples below are defined in the [MedicationCommon](Library-MedicationCommon.html) library, which content IGs can use by including it:
 
 ```cql
 include hl7.fhir.uv.cql.MedicationCommon
@@ -39,9 +39,12 @@ The `MedicationCommon` library defines status, intent, category, and selection f
 | MedicationRequest intent | `isOrder()`, `isPlan()`, `isProposal()`, and `isOrderIntent()` for any of the order intents, with the list form `orderIntent()` |
 | MedicationRequest category | `hasCategory()`, `isInpatient()`, `isOutpatient()`, `isCommunity()`, `isDischarge()`, and the list forms `inpatient()`, `outpatient()`, `community()`, `discharge()` |
 | MedicationRequest selection | `mostRecent()`, the request in a list with the latest `authoredOn` |
+| MedicationRequest temporal accessor | `authorDateTime()`, the `authoredOn` element (see [Temporal Accessors](patterns.html#temporal-accessors)) |
 | MedicationAdministration status | `isCompleted()`, `isInProgress()`, `isOnHold()`, `isStopped()`, `isNotDone()`, `isEnteredInError()`, and the list form `completed()` |
 | MedicationAdministration category | `hasCategory()`, `isInpatient()`, `isOutpatient()`, `isCommunity()`, and the list forms `inpatient()`, `outpatient()`, `community()` |
 | MedicationDispense status | `isCompleted()`, `isInProgress()`, `isPreparation()`, `isOnHold()`, `isCancelled()`, `isStopped()`, `isDeclined()`, `isEnteredInError()`, and the list form `completed()` |
+| Immunization status | `isCompleted()`, `isNotDone()`, `isEnteredInError()`, and the list form `completed()` |
+| Immunization temporal accessors | `relevantPeriod()`, the `occurrence` element as an interval, and `authorDateTime()`, the `recorded` element |
 {: .grid}
 
 `isOrderIntent()` covers `order`, `original-order`, `reflex-order`, `filler-order`, and `instance-order`; it distinguishes an actual order from a proposal, plan, or option.
@@ -176,3 +179,65 @@ define "Antithrombotic Therapy Active":
 ```
 
 Where the intent of the artifact requires an actual order, rather than a proposal or plan, add `and Antithrombotic.isOrderIntent()`. Depending on the implementation guides in use, medications in use may also be represented with the MedicationStatement resource.
+
+### Immunizations
+{: #immunizations}
+
+The [Immunization](https://hl7.org/fhir/R4/immunization.html) resource records the administration of a vaccine to a patient, or a record of a vaccine administration reported by the patient or another source, and identifies the vaccine with the `vaccineCode` element, which is the primary code path for the retrieve. The `status` element is a [modifier element](patterns.html#modifier-elements), with the values `completed`, `not-done`, and `entered-in-error`.
+
+> NOTE: The Immunization `relevantPeriod()` and `authorDateTime()` functions, and the MedicationRequest `authorDateTime()` function, were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in MedicationCommon.
+
+#### Immunization Performed
+{: #immunization-performed}
+
+An immunization with a status of `completed` documents that the vaccine was given. Note that a completed immunization may still be _subpotent_, meaning that the dose does not count towards immunity (for example, because only a partial dose was given, or the vaccine was not stored correctly), as indicated by the `isSubpotent` element, so logic that is concerned with whether a patient is immunized should exclude subpotent doses:
+
+```cql
+define "Influenza Immunizations":
+  [Immunization: "Influenza Vaccine"] I
+    where I.isCompleted()
+      and I.isSubpotent is not true
+      and I.relevantPeriod() during "Measurement Period"
+```
+
+As with `doNotPerform`, systems commonly omit the `isSubpotent` element unless it is true, so the test should be `isSubpotent is not true`.
+
+Depending on the system and workflow, the administration of a vaccine may be recorded using the Immunization resource, the MedicationAdministration resource, or both, so logic may need to consider both resources. Note that the vaccine may be identified using different code systems in each (for example, CVX for Immunization, and RxNorm for MedicationAdministration), so the value sets used should include the codes expected in each:
+
+```cql
+define "Influenza Vaccine Administered":
+  exists "Influenza Immunizations"
+    or exists (
+      [MedicationAdministration: "Influenza Vaccine"] A
+        where A.isCompleted()
+          and A.effective.toInterval() during "Measurement Period"
+    )
+```
+
+#### Immunization Not Done
+{: #immunization-not-done}
+
+An immunization with a status of `not-done` documents that a vaccine was not given, together with the reason, in the `statusReason` element; see [Negation Rationale](patterns.html#negation-rationale):
+
+```cql
+define "Influenza Immunization Not Given":
+  [Immunization: "Influenza Vaccine"] I
+    where I.isNotDone()
+      and I.statusReason in "Patient Refusal"
+```
+
+Where the immunization documents that any of a class of vaccines was not given, the `vaccineCode` element may specify the class with a value set, using the `codeOptions` extension; see [Activity Extent](patterns.html#activity-extent).
+
+#### Immunization Recommendations
+{: #immunization-recommendations}
+
+The [ImmunizationRecommendation](https://hl7.org/fhir/R4/immunizationrecommendation.html) resource records the recommendations for a patient's immunizations, typically produced by a forecasting system, with each recommendation identifying the vaccine (or the target disease), the status of the recommendation (such as `due` or `overdue`), and the relevant dates. Because the vaccine is identified within the repeating `recommendation` element, the resource has no primary code path, and the recommendations must be filtered in the logic, rather than with the terminology filter of the retrieve (see [Resources Without a Primary Code Path](patterns-service.html#resources-without-a-primary-code-path)):
+
+```cql
+define "Influenza Immunization Recommendations":
+  [ImmunizationRecommendation] R
+    where exists (
+      R.recommendation Recommendation
+        where exists (Recommendation.vaccineCode C where C in "Influenza Vaccine")
+    )
+```

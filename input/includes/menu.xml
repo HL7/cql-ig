@@ -5,6 +5,11 @@
     <ul class="dropdown-menu">
       <li><a href="using-cql.html" class="item">Using CQL</a></li>
       <li><a href="patterns.html" class="item">Patterns</a></li>
+      <li><a href="patterns-patient.html" class="item">Patient Patterns</a></li>
+      <li><a href="patterns-encounter.html" class="item">Encounter Patterns</a></li>
+      <li><a href="patterns-condition.html" class="item">Condition and Allergy Patterns</a></li>
+      <li><a href="patterns-observation.html" class="item">Observation Patterns</a></li>
+      <li><a href="patterns-service.html" class="item">Service and Device Patterns</a></li>
       <li><a href="patterns-medications.html" class="item">Medication Patterns</a></li>
       <li><a href="patterns-claims.html" class="item">Claim Patterns</a></li>
       <li><a href="conventions.html" class="item">Conventions</a></li>
@@ -27,6 +32,11 @@
       <li><a href="fhir-modelinfo.html" class="item">FHIR ModelInfo</a></li>
       <li><a href="Library-FHIRHelpers.html" class="item">FHIRHelpers</a></li>
       <li><a href="Library-FHIRCommon.html" class="item">FHIRCommon</a></li>
+      <li><a href="Library-PatientCommon.html" class="item">PatientCommon</a></li>
+      <li><a href="Library-EncounterCommon.html" class="item">EncounterCommon</a></li>
+      <li><a href="Library-ConditionCommon.html" class="item">ConditionCommon</a></li>
+      <li><a href="Library-ObservationCommon.html" class="item">ObservationCommon</a></li>
+      <li><a href="Library-ServiceCommon.html" class="item">ServiceCommon</a></li>
       <li><a href="Library-MedicationCommon.html" class="item">MedicationCommon</a></li>
       <li><a href="Library-ClaimCommon.html" class="item">ClaimCommon</a></li>
       <li><a href="Library-ClaimElements.html" class="item">ClaimElements</a></li>

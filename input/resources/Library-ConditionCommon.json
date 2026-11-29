@@ -1,0 +1,103 @@
+{
+  "resourceType": "Library",
+  "id": "ConditionCommon",
+  "contained": [ {
+    "resourceType": "Parameters",
+    "id": "options",
+    "parameter": [ {
+      "name": "translatorVersion",
+      "valueString": "3.10.0"
+    }, {
+      "name": "option",
+      "valueString": "EnableAnnotations"
+    }, {
+      "name": "option",
+      "valueString": "EnableLocators"
+    }, {
+      "name": "option",
+      "valueString": "DisableListDemotion"
+    }, {
+      "name": "option",
+      "valueString": "DisableListPromotion"
+    }, {
+      "name": "format",
+      "valueString": "XML"
+    }, {
+      "name": "format",
+      "valueString": "JSON"
+    }, {
+      "name": "analyzeDataRequirements",
+      "valueBoolean": false
+    }, {
+      "name": "collapseDataRequirements",
+      "valueBoolean": false
+    }, {
+      "name": "compatibilityLevel",
+      "valueString": "1.5"
+    }, {
+      "name": "enableCqlOnly",
+      "valueBoolean": false
+    }, {
+      "name": "errorLevel",
+      "valueString": "Info"
+    }, {
+      "name": "signatureLevel",
+      "valueString": "Overloads"
+    }, {
+      "name": "validateUnits",
+      "valueBoolean": true
+    }, {
+      "name": "verifyOnly",
+      "valueBoolean": false
+    } ]
+  } ],
+  "extension": [ {
+      "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+      "valueInteger" : 3
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+      "valueCode" : "cds"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
+      "valueCode" : "informative"
+    },
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlOptions",
+      "valueReference": {
+        "reference": "#options"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-namespace",
+      "valueString": "hl7.fhir.uv.cql"
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-namespaceUri",
+      "valueUri": "http://hl7.org/fhir/uv/cql"
+    } ],
+  "url": "http://hl7.org/fhir/uv/cql/Library/ConditionCommon",
+  "name": "ConditionCommon",
+  "title": "Condition Common",
+  "status": "active",
+  "experimental": false,
+  "type": {
+    "coding": [ {
+      "system": "http://terminology.hl7.org/CodeSystem/library-type",
+      "code": "logic-library"
+    } ]
+  },
+  "date": "2026-11-28",
+  "description": "This library defines functions and declarations commonly used with the FHIR Condition and AllergyIntolerance resources in FHIR-based CQL artifacts, including category, clinical status, verification status, prevalence, and relevant date functions.",
+  "topic": [ {
+    "text": "FHIR"
+  }, {
+    "text": "CQL"
+  }, {
+    "text": "Condition"
+  } ],
+  "content": [{
+    "id": "ig-loader-ConditionCommon.cql"
+  }]
+}

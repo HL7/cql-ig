@@ -1,0 +1,24 @@
+{
+  "resourceType": "DeviceRequest",
+  "id": "donotperform-example",
+  "modifierExtension": [
+    {
+      "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-DeviceRequest.doNotPerform",
+      "valueBoolean": true
+    }
+  ],
+  "status": "active",
+  "intent": "order",
+  "codeCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "702172008",
+        "display": "Home continuous positive airway pressure unit"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example"
+  }
+}

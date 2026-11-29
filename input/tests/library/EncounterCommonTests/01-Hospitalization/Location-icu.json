@@ -1,0 +1,15 @@
+{
+  "resourceType": "Location",
+  "id": "icu",
+  "name": "Intensive Care Unit",
+  "type": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "code": "ICU"
+        }
+      ]
+    }
+  ]
+}

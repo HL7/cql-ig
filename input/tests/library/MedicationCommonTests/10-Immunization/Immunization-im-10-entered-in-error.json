@@ -1,0 +1,18 @@
+{
+  "resourceType": "Immunization",
+  "id": "im-10-entered-in-error",
+  "status": "entered-in-error",
+  "vaccineCode": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "140",
+        "display": "Influenza, seasonal, injectable, preservative free"
+      }
+    ]
+  },
+  "patient": {
+    "reference": "Patient/10-Immunization"
+  },
+  "occurrenceDateTime": "2026-03-20T12:00:00.000+00:00"
+}

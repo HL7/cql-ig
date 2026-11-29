@@ -1,0 +1,39 @@
+{
+  "resourceType": "DeviceRequest",
+  "id": "contained-approve-rejected-example",
+  "contained": [
+    {
+      "resourceType": "Task",
+      "id": "fulfillment",
+      "status": "rejected",
+      "intent": "order",
+      "code": {
+        "coding": [
+          {
+            "system": "http://hl7.org/fhir/CodeSystem/task-code",
+            "code": "approve"
+          }
+        ]
+      },
+      "focus": {
+        "reference": "#"
+      },
+      "for": {
+        "reference": "Patient/example"
+      }
+    }
+  ],
+  "status": "active",
+  "intent": "order",
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "codeCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "23562009"
+      }
+    ]
+  }
+}

@@ -30,6 +30,7 @@ using FHIR version '4.0.1'
 
 include FHIRHelpers version '4.0.2'
 include FHIRCommon version '3.0.0'
+include ObservationCommon version '3.0.0'
 
 codesystem "ANCM Concept Codes": 'http://hl7.org/fhir/uv/cql/CodeSystem/example'
 
@@ -57,7 +58,7 @@ The library illustrates the following conformance requirements:
 * A FHIR data model declaration with a version, and a single `Patient` context declaration ([Conformance Requirement 2.5](using-cql.html#conformance-requirement-2-5) and [Conformance Requirement 2.5.1](using-cql.html#conformance-requirement-2-5-1)).
 * A code system identified by its canonical URL, and a direct-reference code whose identifier is the display of the code ([Conformance Requirement 2.6](using-cql.html#conformance-requirement-2-6) and [Conformance Requirement 2.11](using-cql.html#conformance-requirement-2-11)).
 * Descriptive, Initial Case library-level identifiers ([Conformance Requirement 2.13](using-cql.html#conformance-requirement-2-13)).
-* The use of FHIRCommon functions (`toInterval()`, `resulted()`, and `mostRecent()`) to simplify access to the FHIR resources (see [Interval Calculations](patterns.html#interval-calculations)).
+* The use of the FHIRCommon `toInterval()` function and the ObservationCommon `resulted()` and `mostRecent()` functions to simplify access to the FHIR resources (see [Interval Calculations](patterns.html#interval-calculations) and [Observation Patterns](patterns-observation.html)).
 
 The terminology criterion is expressed in the retrieve, so it is represented in the data requirements of the library, whereas the measurement period criterion is applied to the result of the retrieve using the `toInterval()` function (see [Authoring for Retrievability](patterns.html#authoring-for-retrievability)).
 
@@ -80,7 +81,7 @@ The CQL library is contained in a FHIR [Library](Library-ANCCohort.html) resourc
   {: .grid}
 
 * The `dataRequirement` element describes the data the library uses: the Patient in context, and Observations with a `code` of `ANC.B4.DE1` from the example code system ([Conformance Requirement 4.4](conformance.html#conformance-requirement-4-4)).
-* The `relatedArtifact` element identifies the dependencies of the library: the FHIRHelpers and FHIRCommon libraries, the FHIR ModelInfo, and the example code system, each with a version where one is declared in the CQL ([Conformance Requirement 4.5](conformance.html#conformance-requirement-4-5)).
+* The `relatedArtifact` element identifies the dependencies of the library: the FHIRHelpers, FHIRCommon, and ObservationCommon libraries, the FHIR ModelInfo, and the example code system, each with a version where one is declared in the CQL ([Conformance Requirement 4.5](conformance.html#conformance-requirement-4-5)).
 
 In this implementation guide, the Library resource references the CQL source file, and the IG Publisher adds the CQL and ELM content, the `parameter`, `dataRequirement`, and `relatedArtifact` elements, and the `cqf-cqlOptions` extension when the implementation guide is built. See the [ANCCohort](Library-ANCCohort.html) page for the complete resource.
 

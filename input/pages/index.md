@@ -24,7 +24,7 @@ The intent of this implementation guide is to support the use of CQL with FHIR i
 * Evaluation support profiles to facilitate the representation of structured information about a logic library, as well as the result of evaluating a logic library
 * {:.modified-content} CQL Evaluation Service, CQL Expression Evaluation Service, and CQL Cohort Evaluation Service capability statements
 * Model Information (ModelInfo)-related profiles to facilitate configuration of ModelInfo for FHIR implementation guides
-* {:.modified-content} Universally applicable CQL Artifacts for use with FHIR, including FHIR-ModelInfo, FHIRHelpers, FHIRCommon, MedicationCommon, ClaimCommon, and ClaimElements
+* {:.modified-content} Universally applicable CQL Artifacts for use with FHIR, including FHIR-ModelInfo, FHIRHelpers, FHIRCommon, PatientCommon, EncounterCommon, ConditionCommon, ObservationCommon, ServiceCommon, MedicationCommon, ClaimCommon, and ClaimElements
 
 ### How to read this Guide
 {: #how-to-read-this-guide}
@@ -42,8 +42,13 @@ page in the menu bar:
 -  **Authoring**:
     -  **[Using CQL](using-cql.html)**: Conformance requirements for using Clinical Quality Language as part of authoring FHIR Knowledge Artifacts.
     -  **[Patterns](patterns.html)**: Patterns and guidance for using Clinical Quality Language as part of authoring FHIR Knowledge Artifacts.
-    -  {:.new-content} **[Medication Patterns](patterns-medications.html)**: Patterns for accessing the FHIR medication resources, including ordering, administering, and dispensing medications and their negated forms.
-    -  {:.new-content} **[Claim Patterns](patterns-claims.html)**: Patterns for using claim information, including claim status, use, and type, institutional and professional claims, flattening claim items to consider diagnoses and procedures, and relating claim information to an encounter.
+    -  {:.new-content} **[Patient Patterns](patterns-patient.html)**: Patterns for accessing information about the patient, including age, birth date and time, gender, sex parameters for clinical use, deceased, and name.
+    -  {:.new-content} **[Encounter Patterns](patterns-encounter.html)**: Patterns for accessing information about encounters, including status and period, class and type, length of stay, reason for visit, diagnoses, admission and discharge, locations, and grouping encounters into hospitalizations.
+    -  {:.new-content} **[Condition and Allergy Patterns](patterns-condition.html)**: Patterns for accessing information about conditions and allergies and intolerances, including category, clinical and verification status, onset, abatement, and prevalence, diagnosis date, and history of a condition.
+    -  {:.new-content} **[Observation Patterns](patterns-observation.html)**: Patterns for accessing observations and diagnostic reports, including status, category, values, components, interpretation, timing, specimen collection time, and the results of a diagnostic report.
+    -  {:.new-content} **[Service and Device Patterns](patterns-service.html)**: Patterns for accessing requested services, procedures performed, and devices, including status, intent, and prohibition, rejected requests, fulfillment of a request, procedure priority, information in multiple resources, requested devices, devices in use, communication, and resources without a primary code path.
+    -  {:.new-content} **[Medication Patterns](patterns-medications.html)**: Patterns for accessing the FHIR medication and immunization resources, including ordering, administering, and dispensing medications and their negated forms, and immunizations performed, not done, and recommended.
+    -  {:.new-content} **[Claim Patterns](patterns-claims.html)**: Patterns for using claim information, including claim status, use, and type, institutional and professional claims, flattening claim items to consider diagnoses and procedures, relating claim information to an encounter, clinical versus billing representations, billed services, and coverage.
     -  {:.new-content} **[Conventions](conventions.html)**: Formatting and naming conventions and best practices for authoring Clinical Quality Language.
 -  **Integrating**:
     -  **[Conformance](conformance.html)**: Conformance requirements for integrating Clinical Quality Language as part of systems that support authoring, publishing, distribution, and implementing FHIR Knowledge Artifacts.
@@ -56,8 +61,13 @@ page in the menu bar:
     -  **[FHIR ModelInfo](fhir-modelinfo.html)**: Description of the contents of the base FHIR ModelInfo
     -  **[FHIRHelpers](Library-FHIRHelpers.html)**: Conversion functions used to simplify access to FHIR data types
     -  **[FHIRCommon](Library-FHIRCommon.html)**: Library of common functions and declarations for use in FHIR artifacts
-    -  {:.new-content} **[MedicationCommon](Library-MedicationCommon.html)**: Library of status, intent, category, and selection functions for the FHIR medication resources
-    -  {:.new-content} **[ClaimCommon](Library-ClaimCommon.html)**: Library of status, use, and type functions for the FHIR Claim and ExplanationOfBenefit resources, and type functions for claim diagnoses and procedures
+    -  {:.new-content} **[PatientCommon](Library-PatientCommon.html)**: Library of age, name, deceased, and sex parameter for clinical use functions for the FHIR Patient resource
+    -  {:.new-content} **[EncounterCommon](Library-EncounterCommon.html)**: Library of length of stay, reason for visit, diagnosis, location, and hospitalization functions for the FHIR Encounter resource
+    -  {:.new-content} **[ConditionCommon](Library-ConditionCommon.html)**: Library of category, clinical status, verification status, prevalence, and relevant date functions for the FHIR Condition and AllergyIntolerance resources
+    -  {:.new-content} **[ObservationCommon](Library-ObservationCommon.html)**: Library of category, status, interpretation, component, and result functions for the FHIR Observation and DiagnosticReport resources
+    -  {:.new-content} **[ServiceCommon](Library-ServiceCommon.html)**: Library of temporal accessor, status, intent, and selection functions for the FHIR Procedure, ServiceRequest, DeviceRequest, and DeviceUseStatement resources
+    -  {:.new-content} **[MedicationCommon](Library-MedicationCommon.html)**: Library of status, intent, category, selection, and temporal accessor functions for the FHIR medication and immunization resources
+    -  {:.new-content} **[ClaimCommon](Library-ClaimCommon.html)**: Library of status, use, and type functions for the FHIR Claim and ExplanationOfBenefit resources, and type functions for claim diagnoses and procedures, and status functions for the FHIR Coverage resource
     -  {:.new-content} **[ClaimElements](Library-ClaimElements.html)**: Library of element expressions that flatten the items, diagnoses, and procedures of FHIR Claim resources, and a function to relate claim information to an encounter
 -  **FHIR Artifacts**: 
     -  **[Profiles](profiles.html)**: List of profiles defined for use by knowledge artifacts.

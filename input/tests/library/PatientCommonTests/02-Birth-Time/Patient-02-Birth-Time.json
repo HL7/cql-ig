@@ -1,0 +1,29 @@
+{
+  "resourceType": "Patient",
+  "id": "02-Birth-Time",
+  "gender": "female",
+  "birthDate": "2000-03-15",
+  "_birthDate": {
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/StructureDefinition/patient-birthTime",
+        "valueDateTime": "2000-03-15T22:30:00Z"
+      }
+    ]
+  },
+  "deceasedBoolean": true,
+  "name": [
+    {
+      "use": "usual",
+      "given": [
+        "Alex"
+      ]
+    },
+    {
+      "use": "nickname",
+      "given": [
+        "Al"
+      ]
+    }
+  ]
+}

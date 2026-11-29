@@ -1,0 +1,16 @@
+{
+  "resourceType": "Encounter",
+  "id": "amb-1",
+  "status": "finished",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "AMB"
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  },
+  "period": {
+    "start": "2024-03-01T09:00:00Z",
+    "end": "2024-03-01T09:30:00Z"
+  }
+}

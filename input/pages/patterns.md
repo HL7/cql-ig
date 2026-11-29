@@ -267,10 +267,25 @@ For common use cases, this implementation guide provides a [FHIRCommon](Library-
 include hl7.fhir.uv.cql.FHIRCommon
 ```
 
-For the FHIR medication resources, this implementation guide also provides a [MedicationCommon](Library-MedicationCommon.html) library that defines status, intent, category, and selection functions for MedicationRequest, MedicationAdministration, and MedicationDispense. See [Medication Patterns](patterns-medications.html) for patterns that make use of this library.
+For the Patient resource, this implementation guide also provides a [PatientCommon](Library-PatientCommon.html) library that defines age, name, deceased, and sex parameter for clinical use functions. See [Patient Patterns](patterns-patient.html) for patterns that make use of this library.
 {:.new-content}
 
-For the FHIR financial resources, this implementation guide also provides a [ClaimCommon](Library-ClaimCommon.html) library that defines status, use, and type functions for Claim and ExplanationOfBenefit, and a [ClaimElements](Library-ClaimElements.html) library that flattens the items, diagnoses, and procedures of a Claim. See [Claim Patterns](patterns-claims.html) for patterns that make use of these libraries.
+For the Encounter resource, this implementation guide also provides an [EncounterCommon](Library-EncounterCommon.html) library that defines length of stay, reason for visit, diagnosis, location, and hospitalization functions. See [Encounter Patterns](patterns-encounter.html) for patterns that make use of this library.
+{:.new-content}
+
+For the Condition and AllergyIntolerance resources, this implementation guide also provides a [ConditionCommon](Library-ConditionCommon.html) library that defines category, clinical status, verification status, prevalence, and relevant date functions. See [Condition and Allergy Patterns](patterns-condition.html) for patterns that make use of this library.
+{:.new-content}
+
+For the Observation and DiagnosticReport resources, this implementation guide also provides an [ObservationCommon](Library-ObservationCommon.html) library that defines category, status, interpretation, component, and result functions. See [Observation Patterns](patterns-observation.html) for patterns that make use of this library.
+{:.new-content}
+
+For the Procedure, ServiceRequest, DeviceRequest, and DeviceUseStatement resources, this implementation guide also provides a [ServiceCommon](Library-ServiceCommon.html) library that defines temporal accessor, status, intent, and selection functions. See [Service and Device Patterns](patterns-service.html) for patterns that make use of this library.
+{:.new-content}
+
+For the FHIR medication resources, this implementation guide also provides a [MedicationCommon](Library-MedicationCommon.html) library that defines status, intent, category, selection, and temporal accessor functions for MedicationRequest, MedicationAdministration, MedicationDispense, and Immunization. See [Medication Patterns](patterns-medications.html) for patterns that make use of this library.
+{:.new-content}
+
+For the FHIR financial resources, this implementation guide also provides a [ClaimCommon](Library-ClaimCommon.html) library that defines status, use, and type functions for Claim and ExplanationOfBenefit, and status functions for Coverage, and a [ClaimElements](Library-ClaimElements.html) library that flattens the items, diagnoses, and procedures of a Claim. See [Claim Patterns](patterns-claims.html) for patterns that make use of these libraries.
 {:.new-content}
 
 ### Element Considerations
@@ -322,19 +337,23 @@ With these element considerations in mind, there are some general patterns for a
 
 ```cql
 define "All Allergies and Intolerances":
-  [USCore."AllergyIntolerance"]
+  [AllergyIntolerance]
 ```
+{:.modified-content}
 
-This retrieve expression consists only of the name of the profiled resource being requested, and will result in all AllergyIntolerance resources that conform to the profile being retrieved.
+This retrieve expression consists only of the name of the resource type being requested, and will result in all AllergyIntolerance resources for the patient being retrieved. When a profile-informed model is used, the retrieve names the profile instead, and results in the resources that conform to the profile (see [Profile-informed Authoring](#profile-informed-authoring)).
+{:.modified-content}
 
 Because the `clinicalStatus` and `verificationStatus` elements of the AllergyIntolerance resource are modifier elements, they should be considered whenever accessing and using these types of resources.
 
-The `FHIRCommon` library provides fluent functions for checking these status elements:
+The [ConditionCommon](Library-ConditionCommon.html) library provides fluent functions for checking these status elements (see [Condition and Allergy Patterns](patterns-condition.html)):
+{:.modified-content}
 
 ```cql
 define "Active Confirmed Allergies and Intolerances":
-  "All Allergies and Intolerances".allergyActive().allergyConfirmed()
+  "All Allergies and Intolerances".active().confirmed()
 ```
+{:.modified-content}
 
 ### Authoring for Retrievability
 {: #authoring-for-retrievability .new-content}
@@ -609,27 +628,28 @@ A _temporal accessor_ pattern applies this approach consistently across the FHIR
 * {:.new-content} `relevantPeriod()`: The clinically relevant time frame for the record, as an `Interval<DateTime>` (for records that are relevant at a point in time, the interval begins and ends at that point)
 * {:.new-content} `authorDateTime()`: When the record was authored, as a `DateTime`
 
-The [FHIRCommon](Library-FHIRCommon.html) library defines these functions for the following resource types:
+These functions are defined for the following resource types, in the library indicated:
 {:.new-content}
 
-|Resource Type|relevantPeriod()|authorDateTime()|
-|---|---|---|
-|AllergyIntolerance|From the onset, asserted, or recorded date (see `relevantDate()`) through abatement|`recordedDate`|
-|Condition|From the onset, asserted, or recorded date (see `relevantDate()`) through abatement|`recordedDate`|
-|DiagnosticReport|`effective.toInterval()`|`issued`|
-|Encounter|`period.toInterval()`|(no corresponding element)|
-|Immunization|`occurrence.toInterval()`|`recorded`|
-|Observation|`effective.toInterval()`|`issued`|
-|Procedure|`performed.toInterval()`|(no corresponding element in R4)|
-|ServiceRequest|`occurrence.toInterval()`|`authoredOn`|
-|DeviceRequest|`occurrence.toInterval()`|`authoredOn`|
-|MedicationRequest|(not defined; the clinically relevant period depends on the dosage and dispense information, see [Medication Patterns](patterns-medications.html))|`authoredOn`|
+|Resource Type|Library|relevantPeriod()|authorDateTime()|
+|---|---|---|---|
+|AllergyIntolerance|[ConditionCommon](Library-ConditionCommon.html)|From the onset, asserted, or recorded date (see `relevantDate()`) through abatement|`recordedDate`|
+|Condition|[ConditionCommon](Library-ConditionCommon.html)|From the onset, asserted, or recorded date (see `relevantDate()`) through abatement|`recordedDate`|
+|DiagnosticReport|[ObservationCommon](Library-ObservationCommon.html)|`effective.toInterval()`|`issued`|
+|Encounter|[EncounterCommon](Library-EncounterCommon.html)|`period.toInterval()`|(no corresponding element)|
+|Immunization|[MedicationCommon](Library-MedicationCommon.html)|`occurrence.toInterval()`|`recorded`|
+|Observation|[ObservationCommon](Library-ObservationCommon.html)|`effective.toInterval()`|`issued`|
+|Procedure|[ServiceCommon](Library-ServiceCommon.html)|`performed.toInterval()`|(no corresponding element in R4)|
+|ServiceRequest|[ServiceCommon](Library-ServiceCommon.html)|`occurrence.toInterval()`|`authoredOn`|
+|DeviceRequest|[ServiceCommon](Library-ServiceCommon.html)|`occurrence.toInterval()`|`authoredOn`|
+|DeviceUseStatement|[ServiceCommon](Library-ServiceCommon.html)|`timing.toInterval()`|`recordedOn`|
+|MedicationRequest|[MedicationCommon](Library-MedicationCommon.html)|(not defined; the clinically relevant period depends on the dosage and dispense information, see [Medication Patterns](patterns-medications.html))|`authoredOn`|
 {: .grid .new-content}
 
 Where the `relevantPeriod()` function uses `toInterval()`, a date or dateTime value results in an interval that begins and ends at that point, and a `Timing` or `string` value results in an error (see [Interval Calculations](#interval-calculations)). The `authorDateTime()` function returns the value of the element as a `DateTime`.
 {:.new-content}
 
-With these accessors, timing criteria can be expressed consistently across resource types:
+With these accessors, timing criteria can be expressed consistently across resource types (the examples assume that the libraries defining the accessors for each resource type are included):
 {:.new-content}
 
 ```cql
@@ -664,7 +684,7 @@ This pattern has both advantages and disadvantages:
 * {:.new-content} **Not every resource has an obvious mapping:** For some resource types, such as MedicationRequest, the clinically relevant period depends on other information (e.g. dosage and dispense information), and for others there is no element corresponding to one of the accessors.
 * {:.new-content} **Retrievability:** Because the accessors are function calls, timing criteria expressed using them may not be represented as date filters in the data requirements of an artifact (see [Authoring for Retrievability](#authoring-for-retrievability)).
 
-> **STU Note:** We seek feedback on the use of the temporal accessor pattern. Specifically, are the `relevantPeriod()` and `authorDateTime()` functions defined in FHIRCommon useful for the consistent expression of timing criteria, and should they be defined for additional resource types? Are the definitions for each resource type appropriate, and what definitions should be used for resource types without an obvious mapping (such as MedicationRequest)? Do the advantages of consistency outweigh the disadvantage of the mapping not being visible in the logic?
+> **STU Note:** We seek feedback on the use of the temporal accessor pattern. Specifically, are the `relevantPeriod()` and `authorDateTime()` functions defined in FHIRCommon and the area libraries useful for the consistent expression of timing criteria, and should they be defined for additional resource types? Are the definitions for each resource type appropriate, and what definitions should be used for resource types without an obvious mapping (such as MedicationRequest)? Do the advantages of consistency outweigh the disadvantage of the mapping not being visible in the logic?
 {:.stu-note .new-content}
 
 ### Timezone and Timezone Offset Handling
@@ -910,6 +930,21 @@ In summary, negation statements typically cover three different use cases:
 2. Documentation that an activity should not be performed (i.e. is prohibited)
 3. Documentation that a requested activity was not performed
 
+The following table summarizes how each of these use cases is represented in the base FHIR resources:
+{:.new-content}
+
+|Use Case|Resources|Representation|
+|---|---|---|
+|Event did not occur|Procedure, Immunization, MedicationAdministration, Communication|A `status` of `not-done`, with the reason in `statusReason`|
+|Event did not occur|MedicationDispense|A `status` of `declined`, with the reason in `statusReason`|
+|Activity is prohibited|ServiceRequest, MedicationRequest, CommunicationRequest|A `doNotPerform` of `true`, with the reason in `reasonCode`|
+|Activity is prohibited|DeviceRequest|The `DeviceRequest.doNotPerform` cross-version modifier extension with a value of `true`, with the reason in `reasonCode` (see [Service and Device Patterns](patterns-service.html#service-modifier-elements))|
+|Requested activity was not performed|Any request resource (e.g. ServiceRequest, MedicationRequest, DeviceRequest)|A fulfillment Task with a `status` of `rejected`, with the reason in `statusReason` (see [Rejected Requests](#rejected-requests))|
+{: .grid .new-content}
+
+In each case, the activity that did not occur, or should not be performed, is identified by the code element of the resource, which may specify a value set using the `codeOptions` extension (see [Activity Extent](#activity-extent)).
+{:.new-content}
+
 Given the representation of negative information in FHIR, two commonly used patterns for negation in clinical logic are:
 
 * Absence of evidence for a particular event
@@ -997,6 +1032,20 @@ define "Antithrombotics Not Administered":
 ```
 
 This approach ensures that the logic will retrieve negated activities whether they are recorded as singular activities (i.e. with a code from the value set) or as indications that none of the activities were performed (i.e. with a reference to a value set).
+
+> NOTE: The two extents should not contradict each other. A statement that none of the medications in a value set were administered should not be recorded alongside an administration of a member of that value set during the same period, and logic that encounters both should treat the positive record as the more specific evidence (or, depending on the intent of the logic, as an inconsistency in the data).
+{:.new-content}
+
+The same patterns apply to each of the event resources listed above. For example, documentation that a communication did not occur, for an acceptable reason, uses the Communication resource, identified by its `topic`, with a status of `not-done` (see [Communication](patterns-service.html#communication)):
+{:.new-content}
+
+```cql
+define "Abnormal Result Not Communicated":
+  [Communication: "Abnormal Laboratory Result Notification"] NotCommunicated
+    where NotCommunicated.status = 'not-done'
+      and NotCommunicated.statusReason in "Medical Reason"
+```
+{:.new-content}
 
 > NOTE: Profile-informed authoring exposes elements that have a `codeOptions` extension using a Choice of CodeableConcept and ValueSet, which is then translated as a union, accounting for both cases as part of profile-informed authoring.
 

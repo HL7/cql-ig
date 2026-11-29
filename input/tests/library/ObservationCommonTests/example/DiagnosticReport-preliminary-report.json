@@ -1,0 +1,22 @@
+{
+  "resourceType": "DiagnosticReport",
+  "id": "preliminary-report",
+  "status": "preliminary",
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "94500-6"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "effectiveDateTime": "2024-01-10T09:00:00Z",
+  "result": [
+    {
+      "reference": "Observation/interpretation-positive"
+    }
+  ]
+}

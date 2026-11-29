@@ -1,0 +1,19 @@
+{
+  "resourceType": "ServiceRequest",
+  "id": "proposal-example",
+  "status": "active",
+  "intent": "proposal",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "73761001",
+        "display": "Colonoscopy"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/example"
+  },
+  "authoredOn": "2012-01-01"
+}

@@ -1,0 +1,18 @@
+{
+  "resourceType": "Procedure",
+  "id": "proc-1",
+  "status": "completed",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "415070008",
+        "display": "Percutaneous coronary intervention"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  },
+  "performedDateTime": "2024-01-11T12:00:00Z"
+}

@@ -89,7 +89,7 @@
     } ]
   },
   "date": "2026-11-27",
-  "description": "This library defines terminologies and functions commonly used with the FHIR medication resources (MedicationRequest, MedicationAdministration, and MedicationDispense) in FHIR-based CQL artifacts.",
+  "description": "This library defines terminologies and functions commonly used with the FHIR medication resources (MedicationRequest, MedicationAdministration, and MedicationDispense) and the Immunization resource in FHIR-based CQL artifacts.",
   "topic": [ {
     "text": "FHIR"
   }, {

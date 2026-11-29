@@ -1,0 +1,16 @@
+{
+  "resourceType": "Condition",
+  "id": "cond-reason",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "29857009",
+        "display": "Chest pain"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  }
+}

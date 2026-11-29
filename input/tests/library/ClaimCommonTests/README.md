@@ -21,3 +21,4 @@ the synthetic `http://example.org/fhir/CodeSystem/claim-test-codes` code system.
 | 06 | `06-EOB-Type` | `eob-06-<type>` for each type | ExplanationOfBenefit type predicates, `institutional` and `professional` |
 | 07 | `07-Diagnosis-Procedure-Type` | `cl-07` with diagnoses typed principal (1), admitting (2), discharge (3), principal and discharge (4) and untyped (5), and procedures typed primary (1), secondary (2) and untyped (3) | Diagnosis and procedure type predicates |
 | 08 | `08-No-Claims` | None | The list functions return empty lists on empty retrieves |
+| 09 | `09-Coverage-Status` | `cov-09-<status>` for each Coverage status | Coverage status predicates and `active` |

@@ -32,6 +32,7 @@ codesystem "MedicationAdministrationStatus": 'http://terminology.hl7.org/CodeSys
 codesystem "MedicationDispenseStatus": 'http://terminology.hl7.org/CodeSystem/medicationdispense-status'
 codesystem "MedicationRequestCategory": 'http://terminology.hl7.org/CodeSystem/medicationrequest-category'
 codesystem "MedicationAdministrationCategory": 'http://terminology.hl7.org/CodeSystem/medication-admin-category'
+codesystem "ImmunizationStatus": 'http://hl7.org/fhir/event-status'
 
 context Patient
 
@@ -50,6 +51,13 @@ define function "MedicationAdministrationId"(administration FHIR.MedicationAdmin
 
 define function "MedicationDispenseId"(dispense FHIR.MedicationDispense):
   dispense.id.value
+
+define function "ImmunizationId"(immunization FHIR.Immunization):
+  immunization.id.value
+
+define function "Immunization Ids"(immunizations List<FHIR.Immunization>):
+  immunizations I
+    return all "ImmunizationId"(I)
 
 define function "Request Ids"(requests List<FHIR.MedicationRequest>):
   requests R
@@ -71,6 +79,7 @@ define function "SameIds"(ids List<String>, expected List<String>):
 define "Requests": [MedicationRequest]
 define "Administrations": [MedicationAdministration]
 define "Dispenses": [MedicationDispense]
+define "Immunizations": [Immunization]
 
 // The retrieved resource with the given id. An id that isn't in the case gives null, so an assertion
 // on it is null and fails.
@@ -82,6 +91,9 @@ define function "Administration"(id String):
 
 define function "Dispense"(id String):
   singleton from ("Dispenses" D where "MedicationDispenseId"(D) = id)
+
+define function "Immunization"(id String):
+  singleton from ("Immunizations" I where "ImmunizationId"(I) = id)
 
 // Category codes to test for, declared independently of the MedicationCommon code declarations
 define "Request Inpatient": Code 'inpatient' from "MedicationRequestCategory"
@@ -790,6 +802,80 @@ define TestNegationMedicationDispense:
   end
 
 /*
+ * MedicationRequest temporal accessors
+ */
+
+define TestMedicationRequestAuthorDateTime:
+  case "Case"
+    when '04-Request-Most-Recent' then
+      "Request"('mr-04-march-1').authorDateTime() = @2026-03-01T12:00:00.000+00:00
+        and "Request"('mr-04-not-authored').authorDateTime() is null
+    else true
+  end
+
+/*
+ * Immunization status
+ */
+
+define TestImmunizationStatusDeclarations:
+  MedicationCommon."immunization-completed" ~ Code 'completed' from "ImmunizationStatus"
+    and MedicationCommon."immunization-entered-in-error" ~ Code 'entered-in-error' from "ImmunizationStatus"
+    and MedicationCommon."immunization-not-done" ~ Code 'not-done' from "ImmunizationStatus"
+
+// A subpotent immunization is still completed
+define TestImmunizationIsCompleted:
+  case "Case"
+    when '10-Immunization' then
+      "Immunization"('im-10-completed').isCompleted()
+        and "Immunization"('im-10-subpotent').isCompleted()
+        and not "Immunization"('im-10-not-done').isCompleted()
+        and not "Immunization"('im-10-entered-in-error').isCompleted()
+    else true
+  end
+
+define TestImmunizationCompleted:
+  case "Case"
+    when '10-Immunization' then
+      "SameIds"("Immunization Ids"("Immunizations".completed()), { 'im-10-completed', 'im-10-subpotent' })
+    when '09-No-Medications' then not exists "Immunizations".completed()
+    else true
+  end
+
+define TestImmunizationIsNotDone:
+  case "Case"
+    when '10-Immunization' then
+      "SameIds"("Immunization Ids"("Immunizations" I where I.isNotDone()), { 'im-10-not-done' })
+    else true
+  end
+
+define TestImmunizationIsEnteredInError:
+  case "Case"
+    when '10-Immunization' then
+      "SameIds"("Immunization Ids"("Immunizations" I where I.isEnteredInError()), { 'im-10-entered-in-error' })
+    else true
+  end
+
+/*
+ * Immunization temporal accessors
+ */
+
+define TestImmunizationRelevantPeriod:
+  case "Case"
+    when '10-Immunization' then
+      "Immunization"('im-10-completed').relevantPeriod()
+        = Interval[@2026-03-01T12:00:00.000+00:00, @2026-03-01T12:00:00.000+00:00]
+    else true
+  end
+
+define TestImmunizationAuthorDateTime:
+  case "Case"
+    when '10-Immunization' then
+      "Immunization"('im-10-completed').authorDateTime() = @2026-03-02T09:00:00.000+00:00
+        and "Immunization"('im-10-subpotent').authorDateTime() is null
+    else true
+  end
+
+/*
  * Combined result
  */
 
@@ -872,3 +958,11 @@ define _Passed:
     and TestNegationMedicationRequest
     and TestNegationMedicationAdministration
     and TestNegationMedicationDispense
+    and TestMedicationRequestAuthorDateTime
+    and TestImmunizationStatusDeclarations
+    and TestImmunizationIsCompleted
+    and TestImmunizationCompleted
+    and TestImmunizationIsNotDone
+    and TestImmunizationIsEnteredInError
+    and TestImmunizationRelevantPeriod
+    and TestImmunizationAuthorDateTime

@@ -1,0 +1,38 @@
+{
+  "resourceType": "Patient",
+  "id": "01-Birth-Date",
+  "gender": "male",
+  "birthDate": "2000-03-15",
+  "name": [
+    {
+      "use": "official",
+      "family": "Jones",
+      "given": [
+        "Robert"
+      ],
+      "period": {
+        "start": "2000-03-15",
+        "end": "2010-01-01"
+      }
+    },
+    {
+      "use": "official",
+      "family": "Smith",
+      "given": [
+        "Robert"
+      ]
+    },
+    {
+      "use": "usual",
+      "given": [
+        "Bob"
+      ]
+    },
+    {
+      "use": "nickname",
+      "given": [
+        "Bobby"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "10-Immunization",
+  "name": [
+    {
+      "family": "MedicationCommonTest",
+      "given": [
+        "10-Immunization"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1970-01-01"
+}

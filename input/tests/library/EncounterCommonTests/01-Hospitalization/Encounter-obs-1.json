@@ -1,0 +1,16 @@
+{
+  "resourceType": "Encounter",
+  "id": "obs-1",
+  "status": "finished",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "OBSENC"
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  },
+  "period": {
+    "start": "2024-01-10T23:30:00Z",
+    "end": "2024-01-11T10:00:00Z"
+  }
+}

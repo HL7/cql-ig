@@ -1,11 +1,12 @@
 /*
-@description: Status, intent, category, and selection functions for the FHIR medication resources.
+@description: Status, intent, category, selection, and temporal accessor functions for the FHIR medication
+and immunization resources.
 
-@comment: This library is the home for medication-specific functions, alongside FHIRCommon. FHIRCommon
-defines status functions for Observation, Condition, and AllergyIntolerance; this library defines the
-equivalent functions for MedicationRequest, MedicationAdministration, and MedicationDispense, so that
-medication logic does not need to repeat inline status tests such as `status in { 'active', 'completed' }`,
-which are both verbose and easy to get wrong.
+@comment: This library is the home for medication-specific functions, alongside FHIRCommon and the other
+area libraries (such as ObservationCommon and ConditionCommon, which define the equivalent functions for
+observations and conditions). It defines status functions for MedicationRequest, MedicationAdministration,
+MedicationDispense, and Immunization, so that medication logic does not need to repeat inline status tests
+such as `status in { 'active', 'completed' }`, which are both verbose and easy to get wrong.
 
 The functions follow the conventions used in FHIRCommon: an `is` prefixed predicate that operates on a
 single resource, and an unprefixed function of the same meaning that filters a list.
@@ -14,6 +15,8 @@ The MedicationRequest category functions (hasCategory, isCommunity, and isDischa
 declarations, and the MedicationRequest overload of mostRecent were previously defined in FHIRCommon, and
 are now defined only in this library, with the same signatures and meaning
 (see https://jira.hl7.org/browse/FHIR-58912).
+The MedicationRequest authorDateTime function and the Immunization relevantPeriod and authorDateTime
+functions were also previously defined in FHIRCommon (see https://jira.hl7.org/browse/FHIR-60026).
 
 Aggregate helpers are deliberately not defined here. Two combinations recur in quality measure
 logic - `{ 'active', 'completed' }` for a MedicationRequest that is in force or was filled, and
@@ -26,6 +29,7 @@ library MedicationCommon version '3.0.0'
 using FHIR version '4.0.1'
 
 include FHIRHelpers version '4.0.2'
+include FHIRCommon version '3.0.0'
 
 // Note that the medication status code systems do not share a base: MedicationRequest status and
 // intent are defined in the FHIR code system space, while the MedicationAdministration and
@@ -36,6 +40,8 @@ codesystem "MedicationRequestCategoryCodes": 'http://terminology.hl7.org/CodeSys
 codesystem "MedicationAdministrationStatusCodes": 'http://terminology.hl7.org/CodeSystem/medication-admin-status'
 codesystem "MedicationAdministrationCategoryCodes": 'http://terminology.hl7.org/CodeSystem/medication-admin-category'
 codesystem "MedicationDispenseStatusCodes": 'http://terminology.hl7.org/CodeSystem/medicationdispense-status'
+// The Immunization status value set draws its codes from the event status code system
+codesystem "ImmunizationStatusCodes": 'http://hl7.org/fhir/event-status'
 
 // MedicationRequest status codes
 code "medicationrequest-active": 'active' from "MedicationRequestStatusCodes" display 'Active'
@@ -87,6 +93,11 @@ code "medicationdispense-entered-in-error": 'entered-in-error' from "MedicationD
 code "medicationdispense-stopped": 'stopped' from "MedicationDispenseStatusCodes" display 'Stopped'
 code "medicationdispense-declined": 'declined' from "MedicationDispenseStatusCodes" display 'Declined'
 code "medicationdispense-unknown": 'unknown' from "MedicationDispenseStatusCodes" display 'Unknown'
+
+// Immunization status codes
+code "immunization-completed": 'completed' from "ImmunizationStatusCodes" display 'Completed'
+code "immunization-entered-in-error": 'entered-in-error' from "ImmunizationStatusCodes" display 'Entered in Error'
+code "immunization-not-done": 'not-done' from "ImmunizationStatusCodes" display 'Not Done'
 
 context Patient
 
@@ -289,6 +300,23 @@ define fluent function mostRecent(medicationRequests List<FHIR.MedicationRequest
   )
 
 /*
+ * MedicationRequest temporal accessors
+ *
+ * This function was previously defined in FHIRCommon (see https://jira.hl7.org/browse/FHIR-60026). No
+ * relevantPeriod() function is defined for MedicationRequest, because the clinically relevant period of
+ * a request depends on its dosage and dispense information.
+ */
+
+/*
+@description: Returns when the given medication request was authored, i.e. the `authoredOn` element
+@comment: Returns the `authoredOn` element of the medication request as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(medicationRequest FHIR.MedicationRequest):
+  medicationRequest.authoredOn.value
+
+/*
  * MedicationAdministration status
  */
 
@@ -448,3 +476,61 @@ define fluent function isDeclined(medicationDispense FHIR.MedicationDispense):
 */
 define fluent function isEnteredInError(medicationDispense FHIR.MedicationDispense):
   medicationDispense.status ~ "medicationdispense-entered-in-error".code
+
+/*
+ * Immunization status
+ */
+
+/*
+@description: Returns true if the given immunization has a status of completed
+@comment: Note that a completed immunization may still be subpotent (i.e. the dose may not count towards
+immunity), as indicated by the `isSubpotent` element.
+*/
+define fluent function isCompleted(immunization FHIR.Immunization):
+  immunization.status ~ "immunization-completed".code
+
+/*
+@description: Returns the immunizations in the given list that have a status of completed
+*/
+define fluent function completed(immunizations List<FHIR.Immunization>):
+  immunizations immunization
+    where immunization.isCompleted()
+
+/*
+@description: Returns true if the given immunization has a status of not-done
+@comment: Profiles that represent an immunization that was not given may fix status to not-done, so logic
+using such a profile does not need this function.
+*/
+define fluent function isNotDone(immunization FHIR.Immunization):
+  immunization.status ~ "immunization-not-done".code
+
+/*
+@description: Returns true if the given immunization has a status of entered-in-error
+*/
+define fluent function isEnteredInError(immunization FHIR.Immunization):
+  immunization.status ~ "immunization-entered-in-error".code
+
+/*
+ * Immunization temporal accessors
+ *
+ * These functions were previously defined in FHIRCommon (see https://jira.hl7.org/browse/FHIR-60026).
+ */
+
+/*
+@description: Returns the clinically relevant period for the given immunization, i.e. the `occurrence` element as an interval
+@comment: Returns the `occurrence` element of the immunization, normalized to an `Interval<DateTime>` using the `toInterval()`
+function.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function relevantPeriod(immunization FHIR.Immunization):
+  immunization.occurrence.toInterval()
+
+/*
+@description: Returns when the given immunization was authored, i.e. the `recorded` element
+@comment: Returns the `recorded` element of the immunization as a `DateTime`.
+See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
+information on the use of temporal accessor functions, and to provide feedback on this pattern.
+*/
+define fluent function authorDateTime(immunization FHIR.Immunization):
+  immunization.recorded.value

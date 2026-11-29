@@ -58,6 +58,14 @@ define function "SameIds"(ids List<String>, expected List<String>):
 
 define "Claims": [Claim]
 define "ExplanationsOfBenefit": [ExplanationOfBenefit]
+define "Coverages": [Coverage]
+
+define function "Coverage Ids"(coverages List<FHIR.Coverage>):
+  coverages C
+    return all C.id.value
+
+define function "Coverage"(id String):
+  singleton from ("Coverages" C where C.id.value = id)
 
 // The retrieved resource with the given id. An id that isn't in the case gives null, so an assertion
 // on it is null and fails.
@@ -386,5 +394,53 @@ define TestIsSecondaryProcedure:
       "Procedure Type Of"(2).isSecondaryProcedure()
         and not "Procedure Type Of"(1).isSecondaryProcedure()
         and not "Procedure Type Of"(3).isSecondaryProcedure()
+    else true
+  end
+
+/*
+ * Coverage status
+ */
+
+define TestCoverageStatusDeclarations:
+  ClaimCommon."coverage-active" ~ Code 'active' from "ClaimStatus"
+    and ClaimCommon."coverage-cancelled" ~ Code 'cancelled' from "ClaimStatus"
+    and ClaimCommon."coverage-draft" ~ Code 'draft' from "ClaimStatus"
+    and ClaimCommon."coverage-entered-in-error" ~ Code 'entered-in-error' from "ClaimStatus"
+
+define TestCoverageIsActive:
+  case "Case"
+    when '09-Coverage-Status' then
+      "Coverage"('cov-09-active').isActive()
+        and not "Coverage"('cov-09-cancelled').isActive()
+        and not "Coverage"('cov-09-draft').isActive()
+        and not "Coverage"('cov-09-entered-in-error').isActive()
+    else true
+  end
+
+define TestCoverageActive:
+  case "Case"
+    when '09-Coverage-Status' then "SameIds"("Coverage Ids"("Coverages".active()), { 'cov-09-active' })
+    when '08-No-Claims' then not exists "Coverages".active()
+    else true
+  end
+
+define TestCoverageIsCancelled:
+  case "Case"
+    when '09-Coverage-Status' then
+      "SameIds"("Coverage Ids"("Coverages" C where C.isCancelled()), { 'cov-09-cancelled' })
+    else true
+  end
+
+define TestCoverageIsDraft:
+  case "Case"
+    when '09-Coverage-Status' then
+      "SameIds"("Coverage Ids"("Coverages" C where C.isDraft()), { 'cov-09-draft' })
+    else true
+  end
+
+define TestCoverageIsEnteredInError:
+  case "Case"
+    when '09-Coverage-Status' then
+      "SameIds"("Coverage Ids"("Coverages" C where C.isEnteredInError()), { 'cov-09-entered-in-error' })
     else true
   end

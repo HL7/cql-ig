@@ -1,0 +1,16 @@
+{
+  "resourceType": "Condition",
+  "id": "cond-admit",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "22298006",
+        "display": "Myocardial infarction"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  }
+}

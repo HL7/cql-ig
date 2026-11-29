@@ -1,0 +1,28 @@
+{
+  "resourceType": "Encounter",
+  "id": "ed-1",
+  "status": "finished",
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "EMER"
+  },
+  "subject": {
+    "reference": "Patient/01-Hospitalization"
+  },
+  "period": {
+    "start": "2024-01-10T20:00:00Z",
+    "end": "2024-01-10T23:00:00Z"
+  },
+  "location": [
+    {
+      "location": {
+        "reference": "Location/er"
+      },
+      "status": "completed",
+      "period": {
+        "start": "2024-01-10T20:05:00Z",
+        "end": "2024-01-10T23:00:00Z"
+      }
+    }
+  ]
+}
