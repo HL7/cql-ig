@@ -58,6 +58,7 @@ page in the menu bar:
     -  {:.new-content} **[Architectural Guidance](architectural-guidance.html)**: Architectural guidance for implementers of systems that evaluate CQL-based knowledge artifacts, including data access, terminology, and performance considerations.
     -  {:.new-content} **[Worked Example](worked-example.html)**: An end-to-end example, from a CQL library, through the FHIR Library resource, a cohort definition, its data requirements and query patterns, and evaluation with Group/$evaluate, to the cohort result.
 -  **CQL Artifacts**:
+    -  {:.new-content} **[Library Reference](reference.html)**: Index of the libraries published by this implementation guide, and of the declarations they define, with links to the topics that discuss them
     -  **[FHIR ModelInfo](fhir-modelinfo.html)**: Description of the contents of the base FHIR ModelInfo
     -  **[FHIRHelpers](Library-FHIRHelpers.html)**: Conversion functions used to simplify access to FHIR data types
     -  **[FHIRCommon](Library-FHIRCommon.html)**: Library of common functions and declarations for use in FHIR artifacts
