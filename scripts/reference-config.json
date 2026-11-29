@@ -1,0 +1,42 @@
+{
+  "output": "input/pages/reference.md",
+  "packageId": "hl7.fhir.uv.cql",
+  "generatedBy": "python scripts/gen_library_reference.py scripts/reference-config.json --root .",
+  "intro": "This topic is a reference to the libraries published by this implementation guide, and to the declarations they define. For a description of how the libraries are organized, see the [Patterns](patterns.html) topic. The FHIR ModelInfo is described in the [FHIR ModelInfo](fhir-modelinfo.html) topic.",
+  "discussionPages": [
+    {"file": "using-cql.md", "title": "Using CQL"},
+    {"file": "patterns.md", "title": "Patterns"},
+    {"file": "patterns-patient.md", "title": "Patient Patterns"},
+    {"file": "patterns-encounter.md", "title": "Encounter Patterns"},
+    {"file": "patterns-condition.md", "title": "Condition and Allergy Patterns"},
+    {"file": "patterns-observation.md", "title": "Observation Patterns"},
+    {"file": "patterns-service.md", "title": "Service and Device Patterns"},
+    {"file": "patterns-medications.md", "title": "Medication Patterns"},
+    {"file": "patterns-claims.md", "title": "Claim Patterns"},
+    {"file": "conventions.md", "title": "Conventions"}
+  ],
+  "libraries": [
+    {"name": "FHIRHelpers", "conversionLibrary": true},
+    {"name": "FHIRCommon", "pages": ["patterns.md"]},
+    {"name": "PatientCommon", "pages": ["patterns-patient.md"]},
+    {"name": "EncounterCommon", "pages": ["patterns-encounter.md"]},
+    {"name": "ConditionCommon", "pages": ["patterns-condition.md"]},
+    {"name": "ObservationCommon", "pages": ["patterns-observation.md"]},
+    {"name": "ServiceCommon", "pages": ["patterns-service.md"]},
+    {"name": "MedicationCommon", "pages": ["patterns-medications.md"]},
+    {"name": "ClaimCommon", "pages": ["patterns-claims.md"]},
+    {"name": "ClaimElements", "pages": ["patterns-claims.md"]}
+  ],
+  "testLibraries": [
+    {"name": "FHIRHelpersTests", "tests": "FHIRHelpers"},
+    {"name": "FHIRCommonTests", "tests": "FHIRCommon"},
+    {"name": "PatientCommonTests", "tests": "PatientCommon"},
+    {"name": "EncounterCommonTests", "tests": "EncounterCommon"},
+    {"name": "ConditionCommonTests", "tests": "ConditionCommon"},
+    {"name": "ObservationCommonTests", "tests": "ObservationCommon"},
+    {"name": "ServiceCommonTests", "tests": "ServiceCommon"},
+    {"name": "MedicationCommonTests", "tests": "MedicationCommon"},
+    {"name": "ClaimCommonTests", "tests": "ClaimCommon"},
+    {"name": "ClaimElementsTests", "tests": "ClaimElements"}
+  ]
+}
