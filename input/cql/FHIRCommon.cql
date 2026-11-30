@@ -682,12 +682,17 @@ define fluent function notRejected(serviceRequests List<FHIR.ServiceRequest>):
     where not R.isRejected()
 
 /*
-@description: Creates a list of integers from 1 to how many days are in the interval. Note, this wont create an index for
-the final day if it is less than 24 hours. This also includes the first 24 hour period.
+@description: Returns the day numbers of the complete 24-hour periods in the given interval, i.e. a list of integers
+from 1 to the number of complete 24-hour periods from the start of the interval
+@comment: Days are 24-hour periods counted from the start of the interval, not calendar days (for calendar days, see the
+EncounterCommon hospital day functions). A final period of less than 24 hours is not included, so an interval shorter
+than 24 hours results in an empty list. See `daysInPeriod()` for the periods themselves.
 */
 define fluent function toDayNumbers(period Interval<DateTime>):
-  ( expand { Interval[1, duration in days between start of period and end of period]} ) DayNumber
-    return end of DayNumber
+  if duration in days between start of period and end of period < 1 then List<Integer>{}
+  else
+    ( expand { Interval[1, duration in days between start of period and end of period] } ) DayNumber
+      return end of DayNumber
 
 /*
 @description: Creates a list of 24 hour long intervals in an interval paired with the index (1 indexed) to which 24 hour interval it is.

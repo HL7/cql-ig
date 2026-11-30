@@ -432,6 +432,17 @@ define _75G_TestIsRejected:
 define _76_TestToDayNumbers:
   (Interval[@2024-01-01, @2024-01-10]).toDayNumbers() = { 1, 2, 3, 4, 5, 6, 7, 8, 9 }
 
+// A final period of less than 24 hours is not included
+define _76A_TestToDayNumbersPartialDay:
+  Interval[@2024-01-10T20:00:00.000Z, @2024-01-13T08:00:00.000Z].toDayNumbers() = { 1, 2 }
+    and Interval[@2024-01-10T20:00:00.000Z, @2024-01-12T20:00:00.000Z].toDayNumbers() = { 1, 2 }
+
+// FHIR-59689: an interval of less than 24 hours has no complete days (previously an invalid interval error)
+define _76B_TestToDayNumbersLessThanOneDay:
+  not exists Interval[@2024-01-10T20:00:00.000Z, @2024-01-11T08:00:00.000Z].toDayNumbers()
+    and not exists Interval[@2024-01-10T20:00:00.000Z, @2024-01-10T20:00:00.000Z].toDayNumbers()
+    and Interval[@2024-01-10T20:00:00.000Z, @2024-01-11T08:00:00.000Z].toDayNumbers() is not null
+
 //* _77_ define fluent function daysInPeriod(period Interval<DateTime>):
 // NOTE: This test should result in true, but daysInPeriod is returning 
 // Interval<Date> so the result of the comparison is null
