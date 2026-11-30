@@ -87,9 +87,7 @@ minor version:
 library EXM146 version '1.1.0'
 ```
 
-And a major change could be released by incrementing the major version, and resetting the minor version: Minor changes
-are expected to retain backwards-compatibility, but may introduce new features and functionality, while patch changes
-are expected to retain forward and backwards-compatibility, and may only be used to fix issues.
+And a major change could be released by incrementing the major version, and resetting the minor version:
 
 ```cql
 library EXM146 version '2.0.0'
@@ -97,7 +95,10 @@ library EXM146 version '2.0.0'
 
 Snippet 2-1: Library line from EXM146.cql, the second major version.
 
-Note that when CQL libraries are included as part of larger groupings of artifacts (such as quality measures or computable guidelines), the version of the library is specified along with all the other artifacts in the larger group. For more guidance on versioning these artifacts as a group, refer to the [Versioning](http://hl7.org/fhir/uv/crmi/artifact-lifecycle.html#artifact-versioning) topic in the Canonical Resource Management Infrastructure (CRMI) implementation guide.
+Minor changes are expected to retain backwards-compatibility, but may introduce new features and functionality, while patch changes
+are expected to retain forward and backwards-compatibility, and may only be used to fix issues.
+
+Note that when CQL libraries are included as part of larger groupings of artifacts (such as quality measures or computable guidelines), the version of the library is specified along with all the other artifacts in the larger group. For more guidance on versioning these artifacts as a group, refer to the [Versioning](https://hl7.org/fhir/uv/crmi/artifact-lifecycle.html#artifact-versioning) topic in the Canonical Resource Management Infrastructure (CRMI) implementation guide.
 
 #### Nested Libraries
 {: #nested-libraries}
@@ -125,7 +126,7 @@ contained within a single library.
 2. {:.modified-content} CQL libraries **SHOULD** use a `called` clause for all included libraries
 3. The `called`-alias for an included library **SHOULD** be consistent for usages across libraries
 
-The recommendation that CQL libraries be structured such that all references to expressions from a FHIR artifact are to a single Library is a simplification to ensure that expression references from FHIR artifacts do not require qualified expressions (as they would if multiple libraries were referenced). However, there are valid use cases for allowing multiple libraries to be referenced, such as modular questionnaires, and dependent library references. However, when an artifact uses multiple libraries, all expressions within the artifact SHALL be qualified.
+The recommendation that CQL libraries be structured such that all references to expressions from a FHIR artifact are to a single Library is a simplification to ensure that expression references from FHIR artifacts do not require qualified expressions (as they would if multiple libraries were referenced). However, there are valid use cases for allowing multiple libraries to be referenced, such as modular questionnaires, and dependent library references. When an artifact uses multiple libraries, all expressions within the artifact SHALL be qualified.
 
 If an include declaration does not have a `called` clause, the unqualified name of the included library is used as its local identifier, and declarations in the included library are referenced throughout the including library using that name. For example, given the following include declaration, declarations in FHIRCommon are referenced as `FHIRCommon."Example"` (see [Libraries](https://cql.hl7.org/03-developersguide.html#libraries) in the CQL specification):
 {:.new-content}
@@ -172,7 +173,7 @@ In addition, because the namespace of a library functions as part of the globall
 ### Data Model
 {: #data-model}
 
-CQL can be used with any data model(s). To be used with FHIR, CQL requires model information. To facilitate use with any FHIR content, a general-purpose FHIR information model is included in the [Clinical Quality Framework Common FHIR Assets](https://fhir.org/guides/cqf/common) implementation guide. However, CQL may also be used with implementation-guide specific model information (i.e. structures based on the profile definitions in an IG).
+CQL can be used with any data model(s). To be used with FHIR, CQL requires model information. To facilitate use with any FHIR content, this implementation guide publishes a general-purpose [FHIR ModelInfo](fhir-modelinfo.html), together with the [FHIRHelpers](Library-FHIRHelpers.html) library. However, CQL may also be used with implementation-guide specific model information (i.e. structures based on the profile definitions in an IG).
 
 **Conformance Requirement 2.5 (CQL Using FHIR-based Data Models):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-5)
 {: #conformance-requirement-2-5}
@@ -236,9 +237,9 @@ codesystem "SNOMED CT:20250301": 'http://snomed.info/sct'
 Snippet 2-4: codesystem definition line from [Example.cql](Library-Example.html#cql-content).
 
 The canonical URL for a code system is a globally unique, stable, version-independent identifier for the code system.
-The [HL7 Terminology (THO) site ](http://terminology.hl7.org) defines canonical URLs for most common code systems.
+The [HL7 Terminology (THO) site](https://terminology.hl7.org) defines canonical URLs for most common code systems.
 
-The local identifier for the codesystem ("SNOMED CT:20250301" in this case) should include the friendly name of the code system
+The local identifier for the code system ("SNOMED CT:20250301" in this case) should include the friendly name of the code system
 and optionally, an indication of the version, separated with a colon.
 
 Version information for code systems is not required to be included in knowledge artifacts; terminology versioning information may be
@@ -284,14 +285,14 @@ For example, the following `valueset` declaration establishes the local identifi
 valueset "Absent or Unknown Allergies - IPS": 'http://hl7.org/fhir/uv/ips/ValueSet/absent-or-unknown-allergies-uv-ips'
 ```
 
-Snippet 2-5: Valueset reference from [Example.cql](Library-Example.html#cql-content).
+Snippet 2-5: Value set declaration for a value set defined in the International Patient Summary.
 
 The canonical URL for a value set is typically defined by the value set author, though it may be provided by the
 publisher as well. For example, value sets defined in the International Patient Summary have a base URL of `http://hl7.org/fhir/uv/ips/`.
 This base is then used to construct the canonical URL for the value set (in the same way as any FHIR URL) using the resource type
 (`ValueSet` in this case) and a unique identifier for the value set within that url (typically the same as the value set id in
 the implementation guide). Note that the _canonical URL_ is a globally unique, stable, version-independent identifier for the
-value set. See [Canonical URLs](http://hl7.org/fhir/references.html#canonical) in the base FHIR specification for more information.
+value set. See [Canonical URLs](https://hl7.org/fhir/R4/references.html#canonical) in the base FHIR specification for more information.
 
 The local identifier for the value set within CQL **SHOULD** be the same as the `title` of the value set. However, because the title of the value set is not
 necessarily unique, it is possible to reference multiple value sets with the same title, but different identifiers.
@@ -363,9 +364,9 @@ results of an expansion.
 _General CQL best practice:_ Using the membership operation allows evaluation environments to use terminology services, rather than requiring value sets to be expanded in the logic. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
-1. Value set membership testing **SHOULD** use the terminology membership operation in CQL (`in(ValueSet)`), as opposed to requiring computation on the lists of codes in a value set.  See the [Terminology Operators](http://cql.hl7.org/02-authorsguide.html#terminology-operators) section of the CQL specification for more information.
+1. Value set membership testing **SHOULD** use the terminology membership operation in CQL (`in(ValueSet)`), as opposed to requiring computation on the lists of codes in a value set.  See the [Terminology Operators](https://cql.hl7.org/02-authorsguide.html#terminology-operators) section of the CQL specification for more information.
 
-For example, rather than combining multiple value sets using a `union`, separate membership tests in each value set **SHOULD** be used. For more information, see the [Value Set Expansion](http://hl7.org/fhir/valueset.html#expansion) topic in the base FHIR specification.
+For example, rather than combining multiple value sets using a `union`, separate membership tests in each value set **SHOULD** be used. For more information, see the [Value Set Expansion](https://hl7.org/fhir/R4/valueset.html#expansion) topic in the base FHIR specification.
 
 #### Representation in Narrative
 {: #valueset-representation-in-narrative}
@@ -376,10 +377,10 @@ When value sets are used within knowledge artifacts, if the artifact includes na
 * The external identifier for the value set.
 * The version of the value set, if specified.
 
-For example, the `"Encounter Inpatient"` value set could be represented in the narrative HTML for a library resource as:
+For example, the value set declaration from Snippet 2-6 `"Encounter Inpatient SNOMEDCT Value Set"` could be represented in the narrative HTML for a library resource as:
 
 ```html
-"Encounter Inpatient": "Encounter Inpatient SNOMEDCT Value Set" (http://example.org/fhir/ValueSet/encounter-inpatient, version 20160929)
+"Encounter Inpatient SNOMEDCT Value Set" (http://example.org/fhir/ValueSet/encounter-inpatient, version 20160929)
 ```
 
 #### String-based Membership Testing
@@ -413,17 +414,17 @@ In this case, because the `state` element is string-valued, there is no straight
 {: #codes}
 
 When direct-reference codes are represented within CQL, the logical identifier **SHALL NOT** be a URI. Instead,
-the logical identifier **SHOULD** be the code from the code system.
+the logical identifier **SHOULD** be the description of the code from the code system.
 
 **Conformance Requirement 2.11 (Direct Referenced Codes):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-2-11)
 {: #conformance-requirement-2-11}
 
-_General CQL requirement (item 1) and best practice (item 2):_ Using the code (or its display) as the identifier, rather than a URI, keeps direct-reference code declarations readable and consistent with the terminology. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
+_General CQL requirement (item 1) and best practice (item 2):_ Using the description of the code as the identifier, rather than a URI, keeps direct-reference code declarations readable and consistent with the terminology. This is a candidate for inclusion in the CQL specification (see [Conventions](conventions.html)).
 {:.new-content}
 
 1. When direct-reference codes are represented within CQL, the logical identifier:
     1. **SHALL NOT** be a URI.
-    2. **SHOULD** be a code from the code system.
+    2. **SHOULD** be the description of the code from the code system (see below).
 
 ```cql
 code "Venous foot pump, device (physical object)": '442023007' from "SNOMED CT"
@@ -446,9 +447,9 @@ CQL supports both version-specific and version-independent specification of and 
 
 When direct-reference codes are used within knowledge artifacts, if the artifact includes narrative (Human-readable), it **SHALL** include a representation of at least the following information for each direct-reference code:
 
-* The local identifier for the code within the codesystem.
-* The external identifier for the codesystem.
-* The version of the codesystem, if specified.
+* The local identifier for the code within the code system.
+* The external identifier for the code system.
+* The version of the code system, if specified.
 * {:.modified-content} The display value from the code system, subject to the licensing and distribution terms of the terminology publisher (see below).
 
 The requirement to include the display value from the code system is subject to the licensing and distribution terms of the authoritative publisher of the terminology. Some terminologies (for example, CPT) require a license, and their terms may not permit the descriptions of codes to be reproduced in artifacts that are distributed openly. When the terms of the terminology publisher do not permit the display to be distributed with the artifact, the narrative **MAY** instead include:
@@ -463,7 +464,7 @@ In this case, the artifact is not required to reproduce the protected descriptio
 For example, the `"Venous foot pump, device (physical object)"` code declaration could be represented in the narrative HTML for a library resource as:
 
 ```html
-code "Venous foot pump, device (physical object)": '442023007' from "SNOMED CT" display 'Venous foot pump, device (physical object)'
+code "Venous foot pump, device (physical object)": '442023007' from "SNOMED CT" (http://snomed.info/sct) display 'Venous foot pump, device (physical object)'
 ```
 {:.modified-content}
 
@@ -483,7 +484,7 @@ Although the Unified Code for Units of Measure (UCUM) is a code system, it requi
 For these reasons, within quality artifacts in general, and quality measures specifically, UCUM codes **SHOULD** make use of the direct mechanisms wherever possible. In CQL logic, this means using the `Quantity` literal, rather than declaring UCUM codes as direct-reference codes as is recommended when using codes from other code systems. For example, when accessing a Body Mass Index (BMI) observation in CQL:
 
 ```cql
-define "BMI in Measurement Period":
+define "BMI In Measurement Period":
   [Observation: "BMI"] BMI
     where BMI.status in {'final', 'amended', 'corrected'}
       and BMI.effective during "Measurement Period"
@@ -498,7 +499,7 @@ Notice the use of the UCUM code directly, as opposed to declaring a CQL code for
 codesystem UCUM: 'http://unitsofmeasure.org'
 code "kg/m2": 'kg/m2' from UCUM
 
-define "BMI in Measurement Period":
+define "BMI In Measurement Period":
   [Observation: "BMI"] BMI
     where BMI.status in {'final', 'amended', 'corrected'}
       and BMI.effective during "Measurement Period"
@@ -561,7 +562,7 @@ ensure that:
 * Common logic can be effectively shared, reducing the overall development effort
 * Logic can be quickly and easily understood, facilitating accurate communication of intent and reducing maintenance and review effort
 
-As an example of a library that makes use of these best-practices, consider the [USCoreElements](https://hl7.org/fhir/us/cql/2025May/Library-USCoreElements.html) library.
+As an example of a library that makes use of these best-practices, consider the [USCoreElements](https://hl7.org/fhir/us/cql/Library-USCoreElements.html) library.
 
 See the [Conventions](conventions.html) topic for additional formatting and naming best practices, including the [Formatting Conventions](https://cql.hl7.org/14-g-formattingconventions.html) published in the CQL specification.
 {:.new-content}
@@ -596,7 +597,10 @@ For example:
 define "Blood Pressure Observations Within 30 Days":
   [Observation: "Blood Pressure"] O
     where O.status = 'final'
-      and O.effective.toInterval() starts 30 days or less before Today()
+      and (
+        (O.effective as dateTime).value 30 days or less before Today()
+          or (O.effective as Period) starts 30 days or less before Today()
+      )
 ```
 {:.modified-content}
 
@@ -612,10 +616,13 @@ Snippet 2-8: Expression definition from [Example.cql](Library-Example.html#cql-c
 Because fluent functions are invoked using _dot-invocation_, they follow the naming convention for elements, rather than library-level identifiers. For example:
 
 ```cql
-define fluent function includesOrStartsDuring(condition Condition, encounter Encounter):
-  Interval[condition.onset, condition.abatement] includes encounter.period
-    or condition.onset during encounter.period
+define fluent function interpreterRequired(patient Patient):
+  (singleton from (
+    patient.extension E where E.url = 'http://hl7.org/fhir/StructureDefinition/patient-interpreterRequired'
+  )).value as FHIR.boolean
 ```
+
+This function is invoked as `Patient.interpreterRequired()` (see [Extensions](patterns.html#extensions) for more information on this example).
 
 ### Data Type Names
 {: #data-type-names}
@@ -662,7 +669,7 @@ _General CQL requirement (item 1):_ Avoiding unnecessary quoting of element name
     1. **SHALL NOT** use quoted identifiers (unless required due to the element name in the model not being a valid identifier in CQL)
     2. {:.modified-content} **SHALL** be referenced as named in the model, including case (FHIR element names use camelCase, e.g. `authoredOn`)
 
-Examples of elements conforming to Conformance Requirement 2.15 are given below. For a full list of valid of elements, refer to an appropriate data model specification such as QI-Core.
+Examples of elements conforming to Conformance Requirement 2.15 are given below. For a full list of valid elements, refer to an appropriate data model specification such as QI-Core.
 
 Note: When FHIR and FHIR IGs are used as the data model, the term "element" is synonymous with "attribute". Some data models, such as QDM, use the term "attribute".
 

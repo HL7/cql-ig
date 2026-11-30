@@ -54,7 +54,7 @@ To ensure that declarations in shared libraries can be clearly understood when u
 2. When a list of items is returned, use a plural form. When the name is not in plural form, the declaration should return a single item and, where applicable, the name should indicate how that item was selected from the list
     1. e.g. `"Most Recent Systolic Blood Pressure Quantity"`
 3. When a quantity (or list of quantities) is returned as a primitive value (e.g. a Decimal), include any qualifying unit in the name
-    1. e.g. `"Patient Age in Days"`
+    1. e.g. `"Patient Age In Days"`
 4. When a list of resources is filtered or processed, make clear how it is filtered or processed
     1. e.g. `"Active Confirmed Conditions"`
 5. When a list of resources is unfiltered (except by the primary code), make this clear with `All`
@@ -63,6 +63,34 @@ To ensure that declarations in shared libraries can be clearly understood when u
     1. e.g. `"GetX"`, `"ComputeX"`, `"MapToX"`
 
 > NOTE: These best practices were originally published in the [Naming Best-Practices](https://hl7.org/fhir/us/cql/patterns-overall.html#naming-best-practices) section of the US CQL implementation guide, and are promoted here because they are not realm-specific.
+
+#### Code Declaration Names
+{: #code-declaration-names .new-content}
+
+The same code often appears in several code systems (for example, `active` is a Condition clinical status, an AllergyIntolerance clinical status, a MedicationRequest status, and a Claim status), so a code declaration named only by its code would clash with the declarations for the other code systems, and with the names of the functions that test them (e.g. a `"confirmed"` code and a `confirmed()` function). The code declarations in the area libraries are therefore named as follows:
+{:.new-content}
+
+|Kind of code|Name|Examples|
+|---|---|---|
+|Status, intent, and category codes of a resource|`"<resource>-<code>"`: the resource type in lower case, a hyphen, and the code|`"condition-active"`, `"condition-confirmed"`, `"observation-final"`, `"diagnosticreport-final"`, `"procedure-completed"`, `"medicationrequest-order"`, `"medicationrequest-inpatient"`, `"medicationdispense-declined"`, `"immunization-not-done"`, `"claim-active"`, `"explanationofbenefit-active"`, `"coverage-active"`|
+|Codes for other coded elements of a resource|`"<element>-<code>"`: the element name in lower case, a hyphen, and the code|`"use-claim"`, `"type-institutional"`, `"diagnosistype-principal"`, `"proceduretype-primary"` (ClaimCommon)|
+|Clinical codes (e.g. from LOINC or SNOMED CT)|The display of the code, in initial case|`"Blood Pressure"`, `"Systolic Blood Pressure"` (ObservationCommon)|
+{: .grid .new-content}
+
+The prefix identifies the resource the code is used with, rather than the code system it is drawn from: for example, `"procedure-completed"` is drawn from the EventStatus code system, and the `"coverage-"` codes are drawn from the same financial resource status code system as the `"claim-"` codes.
+{:.new-content}
+
+The following code declarations do not follow this convention. Except where noted, they were defined in FHIRCommon in previous versions of this implementation guide, and have kept their names so that existing logic that references them continues to work when it is updated to reference the area library:
+{:.new-content}
+
+* {:.new-content} ConditionCommon: the AllergyIntolerance clinical and verification status codes use the prefix `allergy-`, rather than `allergyintolerance-` (e.g. `"allergy-active"`), and the Condition category codes are not prefixed (`"problem-list-item"` and `"encounter-diagnosis"`). (The Condition clinical and verification status codes were renamed with the `condition-` prefix in this version.)
+* {:.new-content} ObservationCommon: the Observation category codes are not prefixed (e.g. `"vital-signs"`, `"laboratory"`, `"social-history"`), and the interpretation codes (new in this version) are named by their display (`"Positive"` and `"Negative"`).
+* {:.new-content} EncounterCommon: the location role codes (`"ER"`, `"ICU"`, and, new in this version, `"ETU"`) and the diagnosis role codes (`"AD"`, `"DD"`, `"CC"`, `"CM"`, `"pre-op"`, `"post-op"`) are named by their code, and the billing diagnosis role is declared twice, as `"Billing"` and as the deprecated duplicate `"billing"`.
+* {:.new-content} PatientCommon: `"Birthdate"` and `"Dead"` are named by their display.
+* {:.new-content} FHIRCommon: the Task code `"Fulfill"` is named by its display.
+
+Because code declarations are referenced using the alias of the library that declares them (e.g. `EncounterCommon."ICU"`), a code is always referenced with its library, even when its name is not prefixed (see [Standard Include Block](patterns.html#standard-include-block)).
+{:.new-content}
 
 ### Library Organization
 {: #library-organization .new-content}
@@ -164,7 +192,7 @@ By contrast, functions that capture logic that CQL has no direct syntax for, suc
 #### Item-Level and List-Level Functions
 {: #item-level-and-list-level-functions .new-content}
 
-Functions that test resources can be defined at the item level, as a predicate on a single resource (returning a Boolean), at the list level, as a filter on a list of resources (returning a list), or both. The libraries in this implementation guide follow a convention of an `is`-prefixed name for the item-level predicate, and an unprefixed name for the list-level filter (e.g. `condition.isVerified()` and `conditions.verified()`).
+Functions that test resources can be defined at the item level, as a predicate on a single resource (returning a Boolean), at the list level, as a filter on a list of resources (returning a list), or both. The libraries in this implementation guide follow a convention of an `is`-prefixed name for the item-level predicate, and an unprefixed name for the list-level filter (e.g. `condition.isVerified()` and `conditions.verified()`). An exception is the `isRejected()` and `notRejected()` functions in [FHIRCommon](Library-FHIRCommon.html): because the list-level filter returns the requests that have _not_ been rejected, it is named `notRejected()`, rather than `rejected()` (see [Rejected Requests](patterns.html#rejected-requests)).
 {:.new-content}
 
 The item-level form is the more important of the two. A Boolean predicate can be used anywhere, in a `where` clause, a `such that` clause, a `return` clause, or a conditional, whereas a list-level filter can only be applied to a list. In particular, correlating a record with a specific related record (e.g. `such that Reading.isElevated() and Reading.relevantInterval() during E.period`) requires an item-level predicate.
@@ -184,4 +212,57 @@ define fluent function completed(procedures List<Procedure>):
 {:.new-content}
 
 Provide a list-level filter in addition to the item-level predicate when filtering a list is a common use of the predicate, so that the filter reads naturally as a stage in a pipeline (e.g. `([Condition: "Essential Hypertension"]).active().verified()`).
+{:.new-content}
+
+In the libraries in this implementation guide, the item-level predicate `isX()` is always provided, and the list-level form `x()` is provided in addition for:
+{:.new-content}
+
+* {:.new-content} Status predicates that identify the records to be included, such as `active()`, `completed()`, `final()`, `amended()`, `corrected()`, `resulted()`, `verified()`, and `confirmed()`
+* {:.new-content} The order intent predicates (`orderIntent()`, for ServiceRequest, DeviceRequest, and MedicationRequest)
+* {:.new-content} Predicates commonly used to scope a list of records, such as the MedicationRequest and MedicationAdministration setting categories (`inpatient()`, `outpatient()`, `community()`, and `discharge()`), the Observation interpretations (`positive()` and `negative()`), and the most common claim types and use (`institutional()`, `professional()`, and `claims()`)
+
+The list-level form is not provided for:
+{:.new-content}
+
+* {:.new-content} Status and intent predicates that are typically used to exclude records, or to test for a specific value in combination with others, such as `isCancelled()`, `isDraft()`, `isEnteredInError()`, `isStopped()`, `isNotDone()`, `isDeclined()`, `isInProgress()`, `isPreparation()`, and the MedicationRequest intent predicates `isOrder()`, `isPlan()`, and `isProposal()`
+* {:.new-content} Predicates that relate a record to another record, and so take a second argument, such as `isDiagnosisFor()`, `isReasonForVisit()`, and `isRelatedTo()`
+* {:.new-content} Predicates on a value that is not a list of resources, such as `isDeceased()` (for the Patient), `isContained()` (for a Reference), and the claim diagnosis and procedure type predicates such as `isPrincipalDiagnosis()` (for the type of a single diagnosis or procedure)
+
+The following functions differ from this pattern:
+{:.new-content}
+
+|Library|Functions|Difference|
+|---|---|---|
+|[FHIRCommon](Library-FHIRCommon.html)|`isRejected()`, `notRejected()`|The list-level filter returns the requests that have _not_ been rejected, and is named accordingly (see above)|
+|[ClaimCommon](Library-ClaimCommon.html)|`isClaim()`, `claims()`|The list-level filter is plural, because `claim()` would read as the selection of a single claim|
+|[ConditionCommon](Library-ConditionCommon.html)|Clinical and verification status predicates|A list-level form is provided for every status, including those typically used to exclude records (e.g. `inactive()`, `resolved()`, `unconfirmed()`, `refuted()`)|
+|[ConditionCommon](Library-ConditionCommon.html)|`isProblemListItem()`, `isEncounterDiagnosis()`|No list-level form is provided for the Condition categories|
+|[ObservationCommon](Library-ObservationCommon.html)|`isVitalSign()`, `isLaboratory()`, and the other category predicates|No list-level form is provided for the Observation categories|
+|[MedicationCommon](Library-MedicationCommon.html)|`isOnHold()`|The list-level form `onHold()` is provided for MedicationRequest, but not for MedicationAdministration or MedicationDispense|
+|[ClaimCommon](Library-ClaimCommon.html)|`isPharmacy()`, `isOral()`, `isVision()`, `isPreauthorization()`, `isPredetermination()`|No list-level form is provided for the less common claim types and uses|
+{: .grid .new-content}
+
+#### Most Recent Functions
+{: #most-recent-functions .new-content}
+
+Several of the area libraries define a fluent `mostRecent()` function that selects a single record from a list. Each sorts the list by a single element and returns the last record, but the element used depends on the resource, and is not always the element that carries the clinically relevant time:
+{:.new-content}
+
+|Resource|Library|Sorted by|Notes|
+|---|---|---|---|
+|Condition|[ConditionCommon](Library-ConditionCommon.html)|`recordedDate`|The date the condition was recorded, not its onset or prevalence period (see [Diagnosis Date and Relevant Period](patterns-condition.html#diagnosis-date-and-relevant-period))|
+|Observation|[ObservationCommon](Library-ObservationCommon.html)|`issued`|The time the result was made available, not the `effective` time it applies to (see [Timing](patterns-observation.html#observation-timing), which shows how to select by `effective` instead)|
+|Procedure|[ServiceCommon](Library-ServiceCommon.html)|The start of `performed`, normalized using `toInterval()`|Results in an error if `performed` is a string (see [Interval Calculations](patterns.html#interval-calculations))|
+|ServiceRequest|[ServiceCommon](Library-ServiceCommon.html)|`authoredOn`|The time the request was made, not the time the service is to be performed|
+|MedicationRequest|[MedicationCommon](Library-MedicationCommon.html)|`authoredOn`|The time the request was made|
+{: .grid .new-content}
+
+All of these functions behave the same way at the edges:
+{:.new-content}
+
+* {:.new-content} The result of an empty list is `null`.
+* {:.new-content} Records with no value for the sort element sort first, so such a record is returned only if none of the records in the list has a value.
+* {:.new-content} Ties are not broken by any other element, so when more than one record has the latest value, which of them is returned is not defined. Note that `recordedDate` and `authoredOn` are `dateTime` values that may be specified only to the day (or less), so records made on the same day may tie, or may not be comparable.
+
+No `mostRecent()` function is defined for other resources (such as Encounter, AllergyIntolerance, DiagnosticReport, MedicationAdministration, MedicationDispense, or Immunization). Where the most recent record is needed for these, or by an element other than the one listed above, sort the records explicitly by the element appropriate to the intent of the logic, as in the [Timing](patterns-observation.html#observation-timing) example for observations.
 {:.new-content}

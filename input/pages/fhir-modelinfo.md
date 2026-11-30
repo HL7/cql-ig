@@ -1,7 +1,7 @@
 This implementation guide includes the model information for the base FHIR specification, [FHIR-ModelInfo](Library-FHIR-ModelInfo.html). This topic documents the content of the FHIR ModelInfo, including the retrievable types it defines, the implicit conversions it declares, the contexts it supports and the context relationships defined for each retrievable type, and the non-retrievable types it defines. For a description of how ModelInfo is constructed from FHIR StructureDefinitions, see the [Using ModelInfo](using-modelinfo.html) topic.
 {:.modified-content}
 
-> NOTE: The tables in this topic are generated from the FHIR ModelInfo, and are provided for reference. The ModelInfo itself is the normative source for this information.
+> NOTE: The tables in this topic are generated from the FHIR ModelInfo, and are provided for reference. The ModelInfo itself is the authoritative source for this information.
 {:.new-content}
 
 ### Retrievable Types

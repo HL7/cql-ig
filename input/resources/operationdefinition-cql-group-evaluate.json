@@ -19,7 +19,7 @@
     "status" : "active",
     "kind" : "operation",
     "experimental" : false,
-    "date" : "2023-11-27T16:26:11+00:00",
+    "date" : "2026-11-30",
     "publisher" : "HL7 International / Clinical Decision Support",
     "contact" : [{
       "name" : "HL7 International / Clinical Decision Support",
@@ -28,7 +28,7 @@
         "value" : "http://www.hl7.org/Special/committees/dss"
       }]
     }],
-    "description" : "Evaluates the membership criteria of a group definition returns the results as an actual Group resource. The Group is expected to use the characteristicsExpression extension to define membership criteria.",
+    "description" : "Evaluates the membership criteria of a group definition and returns the results as an actual Group resource. The Group is expected to use the characteristicExpression extension to define membership criteria.",
     "jurisdiction" : [{
       "coding" : [{
         "system" : "http://unstats.un.org/unsd/methods/m49/m49.htm",

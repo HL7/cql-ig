@@ -14,7 +14,7 @@
   }],
   "id": "cql-groupdefinition",
   "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-groupdefinition",
-  "name": "CQLGroupDefiition",
+  "name": "CQLGroupDefinition",
   "title": "CQL Group Definition",
   "status": "active",
   "experimental": false,

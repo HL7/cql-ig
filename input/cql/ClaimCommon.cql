@@ -7,9 +7,10 @@ for Observation, and ConditionCommon, for Condition and AllergyIntolerance), but
 the financial resources. Logic that reaches into claim information therefore repeats inline tests such
 as `C.status = 'active' and C.use = 'claim'`, which is both verbose and easy to get wrong.
 
-This library supplies those functions, following the conventions used in FHIRCommon: an `is` prefixed
-predicate that operates on a single resource, and an unprefixed function of the same meaning that
-filters a list. It also supplies predicates for the diagnosis and procedure types of a claim.
+This library supplies those functions, following the item-level and list-level conventions of this implementation guide (see
+https://hl7.org/fhir/uv/cql/conventions.html#item-level-and-list-level-functions): an `is` prefixed
+predicate that operates on a single resource and, for the commonly filtered values, an unprefixed function
+of the same meaning that filters a list. It also supplies predicates for the diagnosis and procedure types of a claim.
 
 Element-level access to claim items, diagnoses, and procedures is in the ClaimElements library. This
 library is only concerned with selecting which Claim or ExplanationOfBenefit resources should be

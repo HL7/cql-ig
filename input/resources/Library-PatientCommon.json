@@ -88,7 +88,7 @@
       "code": "logic-library"
     } ]
   },
-  "date": "2026-11-28",
+  "date": "2026-11-30",
   "description": "This library defines functions and declarations commonly used with the FHIR Patient resource in FHIR-based CQL artifacts, including age, name, deceased, and sex parameter for clinical use functions.",
   "topic": [ {
     "text": "FHIR"

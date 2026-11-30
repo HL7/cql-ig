@@ -9,10 +9,24 @@ The patterns in this topic are built on two libraries, which content IGs can use
 * [ClaimCommon](Library-ClaimCommon.html) defines status, use, and type functions for Claim and ExplanationOfBenefit, type functions for claim diagnoses and procedures, and status functions for Coverage.
 * [ClaimElements](Library-ClaimElements.html) unfolds the items, diagnoses, and procedures of a Claim into flat elements, and defines a function to relate claim information to an encounter.
 
+The examples also use functions defined in the [FHIRCommon](Library-FHIRCommon.html) library, and the Encounter functions defined in the [EncounterCommon](Library-EncounterCommon.html) library (see [Encounter Patterns](patterns-encounter.html)):
+
 ```cql
-include hl7.fhir.uv.cql.ClaimCommon
-include hl7.fhir.uv.cql.ClaimElements
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.EncounterCommon version '3.0.0' called EncounterCommon
+include hl7.fhir.uv.cql.ClaimCommon version '3.0.0' called ClaimCommon
+include hl7.fhir.uv.cql.ClaimElements version '3.0.0' called ClaimElements
 ```
+
+|Quick Reference||
+|---|---|
+|Libraries|[EncounterCommon](Library-EncounterCommon.html), [ClaimCommon](Library-ClaimCommon.html), [ClaimElements](Library-ClaimElements.html), [FHIRCommon](Library-FHIRCommon.html), using the subset of the [standard include block](patterns.html#standard-include-block) shown above|
+|Main functions|ClaimCommon: the status, use, and type functions listed in [Claim Status, Use, and Type](#claim-status-use-and-type), `isPrincipalDiagnosis()`, `isPrimaryProcedure()`; ClaimElements: `"Claim Item"`, `"Claim Item Diagnosis"`, `"Claim Item Procedure"`, `"Claim Encounter Item"`, `isRelatedTo()`; EncounterCommon: `isDiagnosisFor()`, `relevantPeriod()`; FHIRCommon: `toInterval()`, `references()`|
+|See also|[Patterns](patterns.html) (including the [Roadmap](patterns.html#roadmap)), [Conventions](conventions.html), [Library Reference](reference.html#shared-library-index)|
+{: .grid}
 
 > NOTE: Many aspects of claims are defined by realm-specific implementation guides rather than the base specification, such as the institutional claim subtypes used to distinguish inpatient from outpatient institutional claims, the supporting information categories used for discharge status and point of origin, and the code systems used for present-on-admission indicators. These libraries cover only the universal aspects; see the relevant realm-specific implementation guides for the rest.
 
@@ -46,7 +60,7 @@ This example uses the EncounterCommon `isDiagnosisFor()` function (see [Encounte
 ### Claim Status, Use, and Type
 {: #claim-status-use-and-type}
 
-The `ClaimCommon` library defines status, use, and type functions for Claim and ExplanationOfBenefit, following the conventions used in FHIRCommon: an `is` prefixed predicate over a single resource, and an unprefixed form that filters a list:
+The `ClaimCommon` library defines status, use, and type functions for Claim and ExplanationOfBenefit, following the [item-level and list-level conventions](conventions.html#item-level-and-list-level-functions): an `is` prefixed predicate over a single resource and, for the commonly filtered values, an unprefixed form that filters a list:
 
 | Aspect | Functions |
 |----|----|
@@ -124,7 +138,7 @@ Navigating that structure directly is verbose, so the `ClaimElements` library fl
 
 In each item-based element, `serviced` is an `Interval<DateTime>`: `Claim.item.serviced[x]` is a date or a period, and a date becomes a day-precision interval that starts and ends on that date. So elements can be compared directly, as in `D.serviced during E.period`.
 
-Because each element carries the claim it came from in its `claim` element, the ClaimCommon functions apply to the elements as well, as in `D.claim.isInstitutional()`.
+Because each element carries the claim it came from in its `claim` element (and the id of that claim in its `claimId` element), the ClaimCommon functions apply to those elements as well, as in `D.claim.isInstitutional()`.
 
 > NOTE: `Claim.diagnosis.diagnosis[x]` and `Claim.procedure.procedure[x]` are choices of a CodeableConcept or a Reference, so logic should handle both if there is an expectation that both will be present in the source data.
 
@@ -187,7 +201,7 @@ define "Encounters With Asthma Claim Diagnosis":
 or for a history of a condition, regardless of encounter:
 
 ```cql
-define "History of Asthma From Claims":
+define "History Of Asthma From Claims":
   ClaimElements."Claim Item Diagnosis" D
     where D.diagnosis in "Asthma"
 ```

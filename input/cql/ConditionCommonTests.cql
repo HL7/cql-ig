@@ -140,6 +140,64 @@ define _28_TestActive:
       where C.id = 'example'
   ).active()
 
+define function ConditionWithClinicalStatus(status String):
+  FHIR.Condition {
+    clinicalStatus: FHIR.CodeableConcept {
+      coding: { FHIR.Coding { system: FHIR.uri { value: 'http://terminology.hl7.org/CodeSystem/condition-clinical' }, code: FHIR.code { value: status } } }
+    }
+  }
+
+define "Recurrent Condition": ConditionWithClinicalStatus('recurrence')
+define "Relapsed Condition": ConditionWithClinicalStatus('relapse')
+define "Inactive Condition": ConditionWithClinicalStatus('inactive')
+define "Condition In Remission": ConditionWithClinicalStatus('remission')
+define "Resolved Condition": ConditionWithClinicalStatus('resolved')
+define "Status Conditions": { "Recurrent Condition", "Relapsed Condition", "Inactive Condition", "Condition In Remission", "Resolved Condition" }
+
+//* _28C_ define fluent function isRecurrence(condition FHIR.Condition):
+define _28C_TestIsRecurrence:
+  "Recurrent Condition".isRecurrence() and "Recurrent Condition".isActive() and not "Relapsed Condition".isRecurrence()
+
+//* _28D_ define fluent function recurrence(conditions List<FHIR.Condition>):
+define _28D_TestRecurrence:
+  Count("Status Conditions".recurrence()) = 1
+
+//* _28E_ define fluent function isRelapse(condition FHIR.Condition):
+define _28E_TestIsRelapse:
+  "Relapsed Condition".isRelapse() and "Relapsed Condition".isActive() and not "Recurrent Condition".isRelapse()
+
+//* _28F_ define fluent function relapse(conditions List<FHIR.Condition>):
+define _28F_TestRelapse:
+  Count("Status Conditions".relapse()) = 1
+
+//* _28G_ define fluent function isInactive(condition FHIR.Condition):
+define _28G_TestIsInactive:
+  "Inactive Condition".isInactive()
+    and "Condition In Remission".isInactive()
+    and "Resolved Condition".isInactive()
+    and not "Recurrent Condition".isInactive()
+    and not "Inactive Condition".isActive()
+
+//* _28H_ define fluent function inactive(conditions List<FHIR.Condition>):
+define _28H_TestInactive:
+  Count("Status Conditions".inactive()) = 3
+
+//* _28I_ define fluent function isRemission(condition FHIR.Condition):
+define _28I_TestIsRemission:
+  "Condition In Remission".isRemission() and not "Resolved Condition".isRemission()
+
+//* _28J_ define fluent function remission(conditions List<FHIR.Condition>):
+define _28J_TestRemission:
+  Count("Status Conditions".remission()) = 1
+
+//* _28K_ define fluent function isResolved(condition FHIR.Condition):
+define _28K_TestIsResolved:
+  "Resolved Condition".isResolved() and not "Inactive Condition".isResolved()
+
+//* _28L_ define fluent function resolved(conditions List<FHIR.Condition>):
+define _28L_TestResolved:
+  Count("Status Conditions".resolved()) = 1
+
 //* _28A_ define fluent function isVerified(condition FHIR.Condition):
 define _28A_TestIsVerified:
   exists (

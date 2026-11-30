@@ -129,7 +129,7 @@ define fluent function officialName(patient FHIR.Patient):
   First(
     patient.name N
       where N.use ~ 'official'
-        and (N.period is null or N.period includes Today())
+        and (N.period is null or N.period includes Now())
       sort by start of period desc
   )
 
@@ -142,7 +142,7 @@ define fluent function usualName(patient FHIR.Patient):
   First(
     patient.name N
       where N.use ~ 'usual'
-        and (N.period is null or N.period includes Today())
+        and (N.period is null or N.period includes Now())
       sort by start of period desc
   )
 
@@ -158,7 +158,7 @@ define fluent function name(patient FHIR.Patient):
     patient.usualName(),
     First(
       patient.name N
-        where N.period is null or N.period includes Today()
+        where N.period is null or N.period includes Now()
         sort by start of period desc
     )
   )

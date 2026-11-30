@@ -54,7 +54,7 @@ define fluent function whenAged(patient FHIR.Patient, ageRange Interval<System.Q
 
 /*
 @description: Normalizes a value that is a choice of timing-valued types to an equivalent interval
-@comment: Normalizes a choice type of FHIR.date, FHIR.dateTime, FHIR.Period, FHIR.Timing, FHIR.instance, FHIR.string, FHIR.Age, or FHIR.Range types
+@comment: Normalizes a choice type of FHIR.date, FHIR.dateTime, FHIR.Period, FHIR.Timing, FHIR.instant, FHIR.string, FHIR.Age, or FHIR.Range types
 to an equivalent interval. This selection of choice types is a superset of the majority of choice types that are used as possible
 representations for timing-valued elements in FHIR, allowing this function to be used across any resource.
 
@@ -64,7 +64,7 @@ elements that have multiple possible representations as intervals so that logic 
 for the variability. More complex calculations (such as medication request period or dispense period
 calculation) need specific guidance and consideration. That guidance may make use of this function, but
 the focus of this function is on single element calculations where the semantics are unambiguous.
-If the input is a date, the result is a DateTime Interval beinning and ending on that date, converted to a DateTime.
+If the input is a date, the result is a DateTime Interval beginning and ending on that date, converted to a DateTime.
 If the input is a dateTime, the result is a DateTime Interval beginning and ending on that dateTime.
 If the input is a Period, the result is a DateTime Interval.
 If the input is a Timing, an error is raised indicating a single interval cannot be computed from a Timing.
@@ -100,7 +100,7 @@ define fluent function toInterval(choice Choice<FHIR.date, FHIR.dateTime, FHIR.P
   end
 
 /*
-@description: Given an interval, return true if the interval has a starting boundary specified
+@description: Given an interval, returns true if the interval has a starting boundary specified
 (i.e. the starting boundary of the interval is not null, and the start of the interval is not the minimum DateTime value)
 */
 define fluent function hasStart(period Interval<DateTime>):
@@ -165,8 +165,8 @@ define fluent function endOfDay(dateTime DateTime):
   )
 
 /*
-@description: Given an interval, returns the ending point if the interval has an ending boundary specified,
-otherwise, returns the starting point
+@description: Returns the end of the given timing value (normalized to an interval using `toInterval()`) if the interval has an
+ending boundary specified, otherwise, returns the start
 */
 define fluent function latest(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.Age, FHIR.Range>):
   (choice.toInterval()) period
@@ -175,8 +175,8 @@ define fluent function latest(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.Age
       else start of period
 
 /*
-@description: Given an interval, return the starting point if the interval has a starting boundary specified,
-otherwise, return the ending point
+@description: Returns the start of the given timing value (normalized to an interval using `toInterval()`) if the interval has a
+starting boundary specified, otherwise, returns the end
 */
 define fluent function earliest(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.Age, FHIR.Range>):
   (choice.toInterval()) period

@@ -6,11 +6,22 @@ This topic provides patterns for accessing the FHIR medication resources (Medica
 
 Two considerations apply throughout. First, `status`, `intent`, and `doNotPerform` are all [modifier elements](patterns.html#modifier-elements) on MedicationRequest, as is `status` on MedicationAdministration and MedicationDispense, so where a profile does not fix them, expressions must account for every value they may take. Second, each of these resources identifies the medication through the `medication` element, which may be a code or a reference; see [Accessing Medications with Terminology](#accessing-medications-with-terminology).
 
-The status, intent, category, and temporal accessor functions used in the examples below are defined in the [MedicationCommon](Library-MedicationCommon.html) library, which content IGs can use by including it:
+The status, intent, category, and temporal accessor functions used in the examples below are defined in the [MedicationCommon](Library-MedicationCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library:
 
 ```cql
-include hl7.fhir.uv.cql.MedicationCommon
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.MedicationCommon version '3.0.0' called MedicationCommon
 ```
+
+|Quick Reference||
+|---|---|
+|Libraries|[MedicationCommon](Library-MedicationCommon.html), [FHIRCommon](Library-FHIRCommon.html), using the subset of the [standard include block](patterns.html#standard-include-block) shown above|
+|Main functions|MedicationCommon: the status, intent, and category functions listed in [Medication Status, Intent, and Category](#medication-status-intent-and-category), `relevantPeriod()`, `mostRecent()`; FHIRCommon: `fulfillmentTasks()`, `notRejected()`, `toInterval()`|
+|See also|[Patterns](patterns.html) (including the [Roadmap](patterns.html#roadmap)), [Conventions](conventions.html), [Library Reference](reference.html#shared-library-index)|
+{: .grid}
 
 ### Accessing Medications with Terminology
 {: #accessing-medications-with-terminology}
@@ -31,7 +42,7 @@ define "Antithrombotic Therapy Orders":
 ### Medication Status, Intent, and Category
 {: #medication-status-intent-and-category}
 
-The `MedicationCommon` library defines status, intent, category, and selection functions for the medication resources, following the conventions used in FHIRCommon: an `is` prefixed predicate over a single resource, and an unprefixed form that filters a list:
+The `MedicationCommon` library defines status, intent, category, and selection functions for the medication resources, following the [item-level and list-level conventions](conventions.html#item-level-and-list-level-functions): an `is` prefixed predicate over a single resource and, for the commonly filtered values, an unprefixed form that filters a list:
 
 | Resource | Functions |
 |----|----|
@@ -49,7 +60,7 @@ The `MedicationCommon` library defines status, intent, category, and selection f
 
 `isOrderIntent()` covers `order`, `original-order`, `reflex-order`, `filler-order`, and `instance-order`; it distinguishes an actual order from a proposal, plan, or option.
 
-The category functions use the [medicationrequest-category](http://terminology.hl7.org/CodeSystem/medicationrequest-category) and [medication-admin-category](http://terminology.hl7.org/CodeSystem/medication-admin-category) code systems respectively. The two are distinct, so the MedicationRequest `inpatient` code does not match a MedicationAdministration category, and MedicationAdministration has no `discharge` category. `MedicationRequest.category` is a list, and a request has a category if any of its categories matches; `MedicationAdministration.category` has at most one value. `mostRecent()` sorts by `authoredOn`, so a request with no `authoredOn` is only returned if none of the requests has one.
+The category functions use the [medicationrequest-category](https://terminology.hl7.org/CodeSystem-medicationrequest-category.html) and [medication-admin-category](https://terminology.hl7.org/CodeSystem-medication-admin-category.html) code systems respectively. The two are distinct, so the MedicationRequest `inpatient` code does not match a MedicationAdministration category, and MedicationAdministration has no `discharge` category. `MedicationRequest.category` is a list, and a request has a category if any of its categories matches; `MedicationAdministration.category` has at most one value. `mostRecent()` sorts by `authoredOn`, so a request with no `authoredOn` is only returned if none of the requests has one.
 
 > NOTE: No aggregate functions are defined for recurring combinations of statuses, such as `active` or `completed` for a request that is in force or was filled, or `in-progress`, `completed`, or `on-hold` for a positive dispensing event, because naming them requires agreement on what they mean. The examples below compose the individual predicates instead.
 
@@ -59,18 +70,17 @@ The category functions use the [medicationrequest-category](http://terminology.h
 A MedicationRequest represents medication proposals, plans, and orders:
 
 ```cql
-define "Antithrombotic Therapy at Discharge":
-  [MedicationRequest: "Antithrombotic Therapy"] Antithrombotic
-    without [Task: FHIRCommon."Fulfill"] T
-      such that T.focus.references(Antithrombotic)
-        and T.status = 'rejected'
-    where (Antithrombotic.isCommunity() or Antithrombotic.isDischarge())
-      and (Antithrombotic.isActive() or Antithrombotic.isCompleted())
-      and Antithrombotic.isOrder()
-      and Antithrombotic.doNotPerform is not true
+define "Antithrombotic Therapy At Discharge":
+  (
+    [MedicationRequest: "Antithrombotic Therapy"] Antithrombotic
+      where (Antithrombotic.isCommunity() or Antithrombotic.isDischarge())
+        and (Antithrombotic.isActive() or Antithrombotic.isCompleted())
+        and Antithrombotic.isOrder()
+        and Antithrombotic.doNotPerform is not true
+  ).notRejected()
 ```
 
-Here `active` and `completed` identify active or filled prescriptions. The `without` clause is required because a rejected proposal may be recorded against any request; see [Rejected Requests](patterns.html#rejected-requests). Because `doNotPerform` is a modifier element, the expression must ensure the request is not a prohibition.
+Here `active` and `completed` identify active or filled prescriptions. The FHIRCommon `notRejected()` function excludes requests that have been rejected, because a rejected proposal may be recorded against any request; see [Rejected Requests](patterns.html#rejected-requests). Because `doNotPerform` is a modifier element, the expression must ensure the request is not a prohibition.
 
 ### Medication Not Ordered
 {: #medication-not-ordered}
@@ -78,7 +88,7 @@ Here `active` and `completed` identify active or filled prescriptions. The `with
 A MedicationRequest with a `doNotPerform` of `true` documents that a medication or class of medications should not be ordered, together with the reason; see [Prohibited Activities](patterns.html#prohibited-activities):
 
 ```cql
-define "Antithrombotic Therapy Prohibited for Reason":
+define "Antithrombotic Therapy Prohibited For Reason":
   [MedicationRequest: "Antithrombotic Therapy"] NoAntithrombotic
     where NoAntithrombotic.doNotPerform is true
       and NoAntithrombotic.reasonCode in "Medical Reason"
@@ -90,24 +100,27 @@ define "Antithrombotic Therapy Prohibited for Reason":
 A prohibition is a different statement from the rejection of a proposal, which uses a Task with a status of `rejected` against the positive request:
 
 ```cql
-define "Antithrombotic Therapy Rejected for Reason":
+define "Antithrombotic Therapy Rejected For Reason":
   [MedicationRequest: "Antithrombotic Therapy"] Antithrombotic
-    with [Task: FHIRCommon."Fulfill"] T
-      such that T.focus.references(Antithrombotic)
-        and T.status = 'rejected'
-        and T.statusReason in "Medical Reason"
     where Antithrombotic.isActive()
       and Antithrombotic.doNotPerform is not true
+      and exists (
+        (Antithrombotic.fulfillmentTasks()) T
+          where T.status = 'rejected'
+            and T.statusReason in "Medical Reason"
+      )
 ```
+
+The FHIRCommon `fulfillmentTasks()` function returns the fulfillment Tasks for the request, whether separate or contained; where the reason for the rejection is not needed, the `isRejected()` function can be used instead.
 
 Where the intent of the artifact accepts either, the two can be combined, and the same approach can be extended to the other negated forms:
 
 ```cql
-define "Antithrombotic Therapy Not Provided for Reason":
-  exists "Antithrombotic Therapy Prohibited for Reason"
-    or exists "Antithrombotic Therapy Rejected for Reason"
-    or exists "Antithrombotic Therapy Not Administered for Reason"
-    or exists "Antithrombotic Therapy Not Dispensed for Reason"
+define "Antithrombotic Therapy Not Provided For Reason":
+  exists "Antithrombotic Therapy Prohibited For Reason"
+    or exists "Antithrombotic Therapy Rejected For Reason"
+    or exists "Antithrombotic Therapy Not Administered For Reason"
+    or exists "Antithrombotic Therapy Not Dispensed For Reason"
 ```
 
 ### Medication Administered
@@ -130,7 +143,7 @@ define "Antithrombotic Therapy Administered":
 A MedicationAdministration with a status of `not-done` documents that an administration did not occur, together with the reason; see [Negation Rationale](patterns.html#negation-rationale):
 
 ```cql
-define "Antithrombotic Therapy Not Administered for Reason":
+define "Antithrombotic Therapy Not Administered For Reason":
   [MedicationAdministration: "Antithrombotic Therapy"] NotAdministered
     where NotAdministered.isNotDone()
       and NotAdministered.statusReason in "Medical Reason"
@@ -158,7 +171,7 @@ The `in-progress`, `completed`, and `on-hold` statuses together identify any pos
 A MedicationDispense with a status of `declined` documents that a dispense did not occur, together with the reason:
 
 ```cql
-define "Antithrombotic Therapy Not Dispensed for Reason":
+define "Antithrombotic Therapy Not Dispensed For Reason":
   [MedicationDispense: "Antithrombotic Therapy"] NotDispensed
     where NotDispensed.isDeclined()
       and NotDispensed.statusReason as CodeableConcept in "Medical Reason"

@@ -3,7 +3,7 @@ library FHIRCommonTests
 using FHIR version '4.0.1'
 
 include FHIRHelpers version '4.0.2'
-include FHIRCommon
+include FHIRCommon version '3.0.0'
 
 codesystem "MedicationRequestCategory": 'http://terminology.hl7.org/CodeSystem/medicationrequest-category'
 
@@ -11,7 +11,21 @@ code "Community": 'community' from "MedicationRequestCategory" display 'Communit
 
 context Patient
 
-//* _01_ define fluent function toInterval(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.Timing, FHIR.instant, FHIR.string, FHIR.Age, FHIR.Range>):
+//* _00A_ define fluent function whenTurned(patient FHIR.Patient, age System.Quantity):
+define _00A_TestWhenTurned:
+  Patient.whenTurned(50 years) same day as @2024-12-25
+
+//* _00B_ define fluent function whenAged(patient FHIR.Patient, age System.Quantity):
+define _00B_TestWhenAged:
+  (Patient.whenAged(50 years)) P
+    return start of P same day as @2024-12-25 and end of P same day as @2025-12-24 and not (P.highClosed)
+
+//* _00C_ define fluent function whenAged(patient FHIR.Patient, ageRange Interval<System.Quantity>):
+define _00C_TestWhenAgedRange:
+  (Patient.whenAged(Interval[50 years, 51 years])) P
+    return start of P same day as @2024-12-25 and end of P same day as @2026-12-24
+
+//* _01_ define fluent function toInterval(choice Choice<FHIR.date, FHIR.dateTime, FHIR.Period, FHIR.Timing, FHIR.instant, FHIR.string, FHIR.Age, FHIR.Range>):
 define _01_TestToInterval1:
   exists (
     [Condition] C
@@ -25,6 +39,17 @@ define _01_TestToInterval2:
         where C.id = 'hc1'
           and C.onset.toInterval() = Interval[@2007-12-14T, @2007-12-14T]
   )
+
+define _01_TestToIntervalAge:
+  (FHIR.Age { value: FHIR.decimal { value: 50.0 }, unit: FHIR.string { value: 'years' }, system: FHIR.uri { value: 'http://unitsofmeasure.org' }, code: FHIR.code { value: 'a' } }).toInterval()
+    = Patient.whenAged(50 years)
+
+define _01_TestToIntervalRange:
+  (FHIR.Range {
+    low: FHIR.SimpleQuantity { value: FHIR.decimal { value: 50.0 }, unit: FHIR.string { value: 'years' }, system: FHIR.uri { value: 'http://unitsofmeasure.org' }, code: FHIR.code { value: 'a' } },
+    high: FHIR.SimpleQuantity { value: FHIR.decimal { value: 51.0 }, unit: FHIR.string { value: 'years' }, system: FHIR.uri { value: 'http://unitsofmeasure.org' }, code: FHIR.code { value: 'a' } }
+  }).toInterval()
+    = Patient.whenAged(Interval[50 years, 51 years])
 
 //* _02_ define fluent function hasStart(period Interval<DateTime>):
 define _02_TestHasStart1:
@@ -311,7 +336,7 @@ define _19_TestModifierExt:
         and C.modifierExt('http://hl7.org/fhir/StructureDefinition/request-doNotPerform') is not null
   )    
 
-// TODO: Need modifier extension on backbond element examples
+// TODO: Need modifier extension on backbone element examples
 //* _20_ define fluent function modifierExts(element BackboneElement, url String):
 //* _21_ define fluent function modifierExt(element BackboneElement, url String):
 

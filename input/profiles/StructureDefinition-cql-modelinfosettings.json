@@ -15,7 +15,7 @@
   }],
   "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-modelinfosettings",
   "name": "CQLModelInfoSettings",
-  "title": "CQL Model Info Settings",
+  "title": "CQL ModelInfo Settings",
   "status": "active",
   "experimental": false,
   "publisher": "Clinical Decision Support WG",
@@ -67,7 +67,8 @@
           ],
           "ordered": false,
           "rules": "open"
-        }
+        },
+        "min": 3
       },
       {
         "id": "Parameters.parameter:modelName",

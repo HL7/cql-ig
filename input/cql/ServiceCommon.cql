@@ -2,8 +2,8 @@
 @description: Common terminologies and functions used in FHIR-based CQL artifacts to access services and devices
 @comment: Functions for accessing information about the Procedure, ServiceRequest, DeviceRequest, and DeviceUseStatement
 resources, aligned with the [Service and Device Patterns](https://hl7.org/fhir/uv/cql/patterns-service.html) topic of
-this implementation guide. The Procedure, ServiceRequest, and DeviceRequest temporal accessors and `mostRecent()`
-functions were defined in FHIRCommon in previous versions of this implementation guide (see
+this implementation guide. The Procedure, ServiceRequest, and DeviceRequest temporal accessors and the Procedure and ServiceRequest
+`mostRecent()` functions were defined in FHIRCommon in previous versions of this implementation guide (see
 https://jira.hl7.org/browse/FHIR-60026). The fulfillment and rejection functions for requests (`fulfillmentTasks()`,
 `isRejected()`, and `notRejected()`) apply to requests generally, and remain in FHIRCommon.
 */
@@ -13,6 +13,11 @@ using FHIR version '4.0.1'
 
 include FHIRHelpers version '4.0.2'
 include FHIRCommon version '3.0.0'
+
+codesystem "EventStatusCodes": 'http://hl7.org/fhir/event-status'
+
+// Procedure Status Codes
+code "procedure-completed": 'completed' from "EventStatusCodes" display 'Completed'
 
 context Patient
 
@@ -24,6 +29,7 @@ context Patient
 @description: Returns the clinically relevant period for the given procedure, i.e. the `performed` element as an interval
 @comment: Returns the `performed` element of the procedure, normalized to an `Interval<DateTime>` using the `toInterval()`
 function.
+As with `toInterval()`, a run-time error is raised if the element is a string, because a single interval cannot be determined from it.
 See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
 information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */
@@ -43,7 +49,7 @@ define fluent function mostRecent(procedures List<FHIR.Procedure>):
 @description: Returns true if the given procedure has a status of completed
 */
 define fluent function isCompleted(procedure FHIR.Procedure):
-  procedure.status.value = 'completed'
+  procedure.status ~ "procedure-completed".code
 
 /*
 @description: Returns procedures in the given list with a status of completed
@@ -60,6 +66,7 @@ define fluent function completed(procedures List<FHIR.Procedure>):
 @description: Returns the clinically relevant period for the given service request, i.e. the `occurrence` element as an interval
 @comment: Returns the `occurrence` element of the service request, normalized to an `Interval<DateTime>` using the `toInterval()`
 function.
+As with `toInterval()`, a run-time error is raised if the element is a Timing, because a single interval cannot be determined from it.
 See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
 information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */
@@ -109,6 +116,7 @@ define fluent function orderIntent(serviceRequests List<FHIR.ServiceRequest>):
 @description: Returns the clinically relevant period for the given device request, i.e. the `occurrence` element as an interval
 @comment: Returns the `occurrence` element of the device request, normalized to an `Interval<DateTime>` using the `toInterval()`
 function.
+As with `toInterval()`, a run-time error is raised if the element is a Timing, because a single interval cannot be determined from it.
 See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
 information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */
@@ -163,6 +171,7 @@ define fluent function orderIntent(deviceRequests List<FHIR.DeviceRequest>):
 an interval
 @comment: Returns the `timing` element of the device use statement (the period over which the device was or is being
 used), normalized to an `Interval<DateTime>` using the `toInterval()` function.
+As with `toInterval()`, a run-time error is raised if the element is a Timing, because a single interval cannot be determined from it.
 See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
 information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */

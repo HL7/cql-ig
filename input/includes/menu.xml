@@ -19,9 +19,11 @@
     <a data-toggle="dropdown" href="index.html" class="dropdown-toggle">Integrating<b class="caret"></b></a>
     <ul class="dropdown-menu">
       <li><a href="conformance.html" class="item">Conformance</a></li>
+      <li><a href="query-patterns.html" class="item">FHIR Query Patterns</a></li>
       <li><a href="using-elm.html" class="item">Using ELM</a></li>
-      <li><a href="using-modelinfo.html" class="item">Using Model Info</a></li>
+      <li><a href="using-modelinfo.html" class="item">Using ModelInfo</a></li>
       <li><a href="cohort-definitions.html" class="item">Cohort Definitions</a></li>
+      <li><a href="requirements.html" class="item">Conformance Requirements Index</a></li>
       <li><a href="architectural-guidance.html" class="item">Architectural Guidance</a></li>
       <li><a href="worked-example.html" class="item">Worked Example</a></li>
     </ul>

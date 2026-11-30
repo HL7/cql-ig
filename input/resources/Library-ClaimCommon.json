@@ -88,7 +88,7 @@
       "code": "logic-library"
     } ]
   },
-  "date": "2026-11-28",
+  "date": "2026-11-30",
   "description": "This library defines terminologies and functions commonly used with the FHIR financial resources (Claim, ExplanationOfBenefit, and Coverage) in FHIR-based CQL artifacts, including status, use, type, and diagnosis and procedure type functions.",
   "topic": [ {
     "text": "FHIR"

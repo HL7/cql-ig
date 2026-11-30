@@ -88,7 +88,7 @@
       "code": "logic-library"
     } ]
   },
-  "date": "2020-11-29T15:54:22-07:00",
+  "date": "2026-11-30",
   "description": "This library defines terminologies and functions commonly used in FHIR-based CQL artifacts.",
   "approvalDate": "2025-05-27",
   "lastReviewDate": "2025-05-27",

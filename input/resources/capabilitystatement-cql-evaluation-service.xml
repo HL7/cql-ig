@@ -140,7 +140,7 @@
           <valueCode value="SHALL"/>
         </extension>
         <name value="depends-on"/>
-        <definition value="http://hl7.org/fhir/SearchParameter/Library-composed-of"/>
+        <definition value="http://hl7.org/fhir/SearchParameter/Library-depends-on"/>
         <type value="reference"/>
       </searchParam>
     </resource>

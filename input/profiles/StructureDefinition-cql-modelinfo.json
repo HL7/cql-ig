@@ -15,7 +15,7 @@
   }],
   "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-modelinfo",
   "name": "CQLModelInfo",
-  "title": "CQL Model Info",
+  "title": "CQL ModelInfo",
   "status": "active",
   "experimental": false,
   "publisher": "Clinical Decision Support WG",
@@ -29,7 +29,7 @@
       ]
     }
   ],
-  "description": "The CQL Model Information profile supports the FHIR representation and distribution of CQL ModelInfo such as the FHIR Model Info Library",
+  "description": "The CQL Model Information profile supports the FHIR representation and distribution of CQL ModelInfo such as the FHIR ModelInfo Library",
   "fhirVersion": "4.0.1",
   "mapping": [
     {

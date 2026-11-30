@@ -7,11 +7,21 @@ This topic provides patterns for accessing information about conditions and alle
 The functions used in the examples below are defined in the [ConditionCommon](Library-ConditionCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library:
 
 ```cql
-include hl7.fhir.uv.cql.FHIRCommon
-include hl7.fhir.uv.cql.ConditionCommon
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.ConditionCommon version '3.0.0' called ConditionCommon
 ```
 
-> NOTE: The functions and code declarations for the Condition and AllergyIntolerance resources (including the category, clinical status, verification status, onset, abatement, prevalence, relevant date, and temporal accessor functions, and the Condition `mostRecent()` function) were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in ConditionCommon. The `Period()` function used to construct prevalence periods remains in FHIRCommon.
+|Quick Reference||
+|---|---|
+|Libraries|[ConditionCommon](Library-ConditionCommon.html), [FHIRCommon](Library-FHIRCommon.html), using the subset of the [standard include block](patterns.html#standard-include-block) shown above|
+|Main functions|ConditionCommon: `isProblemListItem()`, `isEncounterDiagnosis()`, `isActive()` and `active()`, `isVerified()` and `verified()`, `prevalencePeriod()`, `relevantDate()`, `relevantPeriod()`, `mostRecent()`; FHIRCommon: `toInterval()`|
+|See also|[Patterns](patterns.html) (including the [Roadmap](patterns.html#roadmap)), [Conventions](conventions.html), [Library Reference](reference.html#shared-library-index)|
+{: .grid}
+
+> NOTE: The functions and code declarations for the Condition and AllergyIntolerance resources (including the category, clinical status, verification status, onset, abatement, prevalence, relevant date, and temporal accessor functions, and the Condition `mostRecent()` function) were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in ConditionCommon. The `Period()` function used to construct prevalence periods remains in FHIRCommon. The Condition clinical and verification status codes are now prefixed with `condition-` (for example, `"condition-active"` and `"condition-confirmed"`), in the same way as the AllergyIntolerance status codes are prefixed with `allergy-`, so that they do not share names with the status functions.
 
 ### Modifier Elements
 {: #condition-modifier-elements}
@@ -50,7 +60,7 @@ The ConditionCommon library defines the following functions for testing the clin
 
 |Resource|Functions|
 |---|---|
-|Condition|`.isActive()` (a clinical status of `active`, `recurrence`, or `relapse`), and the list form `.active()`|
+|Condition|`.isActive()` (a clinical status of `active`, `recurrence`, or `relapse`), `.isRecurrence()`, `.isRelapse()`, `.isInactive()` (a clinical status of `inactive`, `remission`, or `resolved`), `.isRemission()`, `.isResolved()`, and the list forms `.active()`, `.recurrence()`, `.relapse()`, `.inactive()`, `.remission()`, and `.resolved()`|
 |AllergyIntolerance|`.isActive()`, `.isInactive()`, `.isResolved()`, and the list forms `.active()`, `.inactive()`, and `.resolved()`|
 {: .grid}
 
@@ -137,7 +147,7 @@ define "Diabetes Relevant During Measurement Period":
       and C.relevantPeriod() overlaps "Measurement Period"
 ```
 
-The ConditionCommon library also defines a `.mostRecent()` function for a list of conditions, which returns the most recent condition by `recordedDate`.
+The ConditionCommon library also defines a `.mostRecent()` function for a list of conditions, which returns the most recent condition by `recordedDate` (see [Most Recent Functions](conventions.html#most-recent-functions)).
 
 ### History of a Condition
 {: #history-of-a-condition}

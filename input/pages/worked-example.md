@@ -123,7 +123,7 @@ See [Cohort Definitions](cohort-definitions.html) for more information.
 ### 4. Data Requirements and Query Patterns
 {: #data-requirements-and-query-patterns}
 
-A system that will evaluate the cohort definition can determine the data it needs from the _effective data requirements_ of the cohort definition, which include only the data used by the expressions the cohort definition references, such as those returned by the [$data-requirements](https://hl7.org/fhir/uv/crmi/OperationDefinition-crmi-data-requirements.html) operation. The [ANC Cohort Module Definition](Library-ANCCohortModuleDefinition.html) is an example of these effective data requirements, conforming to the [CQLModule](StructureDefinition-cql-module.html) profile, with each data requirement expressed as a [FHIR query pattern](conformance.html#fhir-query-patterns):
+A system that will evaluate the cohort definition can determine the data it needs from the _effective data requirements_ of the cohort definition, which include only the data used by the expressions the cohort definition references, such as those returned by the [$data-requirements](https://hl7.org/fhir/uv/crmi/OperationDefinition-crmi-data-requirements.html) operation. The [ANC Cohort Module Definition](Library-ANCCohortModuleDefinition.html) is an example of these effective data requirements, conforming to the [CQLModule](StructureDefinition-cql-module.html) profile, with each data requirement expressed as a [FHIR query pattern](query-patterns.html):
 
 {% raw %}
 ```json
@@ -161,9 +161,9 @@ A system that will evaluate the cohort definition can determine the data it need
 Note the following aspects of the query patterns:
 
 * The query patterns are relative, and use the {% raw %}`{{context.patientId}}`{% endraw %} context token for the `Patient` subject type ([Conformance Requirement 4.4](conformance.html#conformance-requirement-4-4)).
-* The Observation resource relates to the Patient compartment through more than one element (`subject` and `performer`), so a single search parameter would not establish membership in the compartment, and the query pattern uses a compartment search (see [Constructing a Query Pattern](conformance.html#constructing-a-query-pattern)). A server that does not support the Patient compartment would need a query pattern for each relationship (see [Multiple Query Patterns](conformance.html#multiple-query-patterns)).
+* The Observation resource relates to the Patient compartment through more than one element (`subject` and `performer`), so a single search parameter would not establish membership in the compartment, and the query pattern uses a compartment search (see [Constructing a Query Pattern](query-patterns.html#constructing-a-query-pattern)). A server that does not support the Patient compartment would need a query pattern for each relationship (see [Multiple Query Patterns](query-patterns.html#multiple-query-patterns)).
 * The direct-reference code is expressed as a system and code pair for the `code` search parameter.
-* Every criterion of each data requirement is expressed in its query pattern, so the coverage of each is `total` (see [Determining Coverage](conformance.html#determining-coverage)). The measurement period criterion is not part of the data requirements, because it is applied in the logic, so the evaluating system retrieves all of the patient's pregnancy confirmation Observations, and the logic determines which of them are effective during the measurement period.
+* Every criterion of each data requirement is expressed in its query pattern, so the coverage of each is `total` (see [Determining Coverage](query-patterns.html#determining-coverage)). The measurement period criterion is not part of the data requirements, because it is applied in the logic, so the evaluating system retrieves all of the patient's pregnancy confirmation Observations, and the logic determines which of them are effective during the measurement period.
 
 ### 5. Evaluating the Cohort Definition
 {: #evaluating-the-cohort-definition}
@@ -199,7 +199,7 @@ POST [base]/Group/ANCCohortDefinition/$evaluate
 }
 ```
 
-If the `Measurement Period` parameter is not provided, the default value declared in the library is used. If the endpoints used to access data, content, or terminology require credentials, they are provided as described in [Endpoint Security](operations.html#endpoint-security).
+If the `Measurement Period` parameter is not provided, the default value declared in the library is used. The Group/$evaluate operation identifies the endpoints used to resolve artifacts with the `artifactEndpointConfiguration` parameter; if those endpoints require credentials, they are provided as described in [Endpoint Security](operations.html#endpoint-security).
 
 ### 6. The Cohort Result
 {: #the-cohort-result}

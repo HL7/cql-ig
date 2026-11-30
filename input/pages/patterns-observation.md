@@ -4,12 +4,23 @@
 
 This topic provides patterns for accessing observations in CQL, using the FHIR [Observation](https://hl7.org/fhir/R4/observation.html) resource, and the reports that group them, using the [DiagnosticReport](https://hl7.org/fhir/R4/diagnosticreport.html) resource. The Observation resource supports a wide variety of information, including vital signs, laboratory results, other clinical results, survey and assessment responses, and social history, as simple name and value pairs, as observations with multiple components, and as groupings of related observations.
 
-The functions used in the examples below are defined in the [ObservationCommon](Library-ObservationCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library:
+The functions used in the examples below are defined in the [ObservationCommon](Library-ObservationCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library. One example also uses functions for the Condition resource defined in the [ConditionCommon](Library-ConditionCommon.html) library (see [Information in Multiple Resources](#information-in-multiple-resources)):
 
 ```cql
-include hl7.fhir.uv.cql.FHIRCommon
-include hl7.fhir.uv.cql.ObservationCommon
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.ObservationCommon version '3.0.0' called ObservationCommon
+include hl7.fhir.uv.cql.ConditionCommon version '3.0.0' called ConditionCommon
 ```
+
+|Quick Reference||
+|---|---|
+|Libraries|[ObservationCommon](Library-ObservationCommon.html), [ConditionCommon](Library-ConditionCommon.html), [FHIRCommon](Library-FHIRCommon.html), using the subset of the [standard include block](patterns.html#standard-include-block) shown above|
+|Main functions|ObservationCommon: `isFinal()`, `isResulted()` and `resulted()`, `isLaboratory()` and the other category predicates, `component()`, `systolic()`, `diastolic()`, `isPositive()` and `positive()`, `relevantPeriod()`, `mostRecent()`, `results()`; ConditionCommon: `isVerified()`, `relevantPeriod()`; FHIRCommon: `references()`|
+|See also|[Patterns](patterns.html) (including the [Roadmap](patterns.html#roadmap)), [Conventions](conventions.html), [Library Reference](reference.html#shared-library-index)|
+{: .grid}
 
 > NOTE: The Observation category and status functions and code declarations, the Observation `mostRecent()` function, and the Observation and DiagnosticReport temporal accessors were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in ObservationCommon.
 
@@ -137,7 +148,7 @@ The `effective` element of Observation is the clinically relevant time of the ob
 * `.relevantPeriod()`: The `effective` element, as an interval
 * `.authorDateTime()`: The `issued` element
 
-The library also defines a `.mostRecent()` function for a list of observations, which returns the most recently issued observation. Where the most recent observation by clinically relevant time is needed instead, sort the observations by their effective time:
+The library also defines a `.mostRecent()` function for a list of observations, which returns the most recently issued observation (see [Most Recent Functions](conventions.html#most-recent-functions)). Where the most recent observation by clinically relevant time is needed instead, sort the observations by their effective time:
 
 ```cql
 define "Most Recent HbA1c Result":
@@ -157,19 +168,19 @@ define "HbA1c Results During Measurement Period":
 Although the [Specimen](https://hl7.org/fhir/R4/specimen.html) resource defines a `collection.collected[x]` element, specimen information is often not available, and the `effective` element of an observation is documented as the physiologically relevant time, which is usually either the time of the procedure or the time of specimen collection. Where the specimen collection time is significant, logic can use the specimen collection time when it is available, and fall back to the effective time otherwise:
 
 ```cql
-define "Blood Culture Results With Specimen":
-  from
-    [Observation: "Blood Culture"] R,
-    [Specimen: "Blood Specimen"] S
-    where R.specimen.references(S)
+define "Blood Culture Results With Collection Time":
+  [Observation: "Blood Culture"] R
+    let specimen: singleton from ([Specimen: "Blood Specimen"] S where R.specimen.references(S))
     return {
       result: R,
       collectionTime: Coalesce(
-        start of S.collection.collected.toInterval(),
+        start of specimen.collection.collected.toInterval(),
         start of R.effective.toInterval()
       )
     }
 ```
+
+Because the specimen is looked up for each result, rather than joined with it, results with no matching specimen are retained, and use the effective time.
 
 Note that the type of specimen generally needs to be identified explicitly (using a value set, in this example), because it usually cannot be reliably inferred from the type of test.
 

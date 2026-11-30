@@ -8,3 +8,10 @@ This implementation guide is being developed as part of the Canonical Resource M
 
 HL7 Project Confluence Page: https://confluence.hl7.org/display/CDS/CRMI+-+Canonical+Resource+Management+Infrastructure+IG
 
+
+## Source checks
+
+- `python scripts/gen_library_reference.py scripts/reference-config.json --root .` regenerates the Library Reference page (`input/pages/reference.md`) from the CQL libraries; add `--check` to fail if the page is out of date.
+- `python scripts/extract_page_cql.py --root . --out temp/page-cql --report` extracts the fenced CQL examples from the pages into libraries (one harness library per page, with stub declarations for illustrative value sets and codes). Copy the libraries from `input/cql` (and `cql-options.json` and the FHIR ModelInfo) into the output folder and validate them with the CQL tooling (for example the vscode-cql extension) to check that the examples compile against the IG's libraries.
+
+The GitHub workflow in `.github/workflows/checks.yml` runs the reference check and the extraction on every push and pull request.

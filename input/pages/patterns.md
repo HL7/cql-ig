@@ -4,6 +4,59 @@
 
 This topic provides general guidance and best-practices for authors building FHIR-based Knowledge Artifacts that make use of Clinical Quality Language (CQL). The topics provide informative guidance to facilitate authoring CQL directly with the FHIR data model, including support for primitives, choices, slices, and extensions, as well as guidance for dealing with missing information, negation, the use of terminologies in FHIR, and some discussion of profile-informed authoring.
 
+### Roadmap
+{: #roadmap .new-content}
+
+The patterns are supported by a set of shared libraries published by this implementation guide, organized in layers, with each layer building on the ones below it:
+{:.new-content}
+
+1. {:.new-content} **[FHIRHelpers](Library-FHIRHelpers.html)** defines the implicit conversions between FHIR data types and CQL system types (see [Primitives](#primitives)). Any library that uses FHIR includes it.
+2. {:.new-content} **[FHIRCommon](Library-FHIRCommon.html)** defines functions that are not specific to a resource area, such as interval normalization (`toInterval()`), references, extensions, missing information, birth date and time, and request rejection and fulfillment (see [FHIRCommon](#fhircommon)).
+3. {:.new-content} **Area libraries** ([PatientCommon](Library-PatientCommon.html), [EncounterCommon](Library-EncounterCommon.html), [ConditionCommon](Library-ConditionCommon.html), [ObservationCommon](Library-ObservationCommon.html), [ServiceCommon](Library-ServiceCommon.html), [MedicationCommon](Library-MedicationCommon.html), and [ClaimCommon](Library-ClaimCommon.html)) define the status, intent, category, temporal accessor, and selection functions, and the code declarations, for the resources of one area.
+4. {:.new-content} **[ClaimElements](Library-ClaimElements.html)** is an elements library built on ClaimCommon: unlike the other libraries, it contains retrieves, and flattens the items, diagnoses, and procedures of a Claim.
+
+The conventions the libraries follow, including how they are layered (see [Library Organization](conventions.html#library-organization)), how functions, codes, and item-level and list-level functions are named, and what the `mostRecent()` functions sort by, are described in the [Conventions](conventions.html) topic. Every declaration in the libraries is indexed in the [Library Reference](reference.html#shared-library-index).
+{:.new-content}
+
+This topic describes patterns that apply across resources. The following topics describe the patterns for specific resource areas:
+{:.new-content}
+
+|Topic|Resources|Covers|Libraries|
+|---|---|---|---|
+|[Patient Patterns](patterns-patient.html)|Patient|Birth date and time, age, gender, sex parameter for clinical use, deceased, name|PatientCommon, FHIRCommon|
+|[Encounter Patterns](patterns-encounter.html)|Encounter|Status and period, class and type, length of stay, reason for visit, encounter diagnoses, admission and discharge, locations, hospitalization, hospital days|EncounterCommon|
+|[Condition and Allergy Patterns](patterns-condition.html)|Condition, AllergyIntolerance|Category, clinical and verification status, onset, abatement, and prevalence period, diagnosis date, history of a condition, allergies and intolerances|ConditionCommon|
+|[Observation Patterns](patterns-observation.html)|Observation, DiagnosticReport|Status, category, values, components, interpretation, timing, diagnostic reports|ObservationCommon|
+|[Service and Device Patterns](patterns-service.html)|ServiceRequest, Procedure, DeviceRequest, Device, DeviceUseStatement, Communication|Requested services, procedures performed, devices, communication, resources without a primary code path|ServiceCommon|
+|[Medication Patterns](patterns-medications.html)|MedicationRequest, MedicationAdministration, MedicationDispense, Immunization, ImmunizationRecommendation|Medication terminology, status, intent, and category, positive and negated ordering, administration, and dispensing, medications in use, immunizations|MedicationCommon|
+|[Claim Patterns](patterns-claims.html)|Claim, ExplanationOfBenefit, Coverage|Clinical versus billing representations, claim status, use, and type, claim elements, relating claims to encounters, diagnoses and procedures on claims, coverage|ClaimCommon, ClaimElements|
+{: .grid .new-content}
+
+#### Standard Include Block
+{: #standard-include-block .new-content}
+
+The examples in the pattern topics assume the following declarations. Each pattern topic begins with the subset of this block that its examples use, so that the examples can be copied into a library as written:
+{:.new-content}
+
+```cql
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.PatientCommon version '3.0.0' called PatientCommon
+include hl7.fhir.uv.cql.EncounterCommon version '3.0.0' called EncounterCommon
+include hl7.fhir.uv.cql.ConditionCommon version '3.0.0' called ConditionCommon
+include hl7.fhir.uv.cql.ObservationCommon version '3.0.0' called ObservationCommon
+include hl7.fhir.uv.cql.ServiceCommon version '3.0.0' called ServiceCommon
+include hl7.fhir.uv.cql.MedicationCommon version '3.0.0' called MedicationCommon
+include hl7.fhir.uv.cql.ClaimCommon version '3.0.0' called ClaimCommon
+include hl7.fhir.uv.cql.ClaimElements version '3.0.0' called ClaimElements
+```
+{:.new-content}
+
+The `hl7.fhir.uv.cql` qualifier is the namespace of the libraries published by this implementation guide (see [Library Namespaces](using-cql.html#library-namespaces)). Each include declaration uses a `called` clause, and the alias is the name of the library, so that the aliases are the same in every library that uses them (see [Conformance Requirement 2.3 (Nested Libraries)](using-cql.html#conformance-requirement-2-3)). Expression and code declarations from an included library are referenced using the alias (e.g. `EncounterCommon."ICU"` or `ClaimElements."Claim Item Diagnosis"`), while fluent functions are invoked on their first argument (e.g. `C.isActive()`) without qualification. The examples in this topic use functions from several of these libraries, and assume the complete block.
+{:.new-content}
+
 ### FHIR Patterns
 
 #### Primitives
@@ -16,22 +69,22 @@ times allow for [extensions](https://hl7.org/fhir/R4/extensibility.html#extensio
 the actual value of a FHIR `string` element in CQL, authors would need to reference the `value` element:
 
 ```cql
-define "Patient is Female":
+define "Patient Is Female":
   Patient.gender.value = 'female'
 ```
   
-To avoid this, a [FHIRHelpers](http://fhir.org/guides/cqf/common/Library-FHIRHelpers.html) library defines implicit conversions for all the FHIR types, allowing authors to treat
+To avoid this, the [FHIRHelpers](Library-FHIRHelpers.html) library published by this implementation guide defines implicit conversions for all the FHIR types, allowing authors to treat
 FHIR elements as integers, strings, etc. directly:
 
 ```cql
-define "Patient is Female":
+define "Patient Is Female":
   Patient.gender = 'female'
 ```
 
 Note that these conversions are performed automatically by the [CQL-to-ELM translator](https://github.com/cqframework/clinical_quality_language/blob/master/Src/java/cql-to-elm/OVERVIEW.md) when they are used by CQL, resulting in a conversion error if the FHIRHelpers library is not included using an [include declaration](https://cql.hl7.org/02-authorsguide.html#libraries):
   
 ```cql
-include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2'
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
 ```
 {:.modified-content}
 
@@ -105,6 +158,8 @@ define fluent function systolic(observation Observation):
 define fluent function diastolic(observation Observation):
   singleton from (observation.component C where C.code ~ "Diastolic blood pressure")
 ```
+
+Note that the [ObservationCommon](Library-ObservationCommon.html) library provides `systolic()` and `diastolic()` functions for blood pressure observations, so artifacts that include ObservationCommon do not need to define their own (see [Observation Patterns](patterns-observation.html)).
 
 These fluent functions can then be used to access the slices:
 
@@ -264,7 +319,7 @@ define "Encounters With Blood Pressure Observation During Encounter":
 For common use cases, this implementation guide provides a [FHIRCommon](Library-FHIRCommon.html) library that defines many of these types of functions and declarations that are commonly used with CQL and FHIR. By including a reference to this implementation guide, content IGs can build CQL that refers to these common functions by including the FHIRCommon library:
 
 ```cql
-include hl7.fhir.uv.cql.FHIRCommon
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
 ```
 
 For the Patient resource, this implementation guide also provides a [PatientCommon](Library-PatientCommon.html) library that defines age, name, deceased, and sex parameter for clinical use functions. See [Patient Patterns](patterns-patient.html) for patterns that make use of this library.
@@ -310,7 +365,7 @@ And finally, elements in FHIR resources and profiles may be marked as _modifier_
 
 In addition to modifier elements, extensions in FHIR may be modifier extensions, and any FHIR resource that has modifier extensions that are not understood cannot be processed. Applications may consider performing this check as part of the overall environment, or the CQL logic may be used to ensure that either no modifier extensions are specified, or that only expected modifier extensions are present using the [`checkModifiers()`](https://hl7.org/fhir/R4/fhirpath.html#functions) function.
 
-### ImplicitRules
+##### Implicit Rules
 
 A key modifier element that must be considered for any FHIR resource is [`implicitRules`](https://hl7.org/fhir/R4/resource-definitions.html#Resource.implicitRules). If this element is specified, it must be respected and understood. Applications may consider performing this check as part of the overall environment, or the CQL logic may be used to ensure that either no implicit rules are specified, or that the implicitRules are expected:
 
@@ -336,7 +391,7 @@ To summarize, _cardinality_ determines whether data will be present at all, _mus
 With these element considerations in mind, there are some general patterns for accessing data within CQL using the [Retrieve](https://cql.hl7.org/02-authorsguide.html#retrieve) expression:
 
 ```cql
-define "All Allergies and Intolerances":
+define "All Allergies And Intolerances":
   [AllergyIntolerance]
 ```
 {:.modified-content}
@@ -350,22 +405,22 @@ The [ConditionCommon](Library-ConditionCommon.html) library provides fluent func
 {:.modified-content}
 
 ```cql
-define "Active Confirmed Allergies and Intolerances":
-  "All Allergies and Intolerances".active().confirmed()
+define "Active Confirmed Allergies And Intolerances":
+  "All Allergies And Intolerances".active().confirmed()
 ```
 {:.modified-content}
 
 ### Authoring for Retrievability
 {: #authoring-for-retrievability .new-content}
 
-The data requirements of an artifact are derived from the retrieves in its CQL, together with any criteria on those retrieves that can be determined by analyzing the logic (see [Artifact Data Requirements](https://cql.hl7.org/05-languagesemantics.html#artifact-data-requirements) in the CQL specification). Systems providing data to the artifact may then express each data requirement as one or more FHIR queries, as described in [FHIR Query Patterns](conformance.html#fhir-query-patterns), where the _coverage_ of those queries indicates how much of the data requirement the queries express, and therefore how much of the data retrieved must still be filtered by the evaluating system. Reduced coverage never makes the results of the artifact incorrect, because a criterion that cannot be expressed in a query is omitted rather than approximated, but it increases the amount of data that must be retrieved and processed.
+The data requirements of an artifact are derived from the retrieves in its CQL, together with any criteria on those retrieves that can be determined by analyzing the logic (see [Artifact Data Requirements](https://cql.hl7.org/05-languagesemantics.html#artifact-data-requirements) in the CQL specification). Systems providing data to the artifact may then express each data requirement as one or more FHIR queries, as described in [FHIR Query Patterns](query-patterns.html), where the _coverage_ of those queries indicates how much of the data requirement the queries express, and therefore how much of the data retrieved must still be filtered by the evaluating system. Reduced coverage never makes the results of the artifact incorrect, because a criterion that cannot be expressed in a query is omitted rather than approximated, but it increases the amount of data that must be retrieved and processed.
 {:.new-content}
 
 Authoring choices have a predictable effect on coverage. In general, coverage is improved by:
 {:.new-content}
 
 * {:.new-content} Expressing terminology criteria in the retrieve itself (e.g. `[Encounter: "Inpatient Encounter"]`, or `[Condition: category in "Problem List Categories"]` for a path other than the primary code path), rather than in a `where` clause. Terminology criteria in the retrieve are always represented in the data requirement, while criteria in a `where` clause are only represented if the data requirements analysis can infer them.
-* {:.new-content} Comparing elements of the retrieved resources directly against values that can be determined without evaluating the logic, such as literals and parameters (e.g. `E.status = 'finished'`, or `E.period during "Measurement Period"`). Criteria that compare against values computed from other data, or that are expressed through function calls (including fluent functions such as `toInterval()`, or status functions such as those in FHIRCommon), may not be visible to the analysis.
+* {:.new-content} Comparing elements of the retrieved resources directly against values that can be determined without evaluating the logic, such as literals and parameters (e.g. `E.status = 'finished'`, or `E.period during "Measurement Period"`). Criteria that compare against values computed from other data, or that are expressed through function calls (including fluent functions such as `toInterval()`, or status functions such as those in MedicationCommon), may not be visible to the analysis.
 * {:.new-content} Filtering on elements that have a corresponding search parameter in the base specification.
 {:.new-content}
 
@@ -375,7 +430,7 @@ The following authoring choices predictably reduce coverage:
 |Authoring Choice|Effect on Coverage|
 |---|---|
 |A `where` clause on an element that has no corresponding search parameter (e.g. `Encounter.hospitalization.dischargeDisposition`)|The criterion cannot be expressed in a query, so all resources of the type (within any other criteria) are retrieved and filtered by the evaluating system|
-|A filter on a polymorphic element, where the search parameters cover only some of its choices (e.g. a code filter on `MedicationRequest.medication`, whose `code` search parameter covers only the CodeableConcept choice, or a date filter on `Condition.onset`, whose `onset-date` search parameter does not cover the Age, Range, or string choices)|Either more than one query is required (see [Multiple Query Patterns](conformance.html#multiple-query-patterns)), or resources using the uncovered choices are retrieved without the criterion|
+|A filter on a polymorphic element, where the search parameters cover only some of its choices (e.g. a code filter on `MedicationRequest.medication`, whose `code` search parameter covers only the CodeableConcept choice, or a date filter on `Condition.onset`, whose `onset-date` search parameter does not cover the Age, Range, or string choices)|Either more than one query is required (see [Multiple Query Patterns](query-patterns.html#multiple-query-patterns)), or resources using the uncovered choices are retrieved without the criterion|
 |A retrieve of a profile-typed class (e.g. a type from a ModelInfo derived from FHIR profiles), against a data source that does not declare profile conformance in `meta.profile`, or does not support the `_profile` search parameter|Profile conformance cannot be expressed in the query without excluding data the artifact requires, so the query omits it and the evaluating system determines conformance|
 |A date criterion on a period-valued or range-valued element|FHIR search uses overlap semantics, so the query returns a superset of the data described by the criterion|
 |A criterion expressed through a function call, or against a value computed from other data|The criterion may not be represented in the data requirement at all|
@@ -398,7 +453,7 @@ define "Inpatient Encounters Filtered In Logic":
 ```
 {:.new-content}
 
-Reduced coverage is sometimes unavoidable, or an acceptable cost of clearer or more reusable logic, and criteria on elements without search parameters are often necessary to express the intent of the artifact. Authors should be aware of the trade-off, and should review the data requirements produced for an artifact, including the [query patterns and coverage](conformance.html#indicating-coverage) where these are provided, to confirm that they describe the data the artifact needs as precisely as practical.
+Reduced coverage is sometimes unavoidable, or an acceptable cost of clearer or more reusable logic, and criteria on elements without search parameters are often necessary to express the intent of the artifact. Authors should be aware of the trade-off, and should review the data requirements produced for an artifact, including the [query patterns and coverage](query-patterns.html#indicating-coverage) where these are provided, to confirm that they describe the data the artifact needs as precisely as practical.
 {:.new-content}
 
 ### Derived ModelInfo
@@ -409,11 +464,11 @@ Note that in addition to using FHIR directly, CQL also supports models derived f
 using USCore version '7.0.0'
 ```
 
-With this approach, the profiles defined in the USCore implementation guide are represented directly as types in the model, with types _derived_ from base definition of the profile. For example, the US Core Encounter Profile is derived from the FHIR Encounter resource. The _Computable Name_ of the profile is used to define the identifier of the type in CQL, with the exception that if the computable name is prefixed with the name of the model, the prefix is dropped. For example:
+With this approach, the profiles defined in the USCore implementation guide are represented directly as types in the model, with types _derived_ from the base definition of the profile. For example, the US Core Encounter Profile is derived from the FHIR Encounter resource. The _Computable Name_ of the profile is used to define the identifier of the type in CQL, with the exception that if the computable name is prefixed with the name of the model, the prefix is dropped. For example:
 
 ```cql
 define "Encounters":
-  ["EncounterProfile"]
+  [EncounterProfile]
 ```
 
 Conceptually, this results in any Encounter resource that conforms to the US Core Encounter Profile.
@@ -423,11 +478,11 @@ For detailed information on how Derived ModelInfo is produced for an implementat
 ### Profile-informed Authoring
 {: #profile-informed-authoring}
 
-As an alternative to Derived ModelInfo, Profile-informed Authoring can be used. This approach was used specifically for QICore and USCore versions 6 and below as a way to simplify the model presented to CQL authors. Similar to derived model info, this approach creates types based on the profiles defined in the implementation guide, however, it automates the patterns described above, and "flattens" the hierarchy so that authors are presented with as simple a view of the profile as possible. For example:
+As an alternative to Derived ModelInfo, Profile-informed Authoring can be used. This approach was used specifically for QI-Core and US Core versions 6 and below as a way to simplify the model presented to CQL authors. Similar to derived model info, this approach creates types based on the profiles defined in the implementation guide, however, it automates the patterns described above, and "flattens" the hierarchy so that authors are presented with as simple a view of the profile as possible. For example:
 
 ```cql
 define "Blood Pressure With Slices":
-  ["BloodPressureProfile"] BP
+  [BloodPressureProfile] BP
     where BP.systolic.value < 140 'mm[Hg]'
       and BP.diastolic.value < 90 'mm[Hg]'
 
@@ -458,7 +513,7 @@ These types map to the following CQL primitive types, respectively:
 * [Code](https://cql.hl7.org/09-b-cqlreference.html#code-1)
 * [Concept](https://cql.hl7.org/09-b-cqlreference.html#concept-1)
 
-These types are used extensively throughout FHIR to define terminology-valued elements. In addition to the type of element, FHIR provides the ability to fix the value of these elements to specific codes, in the form of a direct-reference code (fixed constraint to a specific code in a [CodeSystem](https://hl7.org/fhir/R4/codesystem.html)), or to bind these elements to a [ValueSet](https://hl7.org/fhir/R4/valueset.html) (i.e. establish the set of possible values for the element). These bindings can be different [binding strengths](https://hl7.org/fhir/R4/codesystem-binding-strength.html)
+These types are used extensively throughout FHIR to define terminology-valued elements. In addition to the type of element, FHIR provides the ability to fix the value of these elements to specific codes, in the form of a direct-reference code (fixed constraint to a specific code in a [CodeSystem](https://hl7.org/fhir/R4/codesystem.html)), or to bind these elements to a [ValueSet](https://hl7.org/fhir/R4/valueset.html) (i.e. establish the set of possible values for the element). These bindings can be different [binding strengths](https://hl7.org/fhir/R4/codesystem-binding-strength.html).
 
 Within CQL, references to terminology code systems, value sets, codes, and concepts are directly supported, and all such usages are declared within CQL libraries, as described in the  [Terminology](https://cql.hl7.org/02-authorsguide.html#terminology) section of the CQL Author's Guide.
 
@@ -573,7 +628,7 @@ Implementing systems therefore need to ensure that post-coordinated expressions 
 
 ### Date, Time, and DateTime Values
 
-Comparing `Date` and `DateTime` values results in implicit conversion of the `Date` to a `DateTime` with `null` components, and this can lead to unexpected partial comparison case. Authors should be explicit about precision when comparing `Date` and `DateTime` values, as comparing with mismatched precision can yield `null` results (which are often intepreted as `false`). In most cases, using `day of` precision is appropriate when comparing a `Date` and a `DateTime`.
+Comparing `Date` and `DateTime` values results in implicit conversion of the `Date` to a `DateTime` with `null` components, and this can lead to unexpected partial comparison case. Authors should be explicit about precision when comparing `Date` and `DateTime` values, as comparing with mismatched precision can yield `null` results (which are often interpreted as `false`). In most cases, using `day of` precision is appropriate when comparing a `Date` and a `DateTime`.
 
 In addition, authors should consider using `day of` when comparing between events within a specific period (such as within the measurement period) and date values are clinically appropriate, and should consider using `minute of` or `second of` precision when comparing between events where time values are clinically appropriate.
 
@@ -698,7 +753,7 @@ This pattern has both advantages and disadvantages:
 * {:.new-content} **Not every resource has an obvious mapping:** For some resource types, such as MedicationRequest, the clinically relevant period depends on other information (e.g. dosage and dispense information), and for others there is no element corresponding to one of the accessors.
 * {:.new-content} **Retrievability:** Because the accessors are function calls, timing criteria expressed using them may not be represented as date filters in the data requirements of an artifact (see [Authoring for Retrievability](#authoring-for-retrievability)).
 
-> **STU Note:** We seek feedback on the use of the temporal accessor pattern. Specifically, are the `relevantPeriod()` and `authorDateTime()` functions defined in FHIRCommon and the area libraries useful for the consistent expression of timing criteria, and should they be defined for additional resource types? Are the definitions for each resource type appropriate, and what definitions should be used for resource types without an obvious mapping (such as MedicationRequest)? Do the advantages of consistency outweigh the disadvantage of the mapping not being visible in the logic?
+> **STU Note:** We seek feedback on the use of the temporal accessor pattern. Specifically, are the `relevantPeriod()` and `authorDateTime()` functions defined in the area libraries (such as EncounterCommon and ObservationCommon) useful for the consistent expression of timing criteria, and should they be defined for additional resource types? Are the definitions for each resource type appropriate, and what definitions should be used for resource types without an obvious mapping (such as MedicationRequest)? Do the advantages of consistency outweigh the disadvantage of the mapping not being visible in the logic?
 {:.stu-note .new-content}
 
 ### Timezone and Timezone Offset Handling
@@ -714,7 +769,7 @@ This behavior is critical for clinical logic for two reasons:
 
 For these reasons it is critical that the client timezone offset be communicated correctly between the client and the server, and this implementation guide provides the following facilities to support this:
 
-1. The CQL evaluation operations define the [requestTimestamp]() parameter to allow the client to set the timestamp explicitly.
+1. The CQL evaluation operations define a `timestamp` parameter (e.g. [Library/$evaluate](OperationDefinition-cql-library-evaluate.html) and [$cql](OperationDefinition-cql-cql.html)) to allow the client to set the timestamp explicitly.
 2. It is strongly recommended that all communication between clients and servers making use of CQL logic use headers to communicate timezone information as recommended in the [Client Timezone](https://hl7.org/fhir/R4/http.html#timezones) topic in the FHIR specification.
 
 To determine day boundaries in the timezone offset of the data, rather than of the evaluation, use the FHIRCommon `startOfDay()` and `endOfDay()` functions (see [Interval Calculations](#interval-calculations)), and see [Hospital Days](patterns-encounter.html#hospital-days) for an example.
@@ -741,7 +796,7 @@ However, if we take the same DateTime and subtract a UCUM annum
 @2019-01-01T05:00:00 - 1 'a'
 ```
 
-This results in run-time error because a UCUM annum is defined as 365.25 days and this value should never be used for calendar arithmetic. If this is truly the intended calculation, authors must convert the annum to seconds:
+This results in a run-time error because a UCUM annum is defined as 365.25 days and this value should never be used for calendar arithmetic. If this is truly the intended calculation, authors must convert the annum to seconds:
 
 ```cql
 @2019-01-01T05:00:00 - convert 1 'a' to 's'
@@ -755,7 +810,7 @@ Note carefully that when implicitly converting FHIR `Duration` values to CQL, a 
 Patient.birthDate + (Condition.onset as Age)
 ```
 
-If the duration in value in FHIR truly represents a definite-time duration, conversion to seconds is required in order to perform the date/time calculation.
+If the duration value in FHIR truly represents a definite-time duration, conversion to seconds is required in order to perform the date/time calculation.
 
 See the definition of the [Quantity](https://cql.hl7.org/02-authorsguide.html#quantities) type in the CQL Author's Guide, as well as the [Date/Time Arithmetic](https://cql.hl7.org/02-authorsguide.html#datetime-arithmetic) discussion for more information. This behavior is inherited from FHIRPath and described in the [Use of FHIR Quantity](https://hl7.org/fhir/R4/fhirpath.html#quantity) topic in the FHIRPath topic in the base FHIR specification.
 
@@ -776,7 +831,7 @@ MedicationRequest.doNotPerform = false
 If the MedicationRequest instance does not have a `doNotPerform` element, this expression will return `null`. When a `null` result is encountered in the evaluation of a criteria (such as a `where` clause), it will be interpreted as `false`. For this reason, best-practice when comparing boolean-valued elements such as `doNotPerform` is to use the `is true | false` predicate test:
 
 ```cql
-MedicationRequest MR
+[MedicationRequest] MR
   where MR.doNotPerform is not true
 ```
 
@@ -791,7 +846,7 @@ MedicationRequest.status = 'unknown'
 This is a special-case of characterizing missing information within FHIR resources. To treat this `status` value as a null, the following pattern can be used:
 
 ```cql
-if MedicationRequest.status is null or MedicationRequest.status ~ 'unknown'
+if MedicationRequest.status = 'unknown' then null else MedicationRequest.status
 ```
 
 Authors should consider the impact of missing information on the evaluation of an artifact and, where appropriate, describe how missing information affects the results of the logic. For example, in a prior authorization or coverage determination, a requirement that is not met because the necessary information was not provided is a very different outcome from a requirement that is not met because the information provided does not satisfy it, and logic can distinguish these cases by testing for the presence of the information separately from testing its value.
@@ -823,14 +878,14 @@ FHIR offers several possibilities for describing _what_ activity (i.e. request o
 2. Specify a higher-level code that includes all the concepts by subsumption
 3. Specify the items with a value set (via the `codeOptions` extension)
 4. Specify a protocol
-5. Use a RequestOrchestration to group items
+5. Use a RequestGroup to group items
 6. Use the basedOn element rather than coding the activity
 
 These approaches allow for the _extent_ of an activity to be defined:
 
 #### Specific Code
 
-The first two approaches make use of terminology to define the extent of an activity, and is the most common approach. The code in a terminology may identify a single, precise concept, or it may identify a class of concepts, such as a type of procedure, or a class of medications.
+The first two approaches make use of terminology to define the extent of an activity, and are the most common approach. The code in a terminology may identify a single, precise concept, or it may identify a class of concepts, such as a type of procedure, or a class of medications.
 
 For example, the following MedicationAdministration indicates a specific drug:
 
@@ -931,7 +986,7 @@ define "Antithrombotics Administered":
 
 #### Structural Options
 
-The other three approaches make use of structures such as PlanDefinition, RequestOrchestration, and the relationships between events and requests to establish the extent of an activity. See the [Clinical Guidelines](http://hl7.org/fhir/uv/cpg) implementation guide for more information on using these approaches to characterize and manage the extent of activities.
+The other three approaches make use of structures such as PlanDefinition, RequestGroup, and the relationships between events and requests to establish the extent of an activity. See the [Clinical Guidelines](https://hl7.org/fhir/uv/cpg) implementation guide for more information on using these approaches to characterize and manage the extent of activities.
 
 ### Negation in FHIR
 {: #negation-in-fhir}
@@ -1064,8 +1119,6 @@ define "Abnormal Result Not Communicated":
 ```
 {:.new-content}
 
-> NOTE: Profile-informed authoring exposes elements that have a `codeOptions` extension using a Choice of CodeableConcept and ValueSet, which is then translated as a union, accounting for both cases as part of profile-informed authoring.
-
 #### Prohibited Activities
 
 Evidence that "Antithrombotic Therapy" medication was prohibited for an acceptable medical reason makes use of the appropriate `Request` resource:
@@ -1107,7 +1160,7 @@ define "Antithrombotic Therapy Rejected":
 This example retrieves "Antithrombotic Therapy Requested" resources that have a fulfillment Task with a status of `rejected` and a statusReason in the `Medical Reason` value set.
 {:.modified-content}
 
-A fulfillment Task may be a separate resource whose `focus` references the request, or, where a source system does not track fulfillment independently of the request, it may be contained within the request (see the discussion of fulfillment in the [Request pattern](https://hl7.org/fhir/request.html)). The `fulfillmentTasks()` function defined in the [FHIRCommon](Library-FHIRCommon.html) library for each of the request resources that may be rejected in this way (CommunicationRequest, DeviceRequest, MedicationRequest, RequestGroup, and ServiceRequest) returns both: the Tasks with a code of `fulfill` whose `focus` references the request (verifying the type of the request from the reference), and the Tasks with a code of `fulfill` that are contained within the request.
+A fulfillment Task may be a separate resource whose `focus` references the request, or, where a source system does not track fulfillment independently of the request, it may be contained within the request (see the discussion of fulfillment in the [Request pattern](https://hl7.org/fhir/R4/request.html)). The `fulfillmentTasks()` function defined in the [FHIRCommon](Library-FHIRCommon.html) library for each of the request resources that may be rejected in this way (CommunicationRequest, DeviceRequest, MedicationRequest, RequestGroup, and ServiceRequest) returns both: the Tasks with a code of `fulfill` whose `focus` references the request (verifying the type of the request from the reference), and the Tasks with a code of `fulfill` that are contained within the request.
 {:.new-content}
 
 As with negation of events, the extent of the activity can be accounted for by searching for request instances that make use of the `codeOptions` extension.

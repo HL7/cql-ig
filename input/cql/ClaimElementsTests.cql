@@ -103,7 +103,7 @@ define TestClaimDiagnosis:
   case "Case"
     when '01-Items' then
       Count(ClaimElements."Claim Diagnosis") = 2
-        and AllTrue(ClaimElements."Claim Diagnosis" D return D.claimId.value = 'cl-01-main')
+        and AllTrue(ClaimElements."Claim Diagnosis" D return D.claimId.value = 'cl-01-main' and D.claim.id.value = 'cl-01-main')
     when '03-No-Claims' then not exists ClaimElements."Claim Diagnosis"
     else true
   end
@@ -147,6 +147,7 @@ define TestClaimProcedure:
     when '01-Items' then
       Count(ClaimElements."Claim Procedure") = 1
         and (singleton from ClaimElements."Claim Procedure").type.isPrimaryProcedure()
+        and (singleton from ClaimElements."Claim Procedure").claim.id.value = 'cl-01-main'
     when '03-No-Claims' then not exists ClaimElements."Claim Procedure"
     else true
   end

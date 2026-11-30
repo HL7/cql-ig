@@ -4,14 +4,25 @@
 
 This topic provides patterns for accessing services and devices in CQL. FHIR defines several resources to represent the proposal, planning, ordering, and performance of services for a patient, principally the [ServiceRequest](https://hl7.org/fhir/R4/servicerequest.html) resource, for requested services, and the [Procedure](https://hl7.org/fhir/R4/procedure.html) resource, for services performed. Devices intended for use by a patient are represented using the [DeviceRequest](https://hl7.org/fhir/R4/devicerequest.html), [Device](https://hl7.org/fhir/R4/device.html), and [DeviceUseStatement](https://hl7.org/fhir/R4/deviceusestatement.html) resources.
 
-The functions used in the examples below are defined in the [ServiceCommon](Library-ServiceCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library:
+The functions used in the examples below are defined in the [ServiceCommon](Library-ServiceCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library. One example also uses the DiagnosticReport `resulted()` function defined in the [ObservationCommon](Library-ObservationCommon.html) library (see [Information in Multiple Resources](#service-information-in-multiple-resources)):
 
 ```cql
-include hl7.fhir.uv.cql.FHIRCommon
-include hl7.fhir.uv.cql.ServiceCommon
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.ServiceCommon version '3.0.0' called ServiceCommon
+include hl7.fhir.uv.cql.ObservationCommon version '3.0.0' called ObservationCommon
 ```
 
-> NOTE: The Procedure, ServiceRequest, and DeviceRequest temporal accessors and `mostRecent()` functions were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in ServiceCommon. The fulfillment and rejection functions (`fulfillmentTasks()`, `isRejected()`, and `notRejected()`) apply to requests generally, and remain in FHIRCommon.
+|Quick Reference||
+|---|---|
+|Libraries|[ServiceCommon](Library-ServiceCommon.html), [ObservationCommon](Library-ObservationCommon.html), [FHIRCommon](Library-FHIRCommon.html), using the subset of the [standard include block](patterns.html#standard-include-block) shown above|
+|Main functions|ServiceCommon: `relevantPeriod()`, `authorDateTime()`, `isCompleted()` and `completed()`, `isOrderIntent()` and `orderIntent()`, `doNotPerform()` (DeviceRequest), `mostRecent()`; ObservationCommon: `resulted()`; FHIRCommon: `references()`, `isRejected()`|
+|See also|[Patterns](patterns.html) (including the [Roadmap](patterns.html#roadmap)), [Conventions](conventions.html), [Library Reference](reference.html#shared-library-index)|
+{: .grid}
+
+> NOTE: The Procedure, ServiceRequest, and DeviceRequest temporal accessors, and the Procedure and ServiceRequest `mostRecent()` functions, were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in ServiceCommon. The fulfillment and rejection functions (`fulfillmentTasks()`, `isRejected()`, and `notRejected()`) apply to requests generally, and remain in FHIRCommon.
 
 ### Modifier Elements
 {: #service-modifier-elements}
@@ -50,7 +61,7 @@ The ServiceCommon library defines the [temporal accessors](patterns.html#tempora
 * `.relevantPeriod()`: The `occurrence` element (when the service is to be performed), as an interval
 * `.authorDateTime()`: The `authoredOn` element (when the request was made)
 
-The library also defines a `.mostRecent()` function for a list of service requests, which returns the most recently authored request. Note that the time a service was requested and the time it was (or is to be) performed are different questions, and the appropriate element depends on the intent of the logic.
+The library also defines a `.mostRecent()` function for a list of service requests, which returns the most recently authored request (see [Most Recent Functions](conventions.html#most-recent-functions)). Note that the time a service was requested and the time it was (or is to be) performed are different questions, and the appropriate element depends on the intent of the logic.
 
 ### Procedures Performed
 {: #procedures-performed}

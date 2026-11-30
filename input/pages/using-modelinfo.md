@@ -7,12 +7,12 @@ This topic specifies conformance requirements for the use of Model Information a
 ### ModelInfo
 {: #modelinfo}
 
-To use CQL with FHIR, [model information (ModelInfo)](https://cql.hl7.org/07-physicalrepresentation.html#data-model-references) must be provided to the implementation environment. To create this ModelInfo FHIR StructureDefinition resources can be processed according to the following rules:
+To use CQL with FHIR, [model information (ModelInfo)](https://cql.hl7.org/07-physicalrepresentation.html#data-model-references) needs to be provided to the implementation environment. To create this ModelInfo, FHIR StructureDefinition resources can be processed according to the following rules:
 
 1. For each StructureDefinition, if the kind is `primitive-type`, `complex-type` (except for types based on Extension), or `resource` (with no derivation or a derivation of `specialization`), a ClassInfo with the same name as the structure definition is created
     1. For each element:
         1. If the element is not a backbone element, a corresponding element with the name and type is added to the ClassInfo. If the maximum cardinality of the element is not "1", the element is created as a list type.
-        2. If the element is a backbone element, a new ClassInfo is created with the child elements of the backbone element and a new element is added to the containing ClassInfo with the type of the ClassInfo. Note that this process is recursive and so may result in multiple levels of nested class creation. As such the name of the ClassInfo must include the name of all the parent classes as qualifiers in order to ensure uniqueness. This approach also supports the ability of FHIR elements to reference other element definitions, though a post-processing fixup step is typically needed to resolve these references.
+        2. If the element is a backbone element, a new ClassInfo is created with the child elements of the backbone element and a new element is added to the containing ClassInfo with the type of the ClassInfo. Note that this process is recursive and so may result in multiple levels of nested class creation. As such, the name of the ClassInfo includes the name of all the parent classes as qualifiers in order to ensure uniqueness. This approach also supports the ability of FHIR elements to reference other element definitions, though a post-processing fixup step is typically needed to resolve these references.
 
 If this process is run against the StructureDefinitions from the base FHIR specification, it produces a complete representation of all the FHIR Resources as classes in the ModelInfo. However, because FHIR primitive types actually have elements (e.g. `value`, `id`, and `extension`), this process produces classes in the ModelInfo for each of the FHIR primitive types, and only the `value` elements of these FHIR primitives are typed with the actual CQL primitive types. This means that to access the actual values of FHIR elements for comparison against CQL primitive values, the `.value` path must be used:
 
@@ -43,14 +43,14 @@ _FHIR-specific requirement:_ These requirements describe how ModelInfo is packag
 {:.new-content}
 
 1. Libraries used to package ModelInfo **SHALL** conform to the [CQLModelInfo](StructureDefinition-cql-modelinfo.html) profile
-1. The identifying elements of a modelinfo **SHALL** conform to the following requirements:
-* Library.url **SHALL** be `<CQL model namespace url>/Library/<CQL model name>-ModelInfo`
-* Library.name **SHALL** be `<CQL model name>`
-* Library.version **SHALL** be `<CQL model version>`
-2. For model info libraries included in FHIR implementation guides, the CQL model namespace is defined by the implementation guide as follows:
-* CQL model namespace name **SHALL** be IG.packageId of the implementation guide being described by the model info
-* CQL model namespace url **SHALL** be IG.canonicalBase of the implementation guide being described by the model info
-3. To avoid issues with characters between web ids and names, CQL model names **SHALL NOT** have underscores.
+2. The identifying elements of a ModelInfo library **SHALL** conform to the following requirements:
+    * Library.url **SHALL** be `<CQL model namespace url>/Library/<CQL model name>-ModelInfo`
+    * Library.name **SHALL** be `<CQL model name>`
+    * Library.version **SHALL** be `<CQL model version>`
+3. For ModelInfo libraries included in FHIR implementation guides, the CQL model namespace is defined by the implementation guide as follows:
+    * CQL model namespace name **SHALL** be IG.packageId of the implementation guide being described by the ModelInfo
+    * CQL model namespace url **SHALL** be IG.canonicalBase of the implementation guide being described by the ModelInfo
+4. To avoid issues with characters between web ids and names, CQL model names **SHALL NOT** have underscores.
 
 The prohibition against underscores in CQL model names is required to ensure compliance with the canonical URL pattern (because URLs by convention should not use underscores). In addition, many publishing environments will use the canonical tail (i.e. the name of the library) as the logical id of the Library resource, which does not allow underscores per the FHIR specification.
 
@@ -143,12 +143,12 @@ And the `USCore.PatientProfile` class then has an element named `ethnicity` of t
   <element name="ethnicity" elementType="USCore.EthnicityExtension"/>
 ```
 
-> NOTE: Importantly, with profile-informed modelinfo, each element in the modelinfo includes a `target` mapping that specifies an expansion to be performed by the translator so that access in the ELM is performed directly against the base FHIR resources, rather than requiring engines (and by extension runtime environments) to deal with data in terms of the profile definitions. As a result, the ELM output of CQL libraries using profile-informed authoring is in terms of the base FHIR resources. Note that for implementations that support profile-informed CQL, this means that the result of retrieve expressions must respect the profile stated in the `templateId` element of the retrieve. This is not to say that the FHIR resource must declare profiles to which they conform, only that with profile-informed authoring, there is an expectation that the ELM expects that FHIR resources returned through a retrieve will conform to the stated profiles. How that conformance is guaranteed is left up to implementations.
+> NOTE: Importantly, with profile-informed ModelInfo, each element in the ModelInfo includes a `target` mapping that specifies an expansion to be performed by the translator so that access in the ELM is performed directly against the base FHIR resources, rather than requiring engines (and by extension runtime environments) to deal with data in terms of the profile definitions. As a result, the ELM output of CQL libraries using profile-informed authoring is in terms of the base FHIR resources. Note that for implementations that support profile-informed CQL, this means that the results of retrieve expressions are expected to respect the profile stated in the `templateId` element of the retrieve. This is not to say that FHIR resources are required to declare the profiles to which they conform, only that with profile-informed authoring, there is an expectation that the ELM expects that FHIR resources returned through a retrieve will conform to the stated profiles. How that conformance is guaranteed is left up to implementations.
 
 #### ModelInfo Settings
 {: #modelinfo-settings}
 
-In addition, to support more fine-grained control over the process of producing ModelInfo from FHIR StructureDefinitions, this implementation guide defines several ModelInfo-related extensions:
+In addition, to support more fine-grained control over the process of producing ModelInfo from FHIR StructureDefinitions, the FHIR Extensions Pack defines several ModelInfo-related extensions:
 
 * [cqf-modelInfo-isIncluded]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-modelInfo-isIncluded.html) - Determines whether to create a ClassInfo for the profile or extension on which it appears
 * [cqf-modelInfo-isRetrievable]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-modelInfo-isRetrievable.html) - Determines whether the ClassInfo for the profile on which it appears is marked retrievable (i.e. can appear as the target type of a Retrieve in CQL)
@@ -157,3 +157,9 @@ In addition, to support more fine-grained control over the process of producing 
 * [cqf-modelInfoSettings]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-modelInfoSettings.html) - Specifies additional settings used to produce the ModelInfo for profiles and extensions defined in the Implementation Guide on which it appears
 
 > NOTE: All the setting information provided by the StructureDefinition extensions (cqf-modelInfo-...) can be provided directly in the cqf-modelInfoSettings Parameters resource to support the case where the StructureDefinition resources being used for generation are already published or otherwise not under the authoring control of the model information author.
+
+This implementation guide defines the following profiles to support the use of these extensions:
+
+* [CQLStructureDefinition](StructureDefinition-cql-structuredefinition.html) - Supports the use of the ModelInfo-related extensions on a StructureDefinition
+* [CQLImplementationGuide](StructureDefinition-cql-implementationguide.html) - Supports the use of the cqf-modelInfoSettings extension on an ImplementationGuide
+* [CQLModelInfoSettings](StructureDefinition-cql-modelinfosettings.html) - Defines the Parameters resource used to express ModelInfo settings

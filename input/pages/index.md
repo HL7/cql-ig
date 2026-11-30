@@ -10,7 +10,7 @@ Where possible, new content will be highlighted with green text and background, 
 ### Summary
 {: #summary}
 
-[Clinical Quality Language (CQL)](http://cql.hl7.org) is a clinically-focused query language that can be used to express logic in a broad range of healthcare use cases, including clinical decision and cognitive support, public health and quality reporting, computable clinical guidelines, research trial eligibility, and many others. Several implementation guides have been published that include conformance criteria related to the use of CQL in these contexts. This implementation guide is the result of extracting common aspects of that support to a universal realm, broadly applicable implementation guide that supports the use of CQL with Fast Healthcare Interoperability Resources (FHIR). Future versions of those implementation guides should consider referencing the conformance and guidance established here.
+[Clinical Quality Language (CQL)](https://cql.hl7.org) is a clinically-focused query language that can be used to express logic in a broad range of healthcare use cases, including clinical decision and cognitive support, public health and quality reporting, computable clinical guidelines, research trial eligibility, and many others. Several implementation guides have been published that include conformance criteria related to the use of CQL in these contexts. This implementation guide is the result of extracting common aspects of that support to a universal realm, broadly applicable implementation guide that supports the use of CQL with Fast Healthcare Interoperability Resources (FHIR). Future versions of those implementation guides should consider referencing the conformance and guidance established here.
 
 Much of the content in this implementation guide has been balloted, published, reviewed, implemented, and refined over many years as part of [Quality Measure Implementation Guide (STU4 and prior)](https://hl7.org/fhir/us/cqfmeasures/STU4), [FHIR Clinical Guidelines (STU1)](https://hl7.org/fhir/uv/cpg/STU1), [Quality Improvement Profile (QI-Core) (STU6 and prior)](https://hl7.org/fhir/us/qicore/STU6), and the [Canonical Resource Management Infrastructure IG (STU1)](https://hl7.org/fhir/uv/crmi/STU1).
 
@@ -23,7 +23,10 @@ The intent of this implementation guide is to support the use of CQL with FHIR i
 * Library profiles to support packaging of CQL (and compiled CQL, or Expression Logical Model (ELM)) as FHIR Library resources
 * Evaluation support profiles to facilitate the representation of structured information about a logic library, as well as the result of evaluating a logic library
 * {:.modified-content} CQL Evaluation Service, CQL Expression Evaluation Service, and CQL Cohort Evaluation Service capability statements
+* Operations to support evaluation of CQL expressions ([$cql](OperationDefinition-cql-cql.html)) and CQL libraries ([Library/$evaluate](OperationDefinition-cql-library-evaluate.html))
+* {:.new-content} Cohort definition profiles (CQLGroupDefinition and CQLGroupResult) and the [Group/$evaluate](OperationDefinition-cql-group-evaluate.html) operation to support the use of CQL to define and evaluate cohorts ([Cohort Definitions](cohort-definitions.html))
 * Model Information (ModelInfo)-related profiles to facilitate configuration of ModelInfo for FHIR implementation guides
+* {:.new-content} Authoring guidance, including conformance requirements, conventions, and patterns for accessing FHIR data with CQL, with resource-specific patterns for patients, encounters, conditions and allergies, observations, services and devices, medications, and claims
 * {:.modified-content} Universally applicable CQL Artifacts for use with FHIR, including FHIR-ModelInfo, FHIRHelpers, FHIRCommon, PatientCommon, EncounterCommon, ConditionCommon, ObservationCommon, ServiceCommon, MedicationCommon, ClaimCommon, and ClaimElements
 
 ### How to read this Guide
@@ -52,9 +55,11 @@ page in the menu bar:
     -  {:.new-content} **[Conventions](conventions.html)**: Formatting and naming conventions and best practices for authoring Clinical Quality Language.
 -  **Integrating**:
     -  **[Conformance](conformance.html)**: Conformance requirements for integrating Clinical Quality Language as part of systems that support authoring, publishing, distribution, and implementing FHIR Knowledge Artifacts.
+    -  {:.new-content} **[FHIR Query Patterns](query-patterns.html)**: Construction, coverage, and consumption of FHIR query patterns for the data requirements of CQL-based artifacts.
     -  **[Using ELM](using-elm.html)**: Conformance requirements for the use of Expression Logical Model (ELM) artifacts.
-    -  **[Using ModelInfo](using-modelinfo.html)**: Conformance requirements for the use of Model Info.
+    -  **[Using ModelInfo](using-modelinfo.html)**: Conformance requirements for the use of ModelInfo.
     -  {:.new-content} **[Cohort Definitions](cohort-definitions.html)**: Conformance requirements for the use of CQL to define cohorts, and the evaluation of cohort definitions.
+    -  {:.new-content} **[Conformance Requirements Index](requirements.html)**: Index of every conformance requirement in this implementation guide, with the actors each applies to, and a checklist for implementers of evaluation engines.
     -  {:.new-content} **[Architectural Guidance](architectural-guidance.html)**: Architectural guidance for implementers of systems that evaluate CQL-based knowledge artifacts, including data access, terminology, and performance considerations.
     -  {:.new-content} **[Worked Example](worked-example.html)**: An end-to-end example, from a CQL library, through the FHIR Library resource, a cohort definition, its data requirements and query patterns, and evaluation with Group/$evaluate, to the cohort result.
 -  **CQL Artifacts**:
@@ -107,19 +112,19 @@ In addition, the editors would like to thank the many reviewers that provided de
 
 Health Level Seven. Clinical Quality Framework - HL7 Clinical Decision Support Work Group Confluence Page. [Online]. Available from: [https://confluence.hl7.org/display/CQIWC/Clinical Quality Framework](https://confluence.hl7.org/display/CQIWC/Clinical%20Quality%20Framework) [Accessed 11 October 2019].
 
-Health Level Seven. Clinical Quality Language. [Online]. Available from: [http://cql.hl7.org](http://cql.hl7.org) [Accessed October 2023].
+Health Level Seven. Clinical Quality Language. [Online]. Available from: [https://cql.hl7.org](https://cql.hl7.org) [Accessed October 2023].
 
-Health Level Seven. FHIR Clinical Guidelines. [Online]. Available from: [http://hl7.org/fhir/uv/cpg](http://hl7.org/fhir/uv/cpg) [Accessed October 2023].
+Health Level Seven. FHIR Clinical Guidelines. [Online]. Available from: [https://hl7.org/fhir/uv/cpg](https://hl7.org/fhir/uv/cpg) [Accessed October 2023].
 
-Health Level Seven. Canonical Resource Management Infrastructure. [Online]. Available from: [http://hl7.org/fhir/uv/crmi](http://hl7.org/fhir/uv/crmi) [Accessed May 2024].
+Health Level Seven. Canonical Resource Management Infrastructure. [Online]. Available from: [https://hl7.org/fhir/uv/crmi](https://hl7.org/fhir/uv/crmi) [Accessed May 2024].
 
-Health Level Seven. Quality Measure Implementation Guide. [Online]. Available from: [http://hl7.org/fhir/us/cqfmeasures](http://hl7.org/fhir/us/cqfmeasures) [Accessed October 2023].
+Health Level Seven. Quality Measure Implementation Guide. [Online]. Available from: [https://hl7.org/fhir/us/cqfmeasures](https://hl7.org/fhir/us/cqfmeasures) [Accessed October 2023].
 
 Health Level Seven. HL7 Cross-Paradigm Specification: Representing Negatives. [Online]. Available from: [https://www.hl7.org/implement/standards/product_brief.cfm?product_id=592](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=592) [Accessed March 2024].
 
-Health Level Seven. FHIR Quality Profile. [Online]. Available from: [http://hl7.org/fhir/us/qicore](http://hl7.org/fhir/us/qicore) [Accessed March 2024].
+Health Level Seven. FHIR Quality Profile. [Online]. Available from: [https://hl7.org/fhir/us/qicore](https://hl7.org/fhir/us/qicore) [Accessed March 2024].
 
-Health Level Seven. US Core. [Online]. Available from: [http://hl7.org/fhir/us/core](http://hl7.org/fhir/us/core) [Accessed March 2024].
+Health Level Seven. US Core. [Online]. Available from: [https://hl7.org/fhir/us/core](https://hl7.org/fhir/us/core) [Accessed March 2024].
 
 ### Dependencies
 

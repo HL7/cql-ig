@@ -8,8 +8,10 @@ observations and conditions). It defines status functions for MedicationRequest,
 MedicationDispense, and Immunization, so that medication logic does not need to repeat inline status tests
 such as `status in { 'active', 'completed' }`, which are both verbose and easy to get wrong.
 
-The functions follow the conventions used in FHIRCommon: an `is` prefixed predicate that operates on a
-single resource, and an unprefixed function of the same meaning that filters a list.
+The functions follow the item-level and list-level conventions of this implementation guide (see
+https://hl7.org/fhir/uv/cql/conventions.html#item-level-and-list-level-functions): an `is` prefixed predicate
+that operates on a single resource and, for the commonly filtered values, an unprefixed function of the same
+meaning that filters a list.
 
 The MedicationRequest category functions (hasCategory, isCommunity, and isDischarge), their code
 declarations, and the MedicationRequest overload of mostRecent were previously defined in FHIRCommon, and
@@ -520,6 +522,7 @@ define fluent function isEnteredInError(immunization FHIR.Immunization):
 @description: Returns the clinically relevant period for the given immunization, i.e. the `occurrence` element as an interval
 @comment: Returns the `occurrence` element of the immunization, normalized to an `Interval<DateTime>` using the `toInterval()`
 function.
+As with `toInterval()`, a run-time error is raised if the element is a string, because a single interval cannot be determined from it.
 See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
 information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */

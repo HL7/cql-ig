@@ -18,6 +18,7 @@ codesystem "LOINC": 'http://loinc.org'
 codesystem "ObservationStatusCodes": 'http://hl7.org/fhir/observation-status'
 codesystem "ObservationCategoryCodes": 'http://terminology.hl7.org/CodeSystem/observation-category'
 codesystem "ObservationInterpretation": 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation'
+codesystem "DiagnosticReportStatusCodes": 'http://hl7.org/fhir/diagnostic-report-status'
 
 // Observation Status Codes
 code "observation-registered": 'registered' from "ObservationStatusCodes" display 'Registered'
@@ -28,6 +29,12 @@ code "observation-corrected": 'corrected' from "ObservationStatusCodes" display 
 code "observation-cancelled": 'cancelled' from "ObservationStatusCodes" display 'Cancelled'
 code "observation-entered-in-error": 'entered-in-error' from "ObservationStatusCodes" display 'Entered in Error'
 code "observation-unknown": 'unknown' from "ObservationStatusCodes" display 'Unknown'
+
+// DiagnosticReport Status Codes
+code "diagnosticreport-final": 'final' from "DiagnosticReportStatusCodes" display 'Final'
+code "diagnosticreport-amended": 'amended' from "DiagnosticReportStatusCodes" display 'Amended'
+code "diagnosticreport-corrected": 'corrected' from "DiagnosticReportStatusCodes" display 'Corrected'
+code "diagnosticreport-appended": 'appended' from "DiagnosticReportStatusCodes" display 'Appended'
 
 // Observation Category Codes
 code "social-history": 'social-history' from "ObservationCategoryCodes" display 'Social History'
@@ -201,6 +208,7 @@ define fluent function corrected(observations List<FHIR.Observation>):
 @description: Returns the clinically relevant period for the given observation, i.e. the `effective` element as an interval
 @comment: Returns the `effective` element of the observation, normalized to an `Interval<DateTime>` using the `toInterval()`
 function.
+As with `toInterval()`, a run-time error is raised if the element is a Timing, because a single interval cannot be determined from it.
 See the [Temporal Accessors](https://hl7.org/fhir/uv/cql/patterns.html#temporal-accessors) discussion for more
 information on the use of temporal accessor functions, and to provide feedback on this pattern.
 */
@@ -319,7 +327,10 @@ define fluent function authorDateTime(diagnosticReport FHIR.DiagnosticReport):
 @description: Returns true if the given diagnostic report has a status of final, amended, corrected, or appended
 */
 define fluent function isResulted(diagnosticReport FHIR.DiagnosticReport):
-  diagnosticReport.status.value in { 'final', 'amended', 'corrected', 'appended' }
+  diagnosticReport.status ~ "diagnosticreport-final".code
+    or diagnosticReport.status ~ "diagnosticreport-amended".code
+    or diagnosticReport.status ~ "diagnosticreport-corrected".code
+    or diagnosticReport.status ~ "diagnosticreport-appended".code
 
 /*
 @description: Returns diagnostic reports in the given list with a status of final, amended, corrected, or appended

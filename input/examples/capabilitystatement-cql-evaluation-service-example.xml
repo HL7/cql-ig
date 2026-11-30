@@ -19,7 +19,7 @@
   <description value="Basic conformance statement for a Library Evaluation Service. A server can support more functionality
    than defined here, but this is the minimum amount"/>
   <kind value="instance"/>
-  <instantiates value="http://hl7.org/fhir/knowledge-repository"/>
+  <instantiates value="http://hl7.org/fhir/uv/cql/CapabilityStatement/cql-evaluation-service"/>
   <software>
     <name value="ACME Library Evaluation Service"/>
   </software>

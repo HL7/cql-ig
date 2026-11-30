@@ -7,9 +7,19 @@ This topic provides patterns for accessing information about the patient in CQL,
 The functions used in the examples below are defined in the [PatientCommon](Library-PatientCommon.html) library (age, name, deceased, and sex parameter for clinical use) and the [FHIRCommon](Library-FHIRCommon.html) library (birth date and time), which content IGs can use by including them:
 
 ```cql
-include hl7.fhir.uv.cql.FHIRCommon
-include hl7.fhir.uv.cql.PatientCommon
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.PatientCommon version '3.0.0' called PatientCommon
 ```
+
+|Quick Reference||
+|---|---|
+|Libraries|[PatientCommon](Library-PatientCommon.html), [FHIRCommon](Library-FHIRCommon.html), using the subset of the [standard include block](patterns.html#standard-include-block) shown above|
+|Main functions|PatientCommon: `ageInYears()`, `ageInYearsAt()` (and the days and months forms), `sexParameterForClinicalUse()`, `isDeceased()`, `name()`, `officialName()`, `usualName()`; FHIRCommon: `birthDateTime()`, `birthTime()`, `whenTurned()`, `whenAged()`|
+|See also|[Patterns](patterns.html) (including the [Roadmap](patterns.html#roadmap)), [Conventions](conventions.html), [Library Reference](reference.html#shared-library-index)|
+{: .grid}
 
 > NOTE: The age and sexParameterForClinicalUse functions were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in PatientCommon. The birthTime, birthDateTime, whenTurned, and whenAged functions remain in FHIRCommon, because the FHIRCommon `toInterval()` function uses them to convert `Age` and `Range` values.
 
@@ -67,14 +77,14 @@ The age in years functions use only the birth date, on the grounds that birth ti
 In logic that is evaluated for a patient at the point of care, such as decision support or a questionnaire, age is typically calculated as of today:
 
 ```cql
-define "Patient Age Between 50 and 75":
+define "Patient Age Between 50 And 75":
   Patient.ageInYears() between 50 and 75
 ```
 
 In logic that is evaluated retrospectively, such as a quality measure or a cohort definition, age is typically calculated as of a specific date, such as the start of a measurement period, so that the result does not depend on when the logic is evaluated:
 
 ```cql
-define "Patient Age Between 50 and 75 At Start Of Measurement Period":
+define "Patient Age Between 50 And 75 At Start Of Measurement Period":
   Patient.ageInYearsAt(date from start of "Measurement Period") between 50 and 75
 ```
 

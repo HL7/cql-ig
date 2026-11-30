@@ -6,7 +6,7 @@ include FHIRHelpers version '4.0.2'
 
 codesystem LOINC: 'http://loinc.org'
 codesystem "SNOMED CT": 'http://snomed.info/sct'
-codesystem "SNOMED CT:2017-09": 'http://snomed.info/sct' version 'http://snomed.info/sct/731000124108/version/20250301'
+codesystem "SNOMED CT:20250301": 'http://snomed.info/sct' version 'http://snomed.info/sct/731000124108/version/20250301'
 codesystem "Country Codes": 'urn:iso:std:iso:3166'
 
 valueset "Antithrombotic Therapy": 'http://example.org/fhir/ValueSet/antithrombotic-therapy-example'
@@ -138,10 +138,6 @@ define fluent function codeOptions(element Choice<CodeableConcept, Reference>):
 define "Antithrombotics Not Administered":
   "Antithrombotic Not Administered"
     union "Antithrombotic Class Not Administered"
-
-define fluent function includesOrStartsDuring(condition Condition, encounter Encounter):
-  Interval[condition.onset, condition.abatement] includes encounter.period
-    or condition.onset during encounter.period
 
 define "Flexible Sigmoidoscopy Performed":
   [Procedure: "Flexible Sigmoidoscopy"] FlexibleSigmoidoscopy

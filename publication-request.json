@@ -1,11 +1,11 @@
 {
   "package-id" : "hl7.fhir.uv.cql",
-  "version" : "3.0.0-ballot",
-  "path" : "http://hl7.org/fhir/uv/cql/3.0.0-202609-ballot",
-  "mode": "working",
-  "status" : "ballot",
+  "version" : "3.0.0",
+  "path" : "http://hl7.org/fhir/uv/cql/3.0.0",
+  "mode": "milestone",
+  "status" : "trial-use",
   "sequence" : "STU 3",
-  "desc" : "STU 3 Ballot (v3.0.0-ballot)",
-  "descmd" : "STU 3 Ballot applying implementer feedback, expanding re-use patterns, and introducing cohort definitions and evaluation support.",
+  "desc" : "STU 3 Release (v3.0.0)",
+  "descmd" : "STU 3 Release applying implementer and ballot feedback, expanding re-use patterns, and introducing cohort definitions and evaluation support.",
   "first" : false
 }

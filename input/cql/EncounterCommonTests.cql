@@ -149,7 +149,7 @@ define TestLocationsOfType:
 define TestHospitalizationPeriods:
   case "Case"
     when '01-Hospitalization' then
-      EncounterCommon.hospitalizationPeriods("Finished Encounters") = {
+      "Finished Encounters".hospitalizationPeriods() = {
         Interval[@2024-01-10T20:00:00Z, @2024-01-15T09:00:00Z],
         Interval[@2024-03-01T09:00:00Z, @2024-03-01T09:30:00Z],
         Interval[@2024-06-01T12:00:00Z, @2024-06-01T15:00:00Z],

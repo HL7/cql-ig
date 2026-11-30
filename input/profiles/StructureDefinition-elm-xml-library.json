@@ -29,7 +29,7 @@
       ]
     }
   ],
-  "description": "The ELM CQL Library supports distributing a Clinical Quality Language (CQL) library compiled to Expression Logical Model (ELM) in XML format",
+  "description": "The ELM XML Library supports distributing a Clinical Quality Language (CQL) library compiled to Expression Logical Model (ELM) in XML format",
   "fhirVersion": "4.0.1",
   "mapping": [
     {

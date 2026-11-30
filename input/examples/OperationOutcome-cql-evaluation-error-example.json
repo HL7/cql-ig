@@ -1,0 +1,14 @@
+{
+  "resourceType": "OperationOutcome",
+  "id": "cql-evaluation-error-example",
+  "issue": [
+    {
+      "severity": "error",
+      "code": "processing",
+      "details": {
+        "text": "Evaluation of the expression failed with a run-time error: the argument to singleton from has more than one element."
+      },
+      "diagnostics": "Expression: singleton from PE.\"Blood Glucose Observations\"; Library: http://hl7.org/fhir/uv/cql/Library/ParameterExample (included as PE); Subject: Patient/example"
+    }
+  ]
+}

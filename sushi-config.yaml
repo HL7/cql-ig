@@ -15,7 +15,7 @@ description: >-
   and integrated usage as part of knowledge artifacts.
 status: active
 license: CC0-1.0
-date: 2026-08-04
+date: 2026-11-30
 version: 3.0.0
 
 # Although fhirVersions is 0..* in the ImplementationGuide resource
@@ -30,7 +30,7 @@ fhirVersion: 4.0.1
 # will recognize them as well. In either case, they'll be copied
 # to the IG JSON using the formal names.
 copyrightYear: 2023+
-releaseLabel: CI Build
+releaseLabel: STU 3
 
 # The publisher can be a single item or a list, each with a name and
 # optional url and/or email. The first publisher's name will be used
@@ -151,6 +151,11 @@ pages:
     - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
       valueCode: trial-use
     title: Conformance
+    query-patterns.md:
+      extension:
+      - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
+        valueCode: trial-use
+      title: FHIR Query Patterns
   using-elm.md:
     extension:
     - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
@@ -166,6 +171,11 @@ pages:
     - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
       valueCode: trial-use
     title: Cohort Definitions
+  requirements.md:
+    extension:
+    - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
+      valueCode: informative
+    title: Conformance Requirements Index
   architectural-guidance.md:
     extension:
     - url: http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
@@ -273,6 +283,14 @@ resources:
     name: Example Type Mapping Evaluation Result Parameters
     description: Example Parameters resource showing the result of evaluating the TypeMappingExample library, demonstrating all possible CQL-to-FHIR type mappings.
     exampleCanonical: http://hl7.org/fhir/uv/cql/StructureDefinition/cql-parameters
+  Parameters/cql-library-evaluate-result-example:
+    name: Example Library Evaluation Result Parameters
+    description: Example result of evaluating selected expressions of the TypeMappingExample library using the Library/$evaluate operation, illustrating a list result, a tuple result, a null result, and a result for which the cqf-cqlType extension is required because the CQL type cannot be inferred from the FHIR type.
+    exampleCanonical: http://hl7.org/fhir/uv/cql/StructureDefinition/cql-parameters
+  OperationOutcome/cql-evaluation-error-example:
+    name: Example CQL Evaluation Error
+    description: Example OperationOutcome returned as the response to a $cql operation when evaluation of the expression fails with a run-time error.
+    exampleBoolean: true
   Patient/example:
     name: Example Patient
     description: Example Patient resource used as part of the observation negation example.

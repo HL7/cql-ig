@@ -29,7 +29,7 @@
       ]
     }
   ],
-  "description": "The ELM Library supports distributing a Clinical Quality Language (CQL) library compiled to Expression Logical Model (ELM) in JSON format",
+  "description": "The ELM JSON Library supports distributing a Clinical Quality Language (CQL) library compiled to Expression Logical Model (ELM) in JSON format",
   "fhirVersion": "4.0.1",
   "mapping": [
     {

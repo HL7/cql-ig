@@ -29,7 +29,7 @@
       ]
     }
   ],
-  "description": "The CQL Group Result profile defines conformance expectations for the result of evaluating a FHIR Group Definition. This profile is intended to be consistent with and able to be used as an actual group definition in other contexts such as the various evaluate operations defined in clinical reasoning.",
+  "description": "The CQL Group Result profile defines conformance expectations for the result of evaluating a FHIR Group Definition. This profile is intended to be consistent with and able to be used as an actual group in other contexts such as the various evaluate operations defined in clinical reasoning.",
   "fhirVersion": "4.0.1",
   "mapping": [
     {

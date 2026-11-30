@@ -20,20 +20,20 @@ codesystem "AllergyIntoleranceVerificationStatusCodes": 'http://terminology.hl7.
 codesystem "ConditionCategoryCodes": 'http://terminology.hl7.org/CodeSystem/condition-category'
 
 // Condition Clinical Status Codes - Consider value sets for these
-code "active": 'active' from "ConditionClinicalStatusCodes"
-code "recurrence": 'recurrence' from "ConditionClinicalStatusCodes"
-code "relapse": 'relapse' from "ConditionClinicalStatusCodes"
-code "inactive": 'inactive' from "ConditionClinicalStatusCodes"
-code "remission": 'remission' from "ConditionClinicalStatusCodes"
-code "resolved": 'resolved' from "ConditionClinicalStatusCodes"
+code "condition-active": 'active' from "ConditionClinicalStatusCodes"
+code "condition-recurrence": 'recurrence' from "ConditionClinicalStatusCodes"
+code "condition-relapse": 'relapse' from "ConditionClinicalStatusCodes"
+code "condition-inactive": 'inactive' from "ConditionClinicalStatusCodes"
+code "condition-remission": 'remission' from "ConditionClinicalStatusCodes"
+code "condition-resolved": 'resolved' from "ConditionClinicalStatusCodes"
 
 // Condition Verification Status Codes - Consider value sets for these
-code "unconfirmed": 'unconfirmed' from ConditionVerificationStatusCodes
-code "provisional": 'provisional' from ConditionVerificationStatusCodes
-code "differential": 'differential' from ConditionVerificationStatusCodes
-code "confirmed": 'confirmed' from ConditionVerificationStatusCodes
-code "refuted": 'refuted' from ConditionVerificationStatusCodes
-code "entered-in-error": 'entered-in-error' from ConditionVerificationStatusCodes
+code "condition-unconfirmed": 'unconfirmed' from "ConditionVerificationStatusCodes"
+code "condition-provisional": 'provisional' from "ConditionVerificationStatusCodes"
+code "condition-differential": 'differential' from "ConditionVerificationStatusCodes"
+code "condition-confirmed": 'confirmed' from "ConditionVerificationStatusCodes"
+code "condition-refuted": 'refuted' from "ConditionVerificationStatusCodes"
+code "condition-entered-in-error": 'entered-in-error' from "ConditionVerificationStatusCodes"
 
 // Allergy/Intolerance Clinical Status Codes - Consider value sets for these
 code "allergy-active": 'active' from "AllergyIntoleranceClinicalStatusCodes"
@@ -41,9 +41,9 @@ code "allergy-inactive": 'inactive' from "AllergyIntoleranceClinicalStatusCodes"
 code "allergy-resolved": 'resolved' from "AllergyIntoleranceClinicalStatusCodes"
 
 // Allergy/Intolerance Verification Status Codes - Consider value sets for these
-code "allergy-unconfirmed": 'unconfirmed' from AllergyIntoleranceVerificationStatusCodes
-code "allergy-confirmed": 'confirmed' from AllergyIntoleranceVerificationStatusCodes
-code "allergy-refuted": 'refuted' from AllergyIntoleranceVerificationStatusCodes
+code "allergy-unconfirmed": 'unconfirmed' from "AllergyIntoleranceVerificationStatusCodes"
+code "allergy-confirmed": 'confirmed' from "AllergyIntoleranceVerificationStatusCodes"
+code "allergy-refuted": 'refuted' from "AllergyIntoleranceVerificationStatusCodes"
 
 // Condition Category Codes
 code "problem-list-item": 'problem-list-item' from "ConditionCategoryCodes" display 'Problem List Item'
@@ -64,7 +64,7 @@ define fluent function hasCategory(condition FHIR.Condition, category Code):
   )
 
 /*
-@description: Returns true if the given condition is a problem list item.
+@description: Returns true if the given condition is a problem list item
 */
 define fluent function isProblemListItem(condition FHIR.Condition):
   exists (condition.category C
@@ -87,11 +87,11 @@ define fluent function assertedDate(condition FHIR.Condition):
 
 /*
 @description: Returns an interval representing the normalized Abatement of a given Condition resource.
-@comment: @comment: If the abatement element of the Condition is represented as a DateTime, the result
-is an interval beginning and ending on that DateTime.
-If the abatement is represented as a Quantity, the quantity is expected to be a calendar-duration and is interpreted as the age of the patient. The
+@comment: If the abatement element of the Condition is a dateTime, the result is an interval beginning and ending on that DateTime.
+If the abatement is a Period, the result is the Period converted to an Interval of DateTime.
+If the abatement is an Age, the age is expected to be a calendar duration and is interpreted as the age of the patient. The
 result is the interval during which the patient was that age.
-If the abatement is represented as a Quantity Interval, the quantities are expected to be calendar-durations and are interpreted as an age range during
+If the abatement is a Range, the quantities are expected to be calendar durations and are interpreted as an age range during
 which the abatement occurred. The result is the interval during which the patient was the ages in the range.
 
 NOTE: Due to the complexity of determining an interval from a String, this function will throw
@@ -108,9 +108,7 @@ define fluent function abatementInterval(condition Condition):
     Patient.whenAged(FHIRHelpers.ToQuantity(condition.abatement as FHIR.Age))
   else if condition.abatement is FHIR.Range then
     Patient.whenAged(FHIRHelpers.ToInterval(condition.abatement as FHIR.Range))
-  else if condition.abatement is FHIR.boolean then
-    Interval[end of condition.onset.toInterval(), condition.recordedDate)
-  else 
+  else
     null
 
 /*
@@ -140,7 +138,7 @@ define fluent function prevalencePeriod(condition FHIR.Condition):
   )
 
 /*
-@description: Relevant date for a condition, either the onset, asserted date, or recorded date, whichever is available
+@description: Returns the relevant date for a condition, either the onset, asserted date, or recorded date, whichever is available
 @comment: This function returns the _diagnosis date_ for a given condition, which is determined by the first available date of:
 
 * earliest onset date
@@ -184,9 +182,9 @@ define fluent function authorDateTime(condition FHIR.Condition):
 @description: Returns true if the given condition has a clinical status of active, recurrence, or relapse
 */
 define fluent function isActive(condition FHIR.Condition):
-  condition.clinicalStatus ~ "active"
-    or condition.clinicalStatus ~ "recurrence"
-    or condition.clinicalStatus ~ "relapse"
+  condition.clinicalStatus ~ "condition-active"
+    or condition.clinicalStatus ~ "condition-recurrence"
+    or condition.clinicalStatus ~ "condition-relapse"
 
 /*
 @description: Returns conditions in the given list that have a clinical status of active, recurrence, or relapse
@@ -196,14 +194,83 @@ define fluent function active(conditions List<FHIR.Condition>):
     where C.isActive()
 
 /*
+@description: Returns true if the given condition has a clinical status of recurrence
+*/
+define fluent function isRecurrence(condition FHIR.Condition):
+  condition.clinicalStatus ~ "condition-recurrence"
+
+/*
+@description: Returns conditions in the given list that have a clinical status of recurrence
+*/
+define fluent function recurrence(conditions List<FHIR.Condition>):
+  conditions C
+    where C.isRecurrence()
+
+/*
+@description: Returns true if the given condition has a clinical status of relapse
+*/
+define fluent function isRelapse(condition FHIR.Condition):
+  condition.clinicalStatus ~ "condition-relapse"
+
+/*
+@description: Returns conditions in the given list that have a clinical status of relapse
+*/
+define fluent function relapse(conditions List<FHIR.Condition>):
+  conditions C
+    where C.isRelapse()
+
+/*
+@description: Returns true if the given condition has a clinical status of inactive, remission, or resolved
+@comment: The remission and resolved clinical statuses are specializations of inactive in the condition-clinical
+code system, so a condition in remission or resolved is also inactive.
+*/
+define fluent function isInactive(condition FHIR.Condition):
+  condition.clinicalStatus ~ "condition-inactive"
+    or condition.clinicalStatus ~ "condition-remission"
+    or condition.clinicalStatus ~ "condition-resolved"
+
+/*
+@description: Returns conditions in the given list that have a clinical status of inactive, remission, or resolved
+*/
+define fluent function inactive(conditions List<FHIR.Condition>):
+  conditions C
+    where C.isInactive()
+
+/*
+@description: Returns true if the given condition has a clinical status of remission
+*/
+define fluent function isRemission(condition FHIR.Condition):
+  condition.clinicalStatus ~ "condition-remission"
+
+/*
+@description: Returns conditions in the given list that have a clinical status of remission
+*/
+define fluent function remission(conditions List<FHIR.Condition>):
+  conditions C
+    where C.isRemission()
+
+/*
+@description: Returns true if the given condition has a clinical status of resolved
+*/
+define fluent function isResolved(condition FHIR.Condition):
+  condition.clinicalStatus ~ "condition-resolved"
+
+/*
+@description: Returns conditions in the given list that have a clinical status of resolved
+*/
+define fluent function resolved(conditions List<FHIR.Condition>):
+  conditions C
+    where C.isResolved()
+
+/*
 @description: Returns true if the given condition either has no verification status or has a verification status of confirmed, unconfirmed, provisional, or differential
 */
 define fluent function isVerified(condition FHIR.Condition):
   condition.verificationStatus is not null implies
-    (condition.verificationStatus ~ "confirmed"
-      or condition.verificationStatus ~ "unconfirmed"
-      or condition.verificationStatus ~ "provisional"
-      or condition.verificationStatus ~ "differential"
+    (condition.verificationStatus ~ "condition-confirmed"
+      or condition.verificationStatus ~ "condition-unconfirmed"
+      or condition.verificationStatus ~ "condition-provisional"
+      or condition.verificationStatus ~ "condition-differential"
     )
 
 /*
@@ -217,7 +284,7 @@ define fluent function verified(conditions List<FHIR.Condition>):
 @description: Returns true if the given condition has a verification status of unconfirmed
 */
 define fluent function isUnconfirmed(condition FHIR.Condition):
-  condition.verificationStatus ~ "unconfirmed"
+  condition.verificationStatus ~ "condition-unconfirmed"
 
 /*
 @description: Returns conditions in the given list that have a verification status of unconfirmed
@@ -230,7 +297,7 @@ define fluent function unconfirmed(conditions List<FHIR.Condition>):
 @description: Returns true if the given condition has a verification status of provisional
 */
 define fluent function isProvisional(condition FHIR.Condition):
-  condition.verificationStatus ~ "provisional"
+  condition.verificationStatus ~ "condition-provisional"
 
 /*
 @description: Returns conditions in the given list that have a verification status of provisional
@@ -243,7 +310,7 @@ define fluent function provisional(conditions List<FHIR.Condition>):
 @description: Returns true if the given condition has a verification status of differential
 */
 define fluent function isDifferential(condition FHIR.Condition):
-  condition.verificationStatus ~ "differential"
+  condition.verificationStatus ~ "condition-differential"
 
 /*
 @description: Returns conditions in the given list that have a verification status of differential
@@ -256,7 +323,7 @@ define fluent function differential(conditions List<FHIR.Condition>):
 @description: Returns true if the given condition has a verification status of confirmed
 */
 define fluent function isConfirmed(condition FHIR.Condition):
-  condition.verificationStatus ~ "confirmed"
+  condition.verificationStatus ~ "condition-confirmed"
 
 /*
 @description: Returns conditions in the given list that have a verification status of confirmed
@@ -269,7 +336,7 @@ define fluent function confirmed(conditions List<FHIR.Condition>):
 @description: Returns true if the given condition has a verification status of refuted
 */
 define fluent function isRefuted(condition FHIR.Condition):
-  condition.verificationStatus ~ "refuted"
+  condition.verificationStatus ~ "condition-refuted"
 
 /*
 @description: Returns conditions in the given list that have a verification status of refuted
@@ -322,28 +389,26 @@ which the abatement occurred. The result is the interval during which the patien
 If the resolutionAge is present, the result is the interval during which the patient was the resolution age.
 
 NOTE: Due to the complexity of determining an interval from a String, this function will throw
-a run-time exception if used with a Condition instance that has a String as the abatement value.
+a run-time exception if used with an AllergyIntolerance instance that has a String as the abatement value.
 */
 define fluent function abatementInterval(allergyIntolerance AllergyIntolerance):
   allergyIntolerance A
     let 
-      abatement: A.abatement(),
-      resolutionAge: A.resolutionAge()
+      AbatementValue: A.abatement(),
+      ResolutionAgeValue: A.resolutionAge()
     return
-      if abatement is FHIR.dateTime then
-        Interval[FHIRHelpers.ToDateTime(abatement as FHIR.dateTime), FHIRHelpers.ToDateTime(abatement as FHIR.dateTime)]
-      else if abatement is FHIR.Period then
-        FHIRHelpers.ToInterval(abatement as FHIR.Period)
-      else if abatement is FHIR.string then
+      if AbatementValue is FHIR.dateTime then
+        Interval[FHIRHelpers.ToDateTime(AbatementValue as FHIR.dateTime), FHIRHelpers.ToDateTime(AbatementValue as FHIR.dateTime)]
+      else if AbatementValue is FHIR.Period then
+        FHIRHelpers.ToInterval(AbatementValue as FHIR.Period)
+      else if AbatementValue is FHIR.string then
         Message(null as Interval<DateTime>, true, 'NOT_IMPLEMENTED', 'Error', 'Calculation of an interval from a String value is not supported')
-      else if abatement is FHIR.Age then
-        Patient.whenAged(FHIRHelpers.ToQuantity(abatement as FHIR.Age))
-      else if abatement is FHIR.Range then
-        Patient.whenAged(FHIRHelpers.ToInterval(abatement as FHIR.Range))
-      else if abatement is FHIR.boolean then
-        Interval[end of A.onset.toInterval(), A.recordedDate)
-      else if resolutionAge is not null then
-        Patient.whenAged(FHIRHelpers.ToQuantity(resolutionAge))
+      else if AbatementValue is FHIR.Age then
+        Patient.whenAged(FHIRHelpers.ToQuantity(AbatementValue as FHIR.Age))
+      else if AbatementValue is FHIR.Range then
+        Patient.whenAged(FHIRHelpers.ToInterval(AbatementValue as FHIR.Range))
+      else if ResolutionAgeValue is not null then
+        Patient.whenAged(FHIRHelpers.ToQuantity(ResolutionAgeValue))
       else 
         null
 
@@ -374,7 +439,7 @@ define fluent function prevalencePeriod(allergyIntolerance FHIR.AllergyIntoleran
   )
 
 /*
-@description: Relevant date for an allergy/intolerance, either the onset, asserted date, or recorded date, whichever is available
+@description: Returns the relevant date for an allergy/intolerance, either the onset, asserted date, or recorded date, whichever is available
 @comment: This function returns the _relevant date_ for a given allergy/intolerance, which is determined by the first available date of:
 
 * earliest onset date

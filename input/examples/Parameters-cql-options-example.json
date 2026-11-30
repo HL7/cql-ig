@@ -7,8 +7,11 @@
         ]
     },
     "parameter": [ {
+      "name": "translator",
+      "valueString": "https://github.com/cqframework/clinical_quality_language"
+    }, {
       "name": "translatorVersion",
-      "valueString": "2.9.0-SNAPSHOT"
+      "valueString": "3.9.0"
     }, {
     "name": "enableAnnotations",
     "valueBoolean": true

@@ -82,6 +82,7 @@ define TestCurrentAge:
     when '01-Birth-Date' then
       Patient.ageInYears() = Patient.ageInYearsAt(Now())
         and Patient.ageInMonths() = Patient.ageInMonthsAt(Now())
+        and Patient.ageInDays() = Patient.ageInDaysAt(Now())
     else true
   end
 

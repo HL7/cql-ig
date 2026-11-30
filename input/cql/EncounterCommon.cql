@@ -27,6 +27,9 @@ code "CC": 'CC' from "Diagnosis Role" display 'Chief complaint'
 code "CM": 'CM' from "Diagnosis Role" display 'Comorbidity diagnosis'
 code "pre-op": 'pre-op' from "Diagnosis Role" display 'pre-op diagnosis'
 code "post-op": 'post-op' from "Diagnosis Role" display 'post-op diagnosis'
+/*
+@deprecated: Use the "Billing" code instead
+*/
 code "billing": 'billing' from "Diagnosis Role" display 'billing diagnosis'
 code "Billing": 'billing' from "Diagnosis Role" display 'Billing'
 
@@ -99,7 +102,7 @@ define fluent function isDiagnosisFor(condition FHIR.Condition, encounter FHIR.E
 @description: Returns the conditions from the given list that are referenced by a diagnosis of the given encounter
 with the given role
 @comment: The role is tested against the `use` element of the diagnosis, which is bound to the
-[DiagnosisRole](http://terminology.hl7.org/ValueSet/diagnosis-role) value set (e.g. `"AD"`, `"DD"`, `"billing"`).
+[DiagnosisRole](http://terminology.hl7.org/ValueSet/diagnosis-role) value set (e.g. `"AD"`, `"DD"`, `"Billing"`).
 */
 define fluent function diagnoses(encounter FHIR.Encounter, conditions List<FHIR.Condition>, role System.Code):
   conditions C
@@ -114,7 +117,7 @@ not in the given list, the result is `null`.
 define fluent function principalDiagnosis(encounter FHIR.Encounter, conditions List<FHIR.Condition>):
   First(
     conditions C
-      where exists (encounter.diagnosis D where D.use ~ "billing" and D.rank = 1 and D.condition.references(C))
+      where exists (encounter.diagnosis D where D.use ~ "Billing" and D.rank = 1 and D.condition.references(C))
   )
 
 /*
@@ -126,7 +129,7 @@ has no such diagnosis, or the diagnosis references a procedure that is not in th
 define fluent function principalProcedure(encounter FHIR.Encounter, procedures List<FHIR.Procedure>):
   First(
     procedures P
-      where exists (encounter.diagnosis D where D.use ~ "billing" and D.rank = 1 and D.condition.references(P))
+      where exists (encounter.diagnosis D where D.use ~ "Billing" and D.rank = 1 and D.condition.references(P))
   )
 
 /*
@@ -173,7 +176,7 @@ no more than 1 hour after the end of the previous encounter, or overlaps it (for
 visit, followed by observation, followed by an inpatient admission). The encounters given determine which
 encounters are considered, and should be limited to encounters that have ended (e.g. `status = 'finished'`).
 */
-define function hospitalizationPeriods(encounters List<FHIR.Encounter>):
+define fluent function hospitalizationPeriods(encounters List<FHIR.Encounter>):
   (collapse (encounters E return Interval[start of E.relevantPeriod() - 1 hour, end of E.relevantPeriod()])) P
     return Interval[start of P + 1 hour, end of P]
 
@@ -187,7 +190,7 @@ encounter (if any) to the end of the inpatient encounter (or of any encounter th
 */
 define fluent function hospitalization(encounter FHIR.Encounter, encounters List<FHIR.Encounter>):
   First(
-    (hospitalizationPeriods(encounters union { encounter })) H
+    ((encounters union { encounter }).hospitalizationPeriods()) H
       where encounter.relevantPeriod() during H
   )
 

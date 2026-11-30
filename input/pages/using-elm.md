@@ -29,7 +29,7 @@ For ELM content to be evaluated consistently in different environments, an execu
 |Test data with expected results|The [Testing](https://hl7.org/fhir/uv/crmi/testing.html) topic of the CRMI implementation guide|
 {: .grid .new-content}
 
-Before evaluating ELM, evaluating environments need to determine whether the ELM is suitable for use in that environment, as described in [ELM Suitability](#elm-suitability). Evaluating environments should not silently substitute a different ModelInfo or translator configuration than the one used to produce the ELM. If such a substitution is made (e.g. re-translating the source CQL with different translator options), it should be recorded, for example, in the results of the evaluation.
+Before evaluating ELM, evaluating environments need to determine whether the ELM is suitable for use in that environment, as described in [ELM Suitability](#elm-suitability). It is recommended that evaluating environments not silently substitute a different ModelInfo or translator configuration than the one used to produce the ELM. If such a substitution is made (e.g. re-translating the source CQL with different translator options), it is recommended that the substitution be recorded, for example, in the results of the evaluation.
 {:.new-content}
 
 **Conformance Requirement 5.1 (ELM Libraries):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-1)
@@ -67,7 +67,7 @@ For knowledge artifact development with FHIR, the following options are recommen
 #### Specifying Translator Options
 {: #specifying-translator-options}
 
-The FHIR specification defines the [cqlOptions](http://hl7.org/fhir/extensions/StructureDefinition-cqf-cqlOptions.html) extension to support defining the expected translator options used with a given Library, or set of Libraries. When this extension is not used, the recommended options above **SHOULD** be used. When this extension is present on a Library, it **SHALL** be used to provide options to the translator when translating CQL for that library. When this extension is present in an asset collection or implementation guide, it **SHALL** be used to provide options to the translator unless the options are provided directly by the library.
+The FHIR Extensions Pack defines the [cqlOptions]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlOptions.html) extension to support defining the expected translator options used with a given Library, or set of Libraries. When this extension is not used, the recommended options above **SHOULD** be used. When this extension is present on a Library, it **SHALL** be used to provide options to the translator when translating CQL for that library. When this extension is present in an asset collection or implementation guide, it **SHALL** be used to provide options to the translator unless the options are provided directly by the library.
 
 **Conformance Requirement 5.3 (Specifying Translator Options):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-3)
 {: #conformance-requirement-5-3}
@@ -75,12 +75,12 @@ The FHIR specification defines the [cqlOptions](http://hl7.org/fhir/extensions/S
 _FHIR-specific requirement and best practice:_ These requirements describe how translator options are specified for CQL and ELM libraries represented as FHIR Library resources.
 {:.new-content}
 
-1. Translator options **SHOULD** be provided in either a CQLLibrary or an ELMLibrary
+1. Translator options **SHOULD** be provided in a [CQLLibrary](StructureDefinition-cql-library.html), [ELMJSONLibrary](StructureDefinition-elm-json-library.html), or [ELMXMLLibrary](StructureDefinition-elm-xml-library.html)
 2. Translator options specified in a Library take precedence over options defined in an asset collection or implementation guide
 3. If no translator options are provided, the recommended options above **SHOULD** be used
-4. If translator options are provided in a CQLLibrary or ELMLibrary, the options **SHALL** be consistent with the translator options reported by the ELM content
+4. If translator options are provided in a CQLLibrary, ELMJSONLibrary, or ELMXMLLibrary, the options **SHALL** be consistent with the translator options reported by the ELM content
 
-The `cqlOptions` extension references a contained `Parameters` resource that contains a parameter for each option specified, as well as a `translatorVersion` parameter that indicates the version of the translator used to produce the ELM. For example:
+The `cqlOptions` extension references a contained `Parameters` resource conforming to the [CQL Options](StructureDefinition-cql-options.html) profile, which contains a parameter for each option specified, as well as `translator` and `translatorVersion` parameters that indicate the translator, and the version of the translator, used to produce the ELM. For example:
 
 ```json
 {
@@ -92,21 +92,27 @@ The `cqlOptions` extension references a contained `Parameters` resource that con
   "contained": [ {
     "resourceType": "Parameters",
     "id": "options",
+    "meta": {
+      "profile": [ "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-options" ]
+    },
     "parameter": [ {
+      "name": "translator",
+      "valueString": "https://github.com/cqframework/clinical_quality_language"
+    }, {
       "name": "translatorVersion",
-      "valueString": "2.9.0-SNAPSHOT"
+      "valueString": "3.9.0"
     }, {
-      "name": "option",
-      "valueString": "EnableAnnotations"
+      "name": "enableAnnotations",
+      "valueBoolean": true
     }, {
-      "name": "option",
-      "valueString": "EnableLocators"
+      "name": "enableLocators",
+      "valueBoolean": true
     }, {
-      "name": "option",
-      "valueString": "DisableListDemotion"
+      "name": "disableListDemotion",
+      "valueBoolean": true
     }, {
-      "name": "option",
-      "valueString": "DisableListPromotion"
+      "name": "disableListPromotion",
+      "valueBoolean": true
     }, {
       "name": "format",
       "valueString": "XML"
@@ -145,8 +151,8 @@ The `cqlOptions` extension references a contained `Parameters` resource that con
       "reference": "#options"
     }
   } ],
-  "url": "http://ecqi.healthit.gov/ecqms/Library/FHIRCommon",
-  "version": "4.1.000",
+  "url": "http://hl7.org/fhir/uv/cql/Library/FHIRCommon",
+  "version": "3.0.0",
   "name": "FHIRCommon",
   ...
 }
@@ -155,7 +161,7 @@ The `cqlOptions` extension references a contained `Parameters` resource that con
 #### ELM Suitability
 {: #elm-suitability}
 
-Because certain translator options impact language features and functionality, translated ELM may not be suitable for use in all contexts if the options used to produce the ELM are inconsistent with the options in use in the evaluating environment. To determine suitability of ELM for use in a given environment, the following guidance **SHALL** be followed:
+Because certain translator options impact language features and functionality, translated ELM may not be suitable for use in all contexts if the options used to produce the ELM are inconsistent with the options in use in the evaluating environment. The suitability of ELM for use in a given environment is determined as described in the following requirements:
 
 **Conformance Requirement 5.4 (ELM Suitability):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-5-4)
 {: #conformance-requirement-5-4}
@@ -165,7 +171,7 @@ _General CQL requirement (and best practice, item 4):_ The suitability of ELM fo
 
 1. If the library has function overloads (i.e. function definitions with the same name and different argument lists), the ELM **SHALL** have been translated with a SignatureLevel of `Overloads` or `All`
 2. If the evaluation environment or the ELM translator options have a compatibility level set, the compatibility level of the environment **SHALL** be consistent with the compatibility level used to produce the ELM
-3. If the ELM has a compatibility level set, it **SHALL** be consistent with the version of the translator used in the evaluation environment
+3. If the ELM has a compatibility level set, the version of the translator used in the evaluation environment **SHALL** support that compatibility level
 4. The translator version used to produce the ELM **SHOULD** be consistent with the translator version used in the evaluation environment
 5. The translator options used in the evaluation environment **SHALL** be consistent with the translator options used to produce the ELM for at least the following options:
     * DisableListTraversal

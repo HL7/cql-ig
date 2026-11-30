@@ -4,16 +4,25 @@
 
 This topic provides patterns for accessing information about encounters in CQL, using the FHIR [Encounter](https://hl7.org/fhir/R4/encounter.html) resource. An encounter is an interaction between a patient and one or more healthcare providers for the purpose of providing healthcare services or assessing the health status of the patient, such as an office visit, an emergency department visit, or an inpatient admission.
 
-The functions used in the examples below are defined in the [EncounterCommon](Library-EncounterCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library:
+The functions used in the examples below are defined in the [EncounterCommon](Library-EncounterCommon.html) library, which content IGs can use by including it, together with the [FHIRCommon](Library-FHIRCommon.html) library. Some examples also use functions for the Condition resource defined in the [ConditionCommon](Library-ConditionCommon.html) library (see [Condition and Allergy Patterns](patterns-condition.html)):
 
 ```cql
-include hl7.fhir.uv.cql.FHIRCommon
-include hl7.fhir.uv.cql.EncounterCommon
+using FHIR version '4.0.1'
+
+include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
+include hl7.fhir.uv.cql.FHIRCommon version '3.0.0' called FHIRCommon
+include hl7.fhir.uv.cql.EncounterCommon version '3.0.0' called EncounterCommon
+include hl7.fhir.uv.cql.ConditionCommon version '3.0.0' called ConditionCommon
 ```
 
-Some examples also use functions for the Condition resource defined in the [ConditionCommon](Library-ConditionCommon.html) library (see [Condition and Allergy Patterns](patterns-condition.html)).
+|Quick Reference||
+|---|---|
+|Libraries|[EncounterCommon](Library-EncounterCommon.html), [ConditionCommon](Library-ConditionCommon.html), [FHIRCommon](Library-FHIRCommon.html), using the subset of the [standard include block](patterns.html#standard-include-block) shown above|
+|Main functions|EncounterCommon: `relevantPeriod()`, `lengthOfStay()`, `isReasonForVisit()`, `diagnoses()`, `principalDiagnosis()`, `isDiagnosisFor()`, `locationsOfType()`, `hospitalization()`, `hospitalizationLengthOfStay()`, `hospitalDays()`, `hospitalDayNumber()`, and the codes `"AD"`, `"ER"`, and `"ICU"`; ConditionCommon: `isProblemListItem()`, `prevalencePeriod()`, `relevantPeriod()`|
+|See also|[Patterns](patterns.html) (including the [Roadmap](patterns.html#roadmap)), [Conventions](conventions.html), [Library Reference](reference.html#shared-library-index)|
+{: .grid}
 
-> NOTE: The diagnosis role codes (`"AD"`, `"DD"`, `"CC"`, `"CM"`, `"pre-op"`, `"post-op"`, `"billing"`, and `"Billing"`), the location role codes (`"ER"` and `"ICU"`), and the Encounter `relevantPeriod()` function were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in EncounterCommon.
+> NOTE: The diagnosis role codes (`"AD"`, `"DD"`, `"CC"`, `"CM"`, `"pre-op"`, `"post-op"`, `"billing"`, and `"Billing"`), the location role codes (`"ER"` and `"ICU"`), and the Encounter `relevantPeriod()` function were defined in FHIRCommon in previous versions of this implementation guide, and are now defined in EncounterCommon. The `"billing"` code duplicates the `"Billing"` code, and is deprecated.
 
 ### Modifier Elements
 {: #encounter-modifier-elements}
@@ -196,7 +205,7 @@ As with diagnoses, the function takes the list of Location resources to consider
 
 Although systems often record each stage of a hospital stay as a separate encounter (for example, an emergency department visit, followed by observation, followed by an inpatient admission), logic is often concerned with the hospital stay as a whole: for example, whether an intervention was performed at any point during the stay, or the total length of the stay. A common approach is to treat a series of encounters as a single _hospitalization_ when each encounter starts no more than 1 hour after the end of the previous encounter (or overlaps it). The EncounterCommon library defines the following functions for this approach:
 
-* `hospitalizationPeriods(encounters)`: Returns the hospitalization periods represented by the given encounters
+* `encounters.hospitalizationPeriods()`: Returns the hospitalization periods represented by the given encounters
 * `.hospitalization(encounters)`: Returns the hospitalization period that includes the given encounter, considering the given encounters
 * `.hospitalizationEncounters(encounters)`: Returns the encounters included in the hospitalization that includes the given encounter, ordered by the start of their period
 * `.hospitalizationLengthOfStay(encounters)`: Returns the length of stay in days of the hospitalization that includes the given encounter

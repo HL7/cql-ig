@@ -1,0 +1,84 @@
+{
+  "resourceType": "Parameters",
+  "id": "cql-library-evaluate-result-example",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-parameters"
+    ]
+  },
+  "parameter": [
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
+          "valueString": "List<System.Integer>"
+        }
+      ],
+      "name": "CQLListExample",
+      "valueInteger": 1
+    },
+    {
+      "name": "CQLListExample",
+      "valueInteger": 2
+    },
+    {
+      "name": "CQLListExample",
+      "valueInteger": 3
+    },
+    {
+      "name": "CQLListExample",
+      "valueInteger": 4
+    },
+    {
+      "name": "CQLListExample",
+      "valueInteger": 5
+    },
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
+          "valueString": "Tuple{X:System.Integer,Y:System.Integer}"
+        }
+      ],
+      "name": "CQLTupleExample",
+      "part": [
+        {
+          "name": "X",
+          "valueInteger": 1
+        },
+        {
+          "name": "Y",
+          "valueInteger": 1
+        }
+      ]
+    },
+    {
+      "name": "CQLBooleanNullExample",
+      "_valueBoolean": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+            "valueCode": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
+          "valueString": "Interval<System.Integer>"
+        }
+      ],
+      "name": "CQLIntegerIntervalExample",
+      "valueRange": {
+        "low": {
+          "value": 5
+        },
+        "high": {
+          "value": 10
+        }
+      }
+    }
+  ]
+}

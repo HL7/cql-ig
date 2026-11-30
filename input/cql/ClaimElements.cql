@@ -105,6 +105,7 @@ define "Claim Diagnosis":
       return
         C.diagnosis D
           return {
+            claim: C,
             claimId: C.id,
             sequence: D.sequence,
             diagnosis: D.diagnosis,
@@ -144,7 +145,7 @@ define "Claim Item Diagnosis":
   )
 
 /*
-@description: Determines whether the given claim item diagnosis is related to the given encounter
+@description: Returns true if the given claim item diagnosis is related to the given encounter
 @comment: Returns true if the claim item diagnosis references the given encounter, has a serviced
 period during the encounter period, or the claim's billable period is during the encounter period.
 Returns false only if all three are false. If the relationship can't be established, the result is
@@ -189,6 +190,7 @@ define "Claim Procedure":
       return
         C.procedure P
           return {
+            claim: C,
             claimId: C.id,
             sequence: P.sequence,
             type: P.type,
