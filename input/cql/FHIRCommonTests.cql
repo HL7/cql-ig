@@ -443,6 +443,12 @@ define _76B_TestToDayNumbersLessThanOneDay:
     and not exists Interval[@2024-01-10T20:00:00.000Z, @2024-01-10T20:00:00.000Z].toDayNumbers()
     and Interval[@2024-01-10T20:00:00.000Z, @2024-01-11T08:00:00.000Z].toDayNumbers() is not null
 
+// FHIR-59691: 20:00-05:00 to 00:30Z two days later is 23.5 elapsed hours, although the recorded clock values are 28.5
+// hours apart, so there is no complete day (previously an invalid interval error)
+define _76C_TestToDayNumbersOffsets:
+  not exists Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-12T00:30:00.000Z].toDayNumbers()
+    and Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-12T02:00:00.000Z].toDayNumbers() = { 1 }
+
 //* _77_ define fluent function daysInPeriod(period Interval<DateTime>):
 // NOTE: This test should result in true, but daysInPeriod is returning 
 // Interval<Date> so the result of the comparison is null
@@ -479,6 +485,24 @@ define _77_TestDaysInPeriod:
       "dayPeriod": Interval[@2024-01-09T00:00:00.000, @2024-01-10T00:00:00.000)
     }  
   }
+
+// Each day is a complete 24-hour period from the start of the interval, and a final partial day is not included
+define _77C_TestDaysInPeriodPartialDay:
+  ((Interval[@2024-01-10T20:00:00.000Z, @2024-01-13T08:00:00.000Z].daysInPeriod()) D
+    return Tuple { dayIndex: D.dayIndex, dayPeriod: D.dayPeriod })
+  = {
+    Tuple { dayIndex: 1, dayPeriod: Interval[@2024-01-10T20:00:00.000Z, @2024-01-11T20:00:00.000Z) },
+    Tuple { dayIndex: 2, dayPeriod: Interval[@2024-01-11T20:00:00.000Z, @2024-01-12T20:00:00.000Z) }
+  }
+
+// FHIR-59691: no day has an empty (invalid) period, including when the start and end have different timezone offsets
+define _77D_TestDaysInPeriodOffsets:
+  not exists Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-12T00:30:00.000Z].daysInPeriod()
+    and ((Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-12T02:00:00.000Z].daysInPeriod()) D return D.dayPeriod)
+      = { Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-11T20:00:00.000-05:00) }
+
+define _77E_TestDaysInPeriodLessThanOneDay:
+  not exists Interval[@2024-01-10T20:00:00.000Z, @2024-01-11T08:00:00.000Z].daysInPeriod()
 
 //* _77A_ define fluent function daysInPeriod(period Interval<DateTime>):
 // This is a debug test for _77_ above, can be deleted once that issue is resolved

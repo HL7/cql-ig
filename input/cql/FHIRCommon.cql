@@ -686,28 +686,28 @@ define fluent function notRejected(serviceRequests List<FHIR.ServiceRequest>):
 from 1 to the number of complete 24-hour periods from the start of the interval
 @comment: Days are 24-hour periods counted from the start of the interval, not calendar days (for calendar days, see the
 EncounterCommon hospital day functions). A final period of less than 24 hours is not included, so an interval shorter
-than 24 hours results in an empty list. See `daysInPeriod()` for the periods themselves.
+than 24 hours results in an empty list. A period is complete when 24 hours have elapsed, so the result is the same
+when the start and end of the interval have different timezone offsets (for example, across a daylight saving change).
+See `daysInPeriod()` for the periods themselves.
 */
 define fluent function toDayNumbers(period Interval<DateTime>):
   if duration in days between start of period and end of period < 1 then List<Integer>{}
   else
     ( expand { Interval[1, duration in days between start of period and end of period] } ) DayNumber
+      where start of period + (24 hours * end of DayNumber) <= end of period
       return end of DayNumber
 
 /*
-@description: Creates a list of 24 hour long intervals in an interval paired with the index (1 indexed) to which 24 hour interval it is.
-Note that the result will include intervals that are closed at the beginning and open at the end
+@description: Returns the complete 24-hour periods in the given interval, each with its day number (starting at 1)
+@comment: Each period is closed at the beginning and open at the end, so day N is
+`Interval[start of period + 24 hours * (N - 1), start of period + 24 hours * N)`. Days are 24-hour periods counted
+from the start of the interval, not calendar days (for calendar days, see the EncounterCommon hospital day
+functions). A final period of less than 24 hours is not included, so an interval shorter than 24 hours results in an
+empty list (see `toDayNumbers()`).
 */
 define fluent function daysInPeriod(period Interval<DateTime>):
   ( period.toDayNumbers() ) DayIndex
-    let 
-      startPeriod: start of period + (24 hours * (DayIndex - 1)),
-      endPeriod: 
-        if (hours between startPeriod and end of period < 24) then 
-          startPeriod
-        else 
-          start of period + (24 hours * DayIndex)
     return Tuple {
       dayIndex: DayIndex,
-      dayPeriod: Interval[startPeriod, endPeriod)
+      dayPeriod: Interval[start of period + (24 hours * (DayIndex - 1)), start of period + (24 hours * DayIndex))
     }

@@ -35,6 +35,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 * [FHIR-59174](https://jira.hl7.org/browse/FHIR-59174): Referenced the CQL 2.0 parameter constraint capability, and described the use of the targetConstraint extension to represent parameter constraints in the Library resource ([here](conformance.html#parameter-constraints))
 * [FHIR-59708](https://jira.hl7.org/browse/FHIR-59708): Added prevalencePeriod, relevantDate, and relevantPeriod functions for Condition and AllergyIntolerance to FHIRCommon, and deprecated prevalenceInterval
 * [FHIR-59689](https://jira.hl7.org/browse/FHIR-59689): Fixed the FHIRCommon toDayNumbers function to return an empty list, rather than an invalid interval, for an interval of less than 24 hours, and clarified that its days are complete 24-hour periods from the start of the interval, not calendar days
+* [FHIR-59691](https://jira.hl7.org/browse/FHIR-59691): Fixed the FHIRCommon daysInPeriod function so that every day is a complete 24-hour period, rather than an invalid empty interval for a final partial day, including when the start and end of the interval have different timezone offsets, and updated toDayNumbers to count only complete 24-hour periods of elapsed time
 
 #### Non-Substantive Changes
 

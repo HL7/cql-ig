@@ -146,7 +146,7 @@ The following index lists the public declarations (code systems, codes, expressi
 
 |Declaration|Kind|Library|Description|Discussed in|
 |---|---|---|---|---|
-| [`daysInPeriod(Interval<DateTime>)`](Library-FHIRCommon.html) | Fluent function | [FHIRCommon](Library-FHIRCommon.html) | Creates a list of 24 hour long intervals in an interval paired with the index (1 indexed) to which 24 hour interval it is. Note that the result will include intervals that are closed at the beginning and open at the end |  |
+| [`daysInPeriod(Interval<DateTime>)`](Library-FHIRCommon.html) | Fluent function | [FHIRCommon](Library-FHIRCommon.html) | Returns the complete 24-hour periods in the given interval, each with its day number (starting at 1) |  |
 | [`"DD"`](Library-EncounterCommon.html) | Code | [EncounterCommon](Library-EncounterCommon.html) | _Code `DD` from “Diagnosis Role”._ |  |
 | [`"Dead"`](Library-PatientCommon.html) | Code | [PatientCommon](Library-PatientCommon.html) | _Code `419099009` from “SNOMEDCT”._ |  |
 | [`diagnoses(FHIR.Encounter, List<FHIR.Condition>, System.Code)`](Library-EncounterCommon.html) | Fluent function | [EncounterCommon](Library-EncounterCommon.html) | Returns the conditions from the given list that are referenced by a diagnosis of the given encounter with the given role | [Encounter Patterns: Encounter Diagnoses](patterns-encounter.html#encounter-diagnoses) |
