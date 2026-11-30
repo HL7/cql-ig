@@ -76,6 +76,44 @@ define _03_TestHasEndMaximum:
 define _03_TestHasEndNullPeriod:
   (null as Interval<DateTime>).hasEnd() is false
 
+//* _03A_ define fluent function startOfDay(dateTime DateTime):
+define _03A_TestStartOfDay:
+  @2024-01-10T20:30:15.250-05:00.startOfDay() = @2024-01-10T00:00:00.000-05:00
+    and @2024-01-10T00:00:00.000Z.startOfDay() = @2024-01-10T00:00:00.000Z
+
+// The date is taken in the value's own timezone offset
+define _03A_TestStartOfDayOffset:
+  @2024-01-11T03:00:00.000Z.startOfDay() = @2024-01-11T00:00:00.000Z
+    and @2024-01-10T22:00:00.000-05:00.startOfDay() = @2024-01-10T00:00:00.000-05:00
+
+// The precision of the given value is preserved, so the comparison is certain
+define _03A_TestStartOfDayPrecision:
+  @2024-01-10T20:30-05:00.startOfDay() = @2024-01-10T00:00-05:00
+    and @2024-01-10T20-05:00.startOfDay() = @2024-01-10T00-05:00
+    and @2024-01-10T.startOfDay() = @2024-01-10T
+    and @2024-01T.startOfDay() = @2024-01T
+
+define _03A_TestStartOfDayNull:
+  (null as DateTime).startOfDay() is null
+
+//* _03B_ define fluent function endOfDay(dateTime DateTime):
+define _03B_TestEndOfDay:
+  @2024-01-10T20:30:15.250-05:00.endOfDay() = @2024-01-10T23:59:59.999-05:00
+    and @2024-01-10T23:59:59.999Z.endOfDay() = @2024-01-10T23:59:59.999Z
+
+define _03B_TestEndOfDayPrecision:
+  @2024-01-10T20:30-05:00.endOfDay() = @2024-01-10T23:59-05:00
+    and @2024-01-10T.endOfDay() = @2024-01-10T
+
+// The start and end of the day cover the whole date
+define _03B_TestWholeDay:
+  Interval[@2024-01-10T20:30:00.000-05:00.startOfDay(), @2024-01-10T20:30:00.000-05:00.endOfDay()]
+    = Interval[@2024-01-10T00:00:00.000-05:00, @2024-01-11T00:00:00.000-05:00)
+    and @2024-01-10T23:59:59.999-05:00 during Interval[@2024-01-10T20:30:00.000-05:00.startOfDay(), @2024-01-10T20:30:00.000-05:00.endOfDay()]
+
+define _03B_TestEndOfDayNull:
+  (null as DateTime).endOfDay() is null
+
 //* _04_ define fluent function latest(choice Choice<FHIR.dateTime, FHIR.Period, FHIR.Age, FHIR.Range> ):
 define private _04_TestLatest1:
   Patient.identifier.where(use = 'usual').single().period.latest() = @2001-05-06T

@@ -120,6 +120,51 @@ define fluent function hasEnd(period Interval<DateTime>):
   )
 
 /*
+@description: Returns midnight at the start of the date of the given date time, with the precision and timezone offset
+of the given date time
+@comment: The date is the date of the given value in its own timezone offset, so the result is midnight where the value
+was recorded, not where the logic is evaluated. Preserving the precision of the given date time ensures that comparing
+the result with date times at that precision does not produce an uncertain result. A date time with less than day
+precision is returned unchanged, and a null date time returns null. For example, `@2024-01-10T20:30:00.000-05:00.startOfDay()` is
+`@2024-01-10T00:00:00.000-05:00`, and `@2024-01-10T20:30-05:00.startOfDay()` is `@2024-01-10T00:00-05:00`.
+*/
+define fluent function startOfDay(dateTime DateTime):
+  if dateTime is null then null
+  else DateTime(
+    year from dateTime,
+    month from dateTime,
+    day from dateTime,
+    if hour from dateTime is not null then 0 else null,
+    if minute from dateTime is not null then 0 else null,
+    if second from dateTime is not null then 0 else null,
+    if millisecond from dateTime is not null then 0 else null,
+    timezoneoffset from dateTime
+  )
+
+/*
+@description: Returns the last instant of the date of the given date time, at the precision and with the timezone offset
+of the given date time
+@comment: The date is the date of the given value in its own timezone offset (see `startOfDay()`). The result is the
+latest value on that date at the precision of the given date time, so that `Interval[dateTime.startOfDay(),
+dateTime.endOfDay()]` covers the whole date. A date time with less than day precision is returned unchanged, and a null date time returns
+null. For
+example, `@2024-01-10T20:30:00.000-05:00.endOfDay()` is `@2024-01-10T23:59:59.999-05:00`, and
+`@2024-01-10T20:30-05:00.endOfDay()` is `@2024-01-10T23:59-05:00`.
+*/
+define fluent function endOfDay(dateTime DateTime):
+  if dateTime is null then null
+  else DateTime(
+    year from dateTime,
+    month from dateTime,
+    day from dateTime,
+    if hour from dateTime is not null then 23 else null,
+    if minute from dateTime is not null then 59 else null,
+    if second from dateTime is not null then 59 else null,
+    if millisecond from dateTime is not null then 999 else null,
+    timezoneoffset from dateTime
+  )
+
+/*
 @description: Given an interval, returns the ending point if the interval has an ending boundary specified,
 otherwise, returns the starting point
 */

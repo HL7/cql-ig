@@ -215,28 +215,11 @@ define fluent function hospitalizationLengthOfStay(encounter FHIR.Encounter, enc
  */
 
 /*
-@description: Returns midnight at the start of the date of the given date time, with the precision and timezone
-offset of the given date time
-@comment: Used to determine the start of hospital day 1. Preserving the precision of the given date time ensures that
-comparing a day boundary with date times at that precision does not produce an uncertain result.
-*/
-define private function StartOfDay(dateTime DateTime):
-  DateTime(
-    year from dateTime,
-    month from dateTime,
-    day from dateTime,
-    if hour from dateTime is not null then 0 else null,
-    if minute from dateTime is not null then 0 else null,
-    if second from dateTime is not null then 0 else null,
-    if millisecond from dateTime is not null then 0 else null,
-    timezoneoffset from dateTime
-  )
-
-/*
 @description: Returns the interval covering the given hospital days of the given hospitalization, or null if the
 starting day begins after the hospitalization ends
 @comment: Hospital day 1 is the calendar date on which the hospitalization starts, and each subsequent hospital day
-starts at midnight, in the timezone offset of the start of the hospitalization. The interval starts at midnight on
+starts at midnight, in the timezone offset of the start of the hospitalization (see the FHIRCommon `startOfDay()`
+function). The interval starts at midnight on
 the starting day, or at the start of the hospitalization if that is later, and ends just before midnight after the
 ending day, or at the end of the hospitalization (inclusive) if that is earlier. A null `endDayNumber` means through
 the end of the hospitalization. The hospitalization is typically the result of the `hospitalization()` function.
@@ -244,7 +227,7 @@ the end of the hospitalization. The hospitalization is typically the result of t
 define fluent function hospitalDays(hospitalization Interval<DateTime>, startDayNumber Integer, endDayNumber Integer):
   hospitalization H
     let
-      dayOne: StartOfDay(start of H),
+      dayOne: (start of H).startOfDay(),
       daysStart: dayOne + ((startDayNumber - 1) * 1 day),
       daysEnd: dayOne + (endDayNumber * 1 day)
     return

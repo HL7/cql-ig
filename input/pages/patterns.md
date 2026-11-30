@@ -595,6 +595,8 @@ Within FHIR specifically, interval-valued elements are common, and the following
 * {:.new-content} `.latest()`: Converts a choice of FHIR timing types (`dateTime`, `Period`, `Age`, and `Range`) to the latest `DateTime`, i.e. the end of the interval if it has one, otherwise the start
 * {:.new-content} `.hasStart()`: Determines whether an interval has a starting boundary (i.e. the start is not null, and is not the minimum `DateTime` value)
 * {:.new-content} `.hasEnd()`: Determines whether an interval has an ending boundary (i.e. the end is not null, and is not the maximum `DateTime` value)
+* {:.new-content} `.startOfDay()`: Returns midnight at the start of the date of a `DateTime`, with the precision and timezone offset of the `DateTime` (e.g. `@2024-01-10T20:30-05:00.startOfDay()` is `@2024-01-10T00:00-05:00`)
+* {:.new-content} `.endOfDay()`: Returns the last instant of the date of a `DateTime`, at the precision and with the timezone offset of the `DateTime` (e.g. `@2024-01-10T20:30-05:00.endOfDay()` is `@2024-01-10T23:59-05:00`)
 
 For example:
 {:.new-content}
@@ -613,6 +615,18 @@ define "Administrations Starting During Measurement Period":
 define "Encounters Without An End":
   [Encounter] E
     where not E.period.toInterval().hasEnd()
+```
+{:.new-content}
+
+The `startOfDay()` and `endOfDay()` functions take the date of the value in its own timezone offset, so they find the day boundaries where the value was recorded, rather than where the logic is evaluated (see [Timezone and Timezone Offset Handling](#timezone-and-timezone-offset-handling)), and they preserve the precision of the value, so that comparing the result with values at that precision does not produce an uncertain result. For example, to find encounters with an observation made on the calendar date on which the encounter started:
+{:.new-content}
+
+```cql
+define "Encounters With Observation On Day Of Arrival":
+  [Encounter] E
+    let arrival: start of E.period.toInterval()
+    with [Observation] O
+      such that O.effective.toInterval() starts during Interval[arrival.startOfDay(), arrival.endOfDay()]
 ```
 {:.new-content}
 
@@ -702,6 +716,9 @@ For these reasons it is critical that the client timezone offset be communicated
 
 1. The CQL evaluation operations define the [requestTimestamp]() parameter to allow the client to set the timestamp explicitly.
 2. It is strongly recommended that all communication between clients and servers making use of CQL logic use headers to communicate timezone information as recommended in the [Client Timezone](https://hl7.org/fhir/R4/http.html#timezones) topic in the FHIR specification.
+
+To determine day boundaries in the timezone offset of the data, rather than of the evaluation, use the FHIRCommon `startOfDay()` and `endOfDay()` functions (see [Interval Calculations](#interval-calculations)), and see [Hospital Days](patterns-encounter.html#hospital-days) for an example.
+{:.new-content}
 
 See also: [Constructing Date and Time Values](https://cql.hl7.org/02-authorsguide.html#constructing-datetime-values) in the CQL specification
 
