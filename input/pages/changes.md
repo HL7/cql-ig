@@ -34,8 +34,6 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 * [FHIR-52832](https://jira.hl7.org/browse/FHIR-52832): Added a CQL Expression Evaluation Service capability statement that supports only the $cql operation ([here](capabilities.html))
 * [FHIR-59174](https://jira.hl7.org/browse/FHIR-59174): Referenced the CQL 2.0 parameter constraint capability, and described the use of the targetConstraint extension to represent parameter constraints in the Library resource ([here](conformance.html#parameter-constraints))
 * [FHIR-59708](https://jira.hl7.org/browse/FHIR-59708): Added prevalencePeriod, relevantDate, and relevantPeriod functions for Condition and AllergyIntolerance to FHIRCommon, and deprecated prevalenceInterval
-* [FHIR-59689](https://jira.hl7.org/browse/FHIR-59689): Fixed the FHIRCommon toDayNumbers function to return an empty list, rather than an invalid interval, for an interval of less than 24 hours, and clarified that its days are complete 24-hour periods from the start of the interval, not calendar days
-* [FHIR-59691](https://jira.hl7.org/browse/FHIR-59691): Fixed the FHIRCommon daysInPeriod function so that every day is a complete 24-hour period, rather than an invalid empty interval for a final partial day, including when the start and end of the interval have different timezone offsets, and updated toDayNumbers to count only complete 24-hour periods of elapsed time
 
 #### Non-Substantive Changes
 
@@ -67,6 +65,8 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 * [FHIR-59807](https://jira.hl7.org/browse/FHIR-59807): Noted that `System.Any` maps to `FHIR.Base` in R5 and above in the FHIR type mapping ([here](conformance.html#fhir-type-mapping))
 * [FHIR-59062](https://jira.hl7.org/browse/FHIR-59062): Corrected the reference to String-based Membership Testing in the Code pattern discussion
 * QA: Versioned FHIRHelpers as 4.0.2 (rather than 4.0.2-ballot), and clarified that 4.0.2 supersedes the FHIRHelpers content built in to the CQL-to-ELM translator, and that applications that do not need the `getValue()` functions may continue to use 4.0.1 ([here](using-modelinfo.html))
+* [FHIR-59689](https://jira.hl7.org/browse/FHIR-59689): Fixed the FHIRCommon toDayNumbers function to return an empty list, rather than an invalid interval, for an interval of less than 24 hours, and clarified that its days are complete 24-hour periods from the start of the interval, not calendar days
+* [FHIR-59691](https://jira.hl7.org/browse/FHIR-59691): Fixed the FHIRCommon daysInPeriod function so that every day is a complete 24-hour period, rather than an invalid empty interval for a final partial day, including when the start and end of the interval have different timezone offsets, and updated toDayNumbers to count only complete 24-hour periods of elapsed time
 
 ### STU3 Ballot (version 3.0.0-ballot)
 
