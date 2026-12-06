@@ -69,10 +69,9 @@ number". The second type of change will be referred to as a "minor" change, and 
 "minor version number". And finally, the third type of change will be referred to as a "patch", and will only require
 incrementing the "patch version number". Version numbers for CQL libraries can then be represented as:
 
-```xml
+```
 <major>.<minor>.<patch>
 ```
-{: #content-pre}
 
 For example:
 
@@ -87,7 +86,7 @@ minor version:
 library EXM146 version '1.1.0'
 ```
 
-And a major change could be released by incrementing the major version, and resetting the minor version:
+And a major change could be released by incrementing the major version, and resetting the minor and patch versions:
 
 ```cql
 library EXM146 version '2.0.0'
@@ -277,7 +276,7 @@ _FHIR-specific requirement:_ Value sets are identified in FHIR by canonical URL,
 
 1. Within CQL, the identifier of any value set reference **SHALL** be specified using a URI for the value set.
 2. The URI **SHALL** be the canonical URL for the value set
-3. The URI **MAY** include a version, consistent with versioned canonical URL references in FHIR
+3. {:.modified-content} The value set declaration **MAY** include a version, using the `version` clause of the declaration, rather than the URI (see [Conformance Requirement 2.8](#conformance-requirement-2-8))
 
 For example, the following `valueset` declaration establishes the local identifier `"Absent or Unknown Allergies - IPS"` for the value set with url `http://hl7.org/fhir/uv/ips/ValueSet/absent-or-unknown-allergies-uv-ips`:
 
@@ -440,7 +439,7 @@ potential naming conflicts, as well as simplification of longer names when appro
 However, where the licensing and distribution terms of the terminology publisher do not permit the descriptions of codes to be reproduced in openly distributed artifacts (for example, CPT), the local identifier, and the `display` of the code declaration, if specified, should be a locally authored label, rather than the description from the terminology.
 {:.new-content}
 
-CQL supports both version-specific and version-independent specification of and comparison to direct-reference codes. The best practice is for artifact authors to use version-independent direct-reference codes and comparisons unless there is a specific reason not to (such as the code is retired in the current version). Even in the case that version-specific direct-reference codes are required, best practice is still to use the equivalent (~) operator in CQL for the comparison (again, unless there is a specific reason to do version-specific comparison)
+CQL supports both version-specific and version-independent specification of and comparison to direct-reference codes. The best practice is for artifact authors to use version-independent direct-reference codes and comparisons unless there is a specific reason not to (such as the code is retired in the current version). Even in the case that version-specific direct-reference codes are required, best practice is still to use the equivalent (~) operator in CQL for the comparison (again, unless there is a specific reason to do version-specific comparison).
 
 #### Representation in Narrative
 {: #code-representation-in-narrative}
@@ -481,15 +480,15 @@ code "Established Patient Office Visit": '99213' from "CPT" (http://www.ama-assn
 
 Although the Unified Code for Units of Measure (UCUM) is a code system, it requires specific handling for two reasons. First, it is a grammar-based code system with an effectively infinite number of codes, so membership tests must be performed computationally, rather than just by checking for existence of a code in a list; and second, because UCUM codes are so commonly used as part of quantity values, healthcare contexts typically provide direct mechanisms for using UCUM codes.
 
-For these reasons, within quality artifacts in general, and quality measures specifically, UCUM codes **SHOULD** make use of the direct mechanisms wherever possible. In CQL logic, this means using the `Quantity` literal, rather than declaring UCUM codes as direct-reference codes as is recommended when using codes from other code systems. For example, when accessing a Body Mass Index (BMI) observation in CQL:
+For these reasons, within quality artifacts in general, and quality measures specifically, UCUM codes **SHOULD** make use of the direct mechanisms wherever possible. In CQL logic, this means using UCUM units directly, either as the unit of a `Quantity` literal (e.g. `25 'kg/m2'`) or as a string when testing the unit of a quantity value, rather than declaring UCUM codes as direct-reference codes as is recommended when using codes from other code systems. For example, when accessing a Body Mass Index (BMI) observation in CQL:
 
 ```cql
 define "BMI In Measurement Period":
-  [Observation: "BMI"] BMI
-    where BMI.status in {'final', 'amended', 'corrected'}
-      and BMI.effective during "Measurement Period"
-      and BMI.value is not null
-      and BMI.value.code = 'kg/m2'
+  [Observation: "BMI"] BMIObservation
+    where BMIObservation.status in {'final', 'amended', 'corrected'}
+      and BMIObservation.effective during "Measurement Period"
+      and BMIObservation.value is not null
+      and BMIObservation.value.code = 'kg/m2'
 ```
 
 Notice the use of the UCUM code directly, as opposed to declaring a CQL code for the unit:
@@ -500,11 +499,11 @@ codesystem UCUM: 'http://unitsofmeasure.org'
 code "kg/m2": 'kg/m2' from UCUM
 
 define "BMI In Measurement Period":
-  [Observation: "BMI"] BMI
-    where BMI.status in {'final', 'amended', 'corrected'}
-      and BMI.effective during "Measurement Period"
-      and BMI.value is not null
-      and BMI.value.code = "kg/m2"
+  [Observation: "BMI"] BMIObservation
+    where BMIObservation.status in {'final', 'amended', 'corrected'}
+      and BMIObservation.effective during "Measurement Period"
+      and BMIObservation.value is not null
+      and BMIObservation.value.code = "kg/m2"
 // Anti-pattern illustrating inappropriate use of code system and code declarations for UCUM
 ```
 
@@ -580,7 +579,7 @@ _General CQL best practice:_ These naming best practices help ensure that logic 
     2. **SHOULD** Avoid abbreviations
     3. {:.modified-content} **SHOULD** Use quoted identifiers for identifiers that are not valid unquoted identifiers (i.e. identifiers that contain spaces or characters other than letters, digits, and underscores, that begin with a digit, or that are CQL keywords)
         1. {:.new-content} **MAY** Use quoted or unquoted identifiers for identifiers that are valid unquoted identifiers (i.e. identifiers that contain only letters, digits, and underscores, and that do not begin with a digit or match a CQL keyword)
-    4. **SHOULD** Use Initial Case
+    4. **SHOULD** Use Initial Case (function names use Initial Case without spaces, i.e. PascalCase, and fluent function names are an exception, using camelCase; see [Function Names](#function-names))
     5. **MAY** Include spaces
     6. To enable the use of identifiers as codes in code systems:
         1. **SHOULD** have no leading or trailing whitespace

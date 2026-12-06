@@ -1596,7 +1596,7 @@
          </constraint>
       </element>
       <contextRelationship context="Practitioner" relatedKeyElement="who"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Device" relatedKeyElement="who"/>
       <search name="entity-type" path="entity.type" type="System.Code"/>
       <search name="subtype" path="subtype" type="System.Code"/>
@@ -1878,7 +1878,7 @@
       <element name="created" elementType="FHIR.date" description="When created" definition="Identifies when the resource was first created."/>
       <element name="author" elementType="FHIR.Reference" description="Who created" definition="Indicates who was responsible for creating the resource instance."/>
       <contextRelationship context="Practitioner" relatedKeyElement="author"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="author"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="author"/>
       <search name="subject" path="subject">
@@ -3064,13 +3064,9 @@
       <contextRelationship context="Practitioner" relatedKeyElement="enterer"/>
       <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Practitioner" relatedKeyElement="party"/>
-      <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="party"/>
       <contextRelationship context="Encounter" relatedKeyElement="encounter"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="party"/>
       <search name="enterer" path="enterer">
@@ -7521,7 +7517,7 @@
       <contextRelationship context="Patient" relatedKeyElement="subject"/>
       <contextRelationship context="Patient" relatedKeyElement="performer"/>
       <contextRelationship context="Encounter" relatedKeyElement="encounter"/>
-      <contextRelationship context="Device" relatedKeyElement="code as Reference)"/>
+      <contextRelationship context="Device" relatedKeyElement="device"/>
       <contextRelationship context="Device" relatedKeyElement="subject"/>
       <contextRelationship context="Device" relatedKeyElement="requester"/>
       <contextRelationship context="Device" relatedKeyElement="performer"/>
@@ -9423,7 +9419,7 @@
       </element>
       <element name="serviceProvider" elementType="FHIR.Reference" description="The organization (facility) responsible for this encounter" definition="The organization that is primarily responsible for this Encounter's services. This MAY be the same as the organization on the Patient record, however it could be different, such as if the actor performing the services was from an external organization (which may be billed seperately) for an external consultation.  Refer to the example bundle showing an abbreviated set of Encounters for a colonoscopy."/>
       <element name="partOf" elementType="FHIR.Reference" description="Another Encounter this encounter is part of" definition="Another Encounter of which this encounter is a part of (administratively or in time)." comment="This is also used for associating a child's encounter back to the mother's encounter.&#xd;&#xd;Refer to the Notes section in the Patient resource for further details."/>
-      <contextRelationship context="Practitioner" relatedKeyElement="where(resolve() is Practitioner)"/>
+      <contextRelationship context="Practitioner" relatedKeyElement="practitioner"/>
       <contextRelationship context="Practitioner" relatedKeyElement="individual"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="individual"/>
@@ -9659,7 +9655,7 @@
       <element name="account" description="The set of accounts that may be used for billing for this EpisodeOfCare" definition="The set of accounts that may be used for billing for this EpisodeOfCare." comment="The billing system may choose to allocate billable items associated with the EpisodeOfCare to different referenced Accounts based on internal business rules.">
          <elementTypeSpecifier elementType="FHIR.Reference" xsi:type="ListTypeSpecifier"/>
       </element>
-      <contextRelationship context="Practitioner" relatedKeyElement="where(resolve() is Practitioner)"/>
+      <contextRelationship context="Practitioner" relatedKeyElement="care-manager"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <search name="condition" path="diagnosis.condition" type="FHIR.Condition"/>
       <search name="organization" path="managingOrganization" type="FHIR.Organization"/>
@@ -12404,13 +12400,9 @@
       <contextRelationship context="Practitioner" relatedKeyElement="enterer"/>
       <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Practitioner" relatedKeyElement="party"/>
-      <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="party"/>
       <contextRelationship context="Encounter" relatedKeyElement="encounter"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="party"/>
       <search name="subdetail-udi" path="item.detail.subDetail.udi" type="FHIR.Device"/>
@@ -14645,7 +14637,7 @@
       </element>
       <contextRelationship context="Practitioner" relatedKeyElement="actor"/>
       <contextRelationship context="Patient" relatedKeyElement="subject"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="recipient"/>
       <contextRelationship context="Device" relatedKeyElement="actor"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="recipient"/>
@@ -17102,7 +17094,7 @@
       <element name="evaluatedResource" description="What data was used to calculate the measure score" definition="A reference to a Bundle containing the Resources that were used in the calculation of this measure.">
          <elementTypeSpecifier elementType="FHIR.Reference" xsi:type="ListTypeSpecifier"/>
       </element>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <search name="subject" path="subject">
          <typeSpecifier xsi:type="ChoiceTypeSpecifier">
             <choice namespace="FHIR" name="Practitioner" xsi:type="NamedTypeSpecifier"/>
@@ -20738,8 +20730,8 @@
       <element name="link" description="Link to a resource that concerns the same actual person" definition="Link to a resource that concerns the same actual person.">
          <elementTypeSpecifier elementType="FHIR.Person.Link" xsi:type="ListTypeSpecifier"/>
       </element>
-      <contextRelationship context="Practitioner" relatedKeyElement="where(resolve() is Practitioner)"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Practitioner" relatedKeyElement="practitioner"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="target"/>
       <search name="phone" path="telecom.where(system='phone')" type="System.Code"/>
       <search name="address-postalcode" path="address.postalCode" type="System.String"/>
@@ -22137,7 +22129,7 @@
          <elementTypeSpecifier elementType="FHIR.Signature" xsi:type="ListTypeSpecifier"/>
       </element>
       <contextRelationship context="Practitioner" relatedKeyElement="who"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Device" relatedKeyElement="who"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="who"/>
       <search name="signature-type" path="signature.type" type="System.Code"/>

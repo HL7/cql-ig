@@ -91,8 +91,8 @@ define function ToQuantityIgnoringComparator(quantity FHIR.Quantity):
 @comment: If the given quantity has a comparator, it is used to construct an interval based on the value of the comparator. If the comparator
 is less than, the resulting interval will start with a null closed boundary and end with an open boundary on the quantity. If the comparator
 is less than or equal, the resulting interval will start with a null closed boundary and end with a closed boundary on the quantity. If the 
-comparator is greater or equal, the resulting interval will start with a closed boundary on the quantity and end with a closed null boundary.
-If the comparator is greatter than, the resulting interval will start with an open boundary on the quantity and end with a closed null boundary.
+comparator is greater than or equal, the resulting interval will start with a closed boundary on the quantity and end with a closed null boundary.
+If the comparator is greater than, the resulting interval will start with an open boundary on the quantity and end with a closed null boundary.
 If no comparator is specified, the resulting interval will start and end with a closed boundary on the quantity.
 */
 define function ToInterval(quantity FHIR.Quantity):
@@ -188,7 +188,10 @@ define function reference(reference String):
 
 /*
 @description: Converts the given value to a CQL value using the appropriate accessor or conversion function.
-@comment: TODO: document conversion
+@comment: Primitive values are converted to the corresponding CQL value (using ToDateTime, ToDecimal, and ToTime for
+dateTime, instant, decimal, and time values, so that the precision extensions are honored). Age, Count, Distance,
+Duration, and Quantity values are converted with ToQuantity, CodeableConcept with ToConcept, Coding with ToCode, Range
+and Period with ToInterval, and Ratio with ToRatio. Values of other complex types are returned unchanged.
 */
 define function ToValue(value Choice<base64Binary,
         boolean,

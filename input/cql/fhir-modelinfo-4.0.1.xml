@@ -454,7 +454,7 @@
          <elementTypeSpecifier elementType="FHIR.AuditEvent.Entity" xsi:type="ListTypeSpecifier"/>
       </element>
       <contextRelationship context="Practitioner" relatedKeyElement="who"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Device" relatedKeyElement="who"/>
    </typeInfo>
    <typeInfo baseType="FHIR.BackboneElement" namespace="FHIR" name="AuditEvent.Agent" retrievable="false" xsi:type="ClassInfo">
@@ -534,7 +534,7 @@
       <element name="created" elementType="FHIR.date"/>
       <element name="author" elementType="FHIR.Reference"/>
       <contextRelationship context="Practitioner" relatedKeyElement="author"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="author"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="author"/>
    </typeInfo>
@@ -1249,13 +1249,9 @@
       <contextRelationship context="Practitioner" relatedKeyElement="enterer"/>
       <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Practitioner" relatedKeyElement="party"/>
-      <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="party"/>
       <contextRelationship context="Encounter" relatedKeyElement="encounter"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="party"/>
    </typeInfo>
@@ -3330,7 +3326,7 @@
       <contextRelationship context="Patient" relatedKeyElement="subject"/>
       <contextRelationship context="Patient" relatedKeyElement="performer"/>
       <contextRelationship context="Encounter" relatedKeyElement="encounter"/>
-      <contextRelationship context="Device" relatedKeyElement="code as Reference)"/>
+      <contextRelationship context="Device" relatedKeyElement="device"/>
       <contextRelationship context="Device" relatedKeyElement="subject"/>
       <contextRelationship context="Device" relatedKeyElement="requester"/>
       <contextRelationship context="Device" relatedKeyElement="performer"/>
@@ -4138,7 +4134,7 @@
       </element>
       <element name="serviceProvider" elementType="FHIR.Reference"/>
       <element name="partOf" elementType="FHIR.Reference"/>
-      <contextRelationship context="Practitioner" relatedKeyElement="where(resolve() is Practitioner)"/>
+      <contextRelationship context="Practitioner" relatedKeyElement="practitioner"/>
       <contextRelationship context="Practitioner" relatedKeyElement="individual"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="individual"/>
@@ -4275,7 +4271,7 @@
       <element name="account">
          <elementTypeSpecifier elementType="FHIR.Reference" xsi:type="ListTypeSpecifier"/>
       </element>
-      <contextRelationship context="Practitioner" relatedKeyElement="where(resolve() is Practitioner)"/>
+      <contextRelationship context="Practitioner" relatedKeyElement="care-manager"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
    </typeInfo>
    <typeInfo baseType="FHIR.BackboneElement" namespace="FHIR" name="EpisodeOfCare.Diagnosis" retrievable="false" xsi:type="ClassInfo">
@@ -4677,13 +4673,9 @@
       <contextRelationship context="Practitioner" relatedKeyElement="enterer"/>
       <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Practitioner" relatedKeyElement="party"/>
-      <contextRelationship context="Practitioner" relatedKeyElement="provider"/>
       <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="party"/>
       <contextRelationship context="Encounter" relatedKeyElement="encounter"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
-      <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="Device" relatedKeyElement="udi"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="party"/>
    </typeInfo>
@@ -6065,7 +6057,7 @@
       </element>
       <contextRelationship context="Practitioner" relatedKeyElement="actor"/>
       <contextRelationship context="Patient" relatedKeyElement="subject"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Patient" relatedKeyElement="recipient"/>
       <contextRelationship context="Device" relatedKeyElement="actor"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="recipient"/>
@@ -6413,7 +6405,7 @@
       <element name="evaluatedResource">
          <elementTypeSpecifier elementType="FHIR.Reference" xsi:type="ListTypeSpecifier"/>
       </element>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
    </typeInfo>
    <typeInfo baseType="FHIR.BackboneElement" namespace="FHIR" name="MeasureReport.Group" retrievable="false" xsi:type="ClassInfo">
       <element name="code" elementType="FHIR.CodeableConcept"/>
@@ -8406,8 +8398,8 @@
       <element name="link">
          <elementTypeSpecifier elementType="FHIR.Person.Link" xsi:type="ListTypeSpecifier"/>
       </element>
-      <contextRelationship context="Practitioner" relatedKeyElement="where(resolve() is Practitioner)"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Practitioner" relatedKeyElement="practitioner"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="target"/>
    </typeInfo>
    <typeInfo baseType="FHIR.BackboneElement" namespace="FHIR" name="Person.Link" retrievable="false" xsi:type="ClassInfo">
@@ -8843,7 +8835,7 @@
          <elementTypeSpecifier elementType="FHIR.Signature" xsi:type="ListTypeSpecifier"/>
       </element>
       <contextRelationship context="Practitioner" relatedKeyElement="who"/>
-      <contextRelationship context="Patient" relatedKeyElement="where(resolve() is Patient)"/>
+      <contextRelationship context="Patient" relatedKeyElement="patient"/>
       <contextRelationship context="Device" relatedKeyElement="who"/>
       <contextRelationship context="RelatedPerson" relatedKeyElement="who"/>
    </typeInfo>

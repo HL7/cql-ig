@@ -13,8 +13,8 @@ predicate that operates on a single resource and, for the commonly filtered valu
 of the same meaning that filters a list. It also supplies predicates for the diagnosis and procedure types of a claim.
 
 Element-level access to claim items, diagnoses, and procedures is in the ClaimElements library. This
-library is only concerned with selecting which Claim or ExplanationOfBenefit resources should be
-considered in the first place.
+library is concerned with selecting which Claim, ExplanationOfBenefit, and Coverage resources should be
+considered in the first place, and with the diagnosis and procedure type predicates.
 
 The functions in this library are universal realm. Realm-specific aspects of claims, such as the
 institutional claim subtypes used to distinguish inpatient from outpatient institutional claims, the

@@ -22,7 +22,7 @@ A cohort definition is a _definitional_ Group (i.e. `Group.actual` is `false`) t
 
 The type of subjects that can be members of the cohort is identified by the `code` element of the Group, using a code from the [resource types](https://hl7.org/fhir/R4/codesystem-resource-types.html) code system (e.g. `Patient`, `Practitioner`, `Location`). If no `code` is specified, the members of the cohort are assumed to be Patients.
 
-Because Group is not a canonical resource in FHIR R4, the canonical URL and version of a cohort definition are specified with the [artifact-url]({{site.data.fhir.ver.ext}}/StructureDefinition-artifact-url.html) and [artifact-version]({{site.data.fhir.ver.ext}}/StructureDefinition-artifact-version.html) extensions. The CQL library that defines the membership criteria is referenced with the [cqf-library]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-library.html) extension, and the options expected to be used to compile and evaluate the CQL can be specified with the [cqf-cqlOptions]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlOptions.html) extension.
+Because Group is not a canonical resource in FHIR R4, the canonical URL and version of a cohort definition are specified with the [artifact-url]({{site.data.fhir.ver.ext}}/StructureDefinition-artifact-url.html) and [artifact-version]({{site.data.fhir.ver.ext}}/StructureDefinition-artifact-version.html) extensions. The CQL library that defines the membership criteria is referenced with the [cqf-library]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-library.html) extension. The options expected to be used to compile and evaluate the CQL are specified on the referenced Library, with the [cqf-cqlOptions]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlOptions.html) extension (see [Library Resources](conformance.html#library-resources)).
 
 For example, the following [ANC Cohort Definition](Group-ANCCohortDefinition.html) defines a cohort of patients for whom pregnancy has been confirmed, using the `Is Pregnancy Confirmed` expression of the [ANCCohort](Library-ANCCohort.html) library:
 
@@ -79,7 +79,7 @@ _FHIR-specific requirement:_ These requirements describe the representation of c
 
 1. A Group resource that uses CQL to define membership criteria **SHALL** conform to the [CQLGroupDefinition](StructureDefinition-cql-groupdefinition.html) profile.
 2. The membership criteria **SHALL** be specified with the `characteristicExpression` extension, with a language of either `text/cql-identifier` or `text/cql-expression`.
-3. A cohort definition **SHALL** reference the library (or libraries) used by the membership criteria with the `cqf-library` extension:
+3. A cohort definition **SHALL** reference the library (or libraries) used by the membership criteria, if any, with the `cqf-library` extension:
     1. If the language of the membership criteria is `text/cql-identifier`, the expression **SHALL** be the name of an expression definition in a referenced library. If more than one library is referenced, the name **SHALL** be qualified with the name of the library, as described in [Using Expressions](conformance.html#using-expressions).
     2. If the language of the membership criteria is `text/cql-expression`, the expression **SHALL** be a CQL expression, and the expression definitions of the referenced libraries are available to the expression, as described in [Using Expressions](conformance.html#using-expressions).
 4. The membership criteria **SHALL** evaluate to a `Boolean` (or a FHIR `boolean`, which maps to a `Boolean` as described in [FHIR Type Mapping](conformance.html#fhir-type-mapping)). A subject is a member of the cohort if and only if the membership criteria evaluate to `true` for that subject.
@@ -194,40 +194,34 @@ POST [base]/Group/ANCCohortDefinition/$evaluate
 }
 ```
 
-Response:
+Response (because the `return` parameter is a single Group, the response is the Group itself; see [Operations](operations.html)):
 
 ```json
 {
-  "resourceType": "Parameters",
-  "parameter": [{
-    "name": "return",
-    "resource": {
-      "resourceType": "Group",
-      "meta": {
-        "profile": [ "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-groupresult" ]
-      },
+  "resourceType": "Group",
+  "meta": {
+    "profile": [ "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-groupresult" ]
+  },
+  "extension": [ {
+    "url": "http://hl7.org/fhir/StructureDefinition/workflow-generatedFrom",
+    "_valueCanonical": {
       "extension": [ {
-        "url": "http://hl7.org/fhir/StructureDefinition/workflow-generatedFrom",
-        "_valueCanonical": {
-          "extension": [ {
-            "url": "http://hl7.org/fhir/StructureDefinition/artifact-uriReference",
-            "valueUri": "http://hl7.org/fhir/uv/cql/Group/ANCCohortDefinition"
-          } ]
-        }
-      } ],
-      "type": "person",
-      "actual": true,
-      "member": [ {
-        "entity": {
-          "extension": [ {
-            "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-evaluatedResource",
-            "valueReference": { "reference": "Observation/anc-b4-de1-example" }
-          } ],
-          "reference": "Patient/example"
-        }
+        "url": "http://hl7.org/fhir/StructureDefinition/artifact-uriReference",
+        "valueUri": "http://hl7.org/fhir/uv/cql/Group/ANCCohortDefinition"
       } ]
     }
-  }]
+  } ],
+  "type": "person",
+  "actual": true,
+  "member": [ {
+    "entity": {
+      "extension": [ {
+        "url": "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-evaluatedResource",
+        "valueReference": { "reference": "Observation/anc-b4-de1-example" }
+      } ],
+      "reference": "Patient/example"
+    }
+  } ]
 }
 ```
 

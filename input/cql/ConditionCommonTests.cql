@@ -422,6 +422,24 @@ define _41_TestIsInactive:
         and A.isInactive()
   )
 
+// resolved is a specialization of inactive in the allergyintolerance-clinical code system
+define "Resolved Allergy":
+  FHIR.AllergyIntolerance {
+    clinicalStatus: FHIR.CodeableConcept {
+      coding: {
+        FHIR.Coding {
+          system: FHIR.uri { value: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical' },
+          code: FHIR.code { value: 'resolved' }
+        }
+      }
+    }
+  }
+
+define _41A_TestIsInactiveResolved:
+  "Resolved Allergy".isInactive()
+    and "Resolved Allergy".isResolved()
+    and exists ({ "Resolved Allergy" }).inactive()
+
 //* _42_ define fluent function inactive(allergyIntolerances List<FHIR.AllergyIntolerance>):
 define _42_TestInactive:
   exists (

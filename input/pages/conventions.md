@@ -88,7 +88,7 @@ The following code declarations do not follow this convention. Except where note
 * {:.new-content} ObservationCommon: the Observation category codes are not prefixed (e.g. `"vital-signs"`, `"laboratory"`, `"social-history"`), and the interpretation codes (new in this version) are named by their display (`"Positive"` and `"Negative"`).
 * {:.new-content} EncounterCommon: the location role codes (`"ER"`, `"ICU"`, and, new in this version, `"ETU"`) and the diagnosis role codes (`"AD"`, `"DD"`, `"CC"`, `"CM"`, `"pre-op"`, `"post-op"`) are named by their code, and the billing diagnosis role is declared twice, as `"Billing"` and as the deprecated duplicate `"billing"`.
 * {:.new-content} PatientCommon: `"Birthdate"` and `"Dead"` are named by their display.
-* {:.new-content} FHIRCommon: the Task code `"Fulfill"` is named by its display.
+* {:.new-content} FHIRCommon: the Task code `"Fulfill"` is not prefixed, and is named by the first word of its display (`Fulfill the focal request`).
 
 Because code declarations are referenced using the alias of the library that declares them (e.g. `EncounterCommon."ICU"`), a code is always referenced with its library, even when its name is not prefixed (see [Standard Include Block](patterns.html#standard-include-block)).
 {:.new-content}
@@ -170,17 +170,17 @@ Before defining a fluent function, ask whether CQL can already express it. If it
 Timing relationships are the most common example. CQL timing phrases compose relationship, precision, offset, and boundary into a large number of expressible relationships, whereas any fixed set of named predicates (such as an `isSameDay()` function) covers only a few of them, each with a fixed precision and boundary. Similarly, a function that only filters a list by a single criterion that CQL can already express directly adds little.
 {:.new-content}
 
-Instead, ask what the function would actually be doing that CQL cannot. For timing relationships, the answer is usually not the relationship itself, but the resource-specific question of which element carries the relevant time, and how a choice of types for that element is normalized. Provide an _accessor_ function that answers that question, and use a CQL timing phrase for the comparison:
+Instead, ask what the function would actually be doing that CQL cannot. For timing relationships, the answer is usually not the relationship itself, but the resource-specific question of which element carries the relevant time, and how a choice of types for that element is normalized. Provide an _accessor_ function that answers that question, and use a CQL timing phrase for the comparison. For example, [ServiceCommon](Library-ServiceCommon.html) defines the following accessor for Procedure:
 {:.new-content}
 
 ```cql
-define fluent function relevantInterval(procedure Procedure):
+define fluent function relevantPeriod(procedure Procedure):
   procedure.performed.toInterval()
 
 define "Colonoscopies Before Visit":
   [Procedure: "Colonoscopy"] P
     with [Encounter: "Outpatient Visit"] E
-      such that P.relevantInterval() ends 1 year or less before or on start of E.period
+      such that P.relevantPeriod() ends 1 year or less before or on start of E.period
 ```
 {:.new-content}
 
@@ -196,7 +196,7 @@ By contrast, functions that capture logic that CQL has no direct syntax for, suc
 Functions that test resources can be defined at the item level, as a predicate on a single resource (returning a Boolean), at the list level, as a filter on a list of resources (returning a list), or both. The libraries in this implementation guide follow a convention of an `is`-prefixed name for the item-level predicate, and an unprefixed name for the list-level filter (e.g. `condition.isVerified()` and `conditions.verified()`). An exception is the `isRejected()` and `notRejected()` functions in [FHIRCommon](Library-FHIRCommon.html): because the list-level filter returns the requests that have _not_ been rejected, it is named `notRejected()`, rather than `rejected()` (see [Rejected Requests](patterns.html#rejected-requests)).
 {:.new-content}
 
-The item-level form is the more important of the two. A Boolean predicate can be used anywhere, in a `where` clause, a `such that` clause, a `return` clause, or a conditional, whereas a list-level filter can only be applied to a list. In particular, correlating a record with a specific related record (e.g. `such that Reading.isElevated() and Reading.relevantInterval() during E.period`) requires an item-level predicate.
+The item-level form is the more important of the two. A Boolean predicate can be used anywhere, in a `where` clause, a `such that` clause, a `return` clause, or a conditional, whereas a list-level filter can only be applied to a list. In particular, correlating a record with a specific related record (e.g. `such that Reading.isElevated() and Reading.relevantPeriod() during E.period`) requires an item-level predicate.
 {:.new-content}
 
 When both forms are provided, define the logic in the item-level predicate, and derive the list-level filter from it, so that the logic is defined only once:

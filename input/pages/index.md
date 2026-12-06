@@ -78,8 +78,8 @@ page in the menu bar:
 -  **FHIR Artifacts**: 
     -  **[Profiles](profiles.html)**: List of profiles defined for use by knowledge artifacts.
     -  **[Extensions](extensions.html)**: List of extensions defined and used by knowledge artifacts.
-    -  **[Operations](operations.html)**: List of operations and operation pattern profiles.
-    -  **[Capabilities](capabilities.html)**: Definitions of services and operations in support of authoring, publishing, and distributing canonical resources and knowledge artifacts.
+    -  **[Operations](operations.html)**: The operations defined for evaluating CQL ($cql, Library/$evaluate, and Group/$evaluate), and for resolving CQL namespaces.
+    -  **[Capabilities](capabilities.html)**: Capability statements for services that evaluate CQL expressions, libraries, and cohort definitions.
     -  **[Terminology](terminology.html)**: List of CodeSystems and ValueSets.
     -  **[Artifacts Summary](artifacts.html)**: List of the FHIR artifacts defined as part of this implementation guide.
 -  **[Downloads](downloads.html)**: Links to downloadable artifacts for implementations.

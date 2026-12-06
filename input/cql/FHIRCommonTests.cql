@@ -25,6 +25,25 @@ define _00C_TestWhenAgedRange:
   (Patient.whenAged(Interval[50 years, 51 years])) P
     return start of P same day as @2024-12-25 and end of P same day as @2026-12-24
 
+// A range with no high value (e.g. 50 years or older) has no end, so any later date is in the interval
+define _00D_TestWhenAgedRangeNoHigh:
+  (Patient.whenAged(Interval[50 years, null])) P
+    return start of P same day as @2024-12-25
+      and P.highClosed
+      and P.high is null
+      and @2100-01-01T00:00:00.000Z in P
+
+// A range with no low value (e.g. under 18 years) has no start, so any earlier date is in the interval
+define _00E_TestWhenAgedRangeNoLow:
+  (Patient.whenAged(Interval[null, 17 years])) P
+    return end of P same day as @1992-12-24
+      and P.lowClosed
+      and P.low is null
+      and @1900-01-01T00:00:00.000Z in P
+
+define _00F_TestWhenAgedRangeNull:
+  Patient.whenAged(null as Interval<System.Quantity>) is null
+
 //* _01_ define fluent function toInterval(choice Choice<FHIR.date, FHIR.dateTime, FHIR.Period, FHIR.Timing, FHIR.instant, FHIR.string, FHIR.Age, FHIR.Range>):
 define _01_TestToInterval1:
   exists (
@@ -474,6 +493,13 @@ define _76C_TestToDayNumbersOffsets:
   not exists Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-12T00:30:00.000Z].toDayNumbers()
     and Interval[@2024-01-10T20:00:00.000-05:00, @2024-01-12T02:00:00.000Z].toDayNumbers() = { 1 }
 
+// An interval without both a start and an end (e.g. an encounter in progress) has no day numbers
+define _76D_TestToDayNumbersNoEnd:
+  Interval[@2024-01-10T20:00:00.000Z, null).toDayNumbers() is null
+    and Interval[@2024-01-10T20:00:00.000Z, null].toDayNumbers() is null
+    and Interval[null, @2024-01-10T20:00:00.000Z].toDayNumbers() is null
+    and (null as Interval<DateTime>).toDayNumbers() is null
+
 //* _77_ define fluent function daysInPeriod(period Interval<DateTime>):
 // NOTE: This test should result in true, but daysInPeriod is returning 
 // Interval<Date> so the result of the comparison is null
@@ -528,6 +554,9 @@ define _77D_TestDaysInPeriodOffsets:
 
 define _77E_TestDaysInPeriodLessThanOneDay:
   not exists Interval[@2024-01-10T20:00:00.000Z, @2024-01-11T08:00:00.000Z].daysInPeriod()
+
+define _77F_TestDaysInPeriodNoEnd:
+  Interval[@2024-01-10T20:00:00.000Z, null).daysInPeriod() is null
 
 //* _77A_ define fluent function daysInPeriod(period Interval<DateTime>):
 // This is a debug test for _77_ above, can be deleted once that issue is resolved

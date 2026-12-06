@@ -61,7 +61,7 @@ The ConditionCommon library defines the following functions for testing the clin
 |Resource|Functions|
 |---|---|
 |Condition|`.isActive()` (a clinical status of `active`, `recurrence`, or `relapse`), `.isRecurrence()`, `.isRelapse()`, `.isInactive()` (a clinical status of `inactive`, `remission`, or `resolved`), `.isRemission()`, `.isResolved()`, and the list forms `.active()`, `.recurrence()`, `.relapse()`, `.inactive()`, `.remission()`, and `.resolved()`|
-|AllergyIntolerance|`.isActive()`, `.isInactive()`, `.isResolved()`, and the list forms `.active()`, `.inactive()`, and `.resolved()`|
+|AllergyIntolerance|`.isActive()`, `.isInactive()` (a clinical status of `inactive` or `resolved`), `.isResolved()`, and the list forms `.active()`, `.inactive()`, and `.resolved()`|
 {: .grid}
 
 ```cql

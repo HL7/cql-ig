@@ -29,7 +29,7 @@ include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2'
 ```
 {:.modified-content}
 
-> NOTE: Previous versions of the FHIRHelpers library were included A) as embedded resources in the CQL-to-ELM translator (referenced without a namespace and the version `4.0.1`), as well as B) in the CQFramework Common implementation guide (referenced with the namespace `fhir.cqf.common` and the version `4.0.1`). This implementation guide publishes FHIRHelpers with the namespace `hl7.fhir.uv.cql` and the version `4.0.2`, which supersedes both of those versions, including the content built in to the CQL-to-ELM translator. Although earlier versions of FHIRHelpers used the FHIR specification version (because the library is generated as part of constructing the model information), the version `4.0.2` is used to explicitly give this library a new version that does not clash with any published version of the FHIR specification. Because version `4.0.2` is backwards-compatible with version `4.0.1`, applications that do not need the `getValue()` functions introduced in version `4.0.2` may continue to use version `4.0.1`.
+> NOTE: Previous versions of the FHIRHelpers library were included A) as embedded resources in the CQL-to-ELM translator (referenced without a namespace and the version `4.0.1`), as well as B) in the CQFramework Common implementation guide (referenced with the namespace `fhir.cqf.common` and the version `4.0.1`). This implementation guide publishes FHIRHelpers with the namespace `hl7.fhir.uv.cql` and the version `4.0.2`, which supersedes both of those versions, including the content built in to the CQL-to-ELM translator. Although earlier versions of FHIRHelpers used the FHIR specification version (because the library is generated as part of constructing the model information), the version `4.0.2` is used to explicitly give this library a new version that does not clash with any published version of the FHIR specification. Version `4.0.2` adds the `getValue()` functions, and honors the `time-precision` and `quantity-precision` extensions in its conversions (see [Precision Extensions](patterns.html#precision-extensions)); otherwise, it is backwards-compatible with version `4.0.1`. Applications that do not need the `getValue()` functions, and do not use data that carries these extensions, may continue to use version `4.0.1`, but results for data that carries these extensions will differ between the two versions.
 > {:.modified-content}
 
 #### ModelInfo Libraries
@@ -50,7 +50,7 @@ _FHIR-specific requirement:_ These requirements describe how ModelInfo is packag
 3. For ModelInfo libraries included in FHIR implementation guides, the CQL model namespace is defined by the implementation guide as follows:
     * CQL model namespace name **SHALL** be IG.packageId of the implementation guide being described by the ModelInfo
     * CQL model namespace url **SHALL** be IG.canonicalBase of the implementation guide being described by the ModelInfo
-4. To avoid issues with characters between web ids and names, CQL model names **SHALL NOT** have underscores.
+4. To avoid differences between the characters allowed in resource ids and in names, CQL model names **SHALL NOT** have underscores.
 
 The prohibition against underscores in CQL model names is required to ensure compliance with the canonical URL pattern (because URLs by convention should not use underscores). In addition, many publishing environments will use the canonical tail (i.e. the name of the library) as the logical id of the Library resource, which does not allow underscores per the FHIR specification.
 
@@ -82,7 +82,7 @@ using USCore version '7.0.0'
 ...
 
 define "Encounters":
-  ["EncounterProfile"]
+  [EncounterProfile]
 ```
 
 Conceptually, this expression results in any Encounter resource that conforms to the US Core Encounter Profile.

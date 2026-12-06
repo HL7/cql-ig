@@ -67,7 +67,7 @@ _FHIR-specific requirement (items 1, 2, 4, and 5):_ These requirements describe 
 * CQL namespace url **SHALL** be IG.canonicalBase
 
 3. CQL library source files **SHOULD** be named `<CQLLibraryName>-<version>.cql`.
-4. To avoid issues with characters between web ids and names, library names **SHALL NOT** have underscores.
+4. To avoid differences between the characters allowed in resource ids and in names, library names **SHALL NOT** have underscores.
 5. Library.subject **SHALL** correspond to the context declaration in the CQL library
 * Note that if a Library subject is not specified, it defaults to `Patient`
 
@@ -111,23 +111,23 @@ _FHIR-specific requirement:_ This requirement defines how CQL values are represe
 > NOTE: The `quantity-precision` extension conveys the precision of a `decimal` value. For a `System.Quantity` (and for the `low` and `high` of a `Range`), the extension is placed on the `value` element of the `Quantity`, not on the `Quantity` element itself. When converting FHIR values to CQL values, the [FHIRHelpers](Library-FHIRHelpers.html) conversions honor the `quantity-precision` extension on a `decimal` value (including `Quantity.value`) and ignore it on a `Quantity` element. They also honor the `time-precision` extension on `dateTime`, `instant`, and `time` values (see [Precision Extensions](patterns.html#precision-extensions)).
 {: .new-content}
 
-2\. CQL-valued parameters and results **SHALL** include a [cqf-cqlType]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlType.html) extension to unambiguously specify the type of the parameter or result when the CQL type cannot be inferred from the FHIR type of the parameter value using the above mapping (for example, when a `Range` represents an `Interval<System.Integer>`, when a `string` represents a `System.Long`, or when the value is represented using parts). In the absence of a cqlType extension, the value being represented is assumed to be of the type specified in the FHIR parameters element (i.e. the type of the FHIR value or resource element).
+2. CQL-valued parameters and results **SHALL** include a [cqf-cqlType]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlType.html) extension to unambiguously specify the type of the parameter or result when the CQL type cannot be inferred from the FHIR type of the parameter value using the above mapping (for example, when a `Range` represents an `Interval<System.Integer>`, when a `string` represents a `System.Long`, or when the value is represented using parts). In the absence of a cqlType extension, the value being represented is assumed to be of the type specified in the FHIR parameters element (i.e. the type of the FHIR value or resource element).
     1. The value of the cqlType extension **SHALL** be the fully qualified name of the type to avoid potential ambiguity (e.g. `System.Quantity` vs `FHIR.Quantity`)
 
-3\. `null` parameters and results **SHALL** use a [data-absent-reason]({{site.data.fhir.ver.ext}}/StructureDefinition-data-absent-reason.html) extension with a `code` of `unknown` on the `value` element
+3. `null` parameters and results **SHALL** use a [data-absent-reason]({{site.data.fhir.ver.ext}}/StructureDefinition-data-absent-reason.html) extension with a `code` of `unknown` on the `value` element
 
-4\. List types **SHALL** have elements of types that can be mapped to FHIR according to this mapping.
+4. List types **SHALL** have elements of types that can be mapped to FHIR according to this mapping.
     1. In the case of an empty list, the [cqf-isEmptyList]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-isEmptyList.html) extension **SHALL** be used to indicate the list is empty
     2. In the case of nested list-valued elements, where there is no parameter name, the parameter name `element` **SHALL** be used.
 
-5\. Tuple types **SHALL** have elements of types that can be mapped to FHIR according to this mapping.
+5. Tuple types **SHALL** have elements of types that can be mapped to FHIR according to this mapping.
     1. In the case of an empty tuple, the [cqf-isEmptyTuple]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-isEmptyTuple.html) extension **SHALL** be used to indicate the tuple is empty (i.e. has no elements)
 
-6\. String values **SHALL** be represented as FHIR `string` values.
+6. {:.new-content} String values **SHALL** be represented as FHIR `string` values.
     1. In the case of an empty string, the [cqf-isEmptyString]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-isEmptyString.html) extension **SHALL** be used to indicate the string is empty, because FHIR primitive values cannot be empty
-{:.new-content}
+{: start="2"}
 
-For a complete example illustrating all possible type mappings, refer to the [Type Mapping Example](Library-TypeMappingExample.html) and [Type Mapping Evaluation Result Example](Parameters-cql-typemappingexampleresult.html)
+For a complete example illustrating all possible type mappings, refer to the [Type Mapping Example](Library-TypeMappingExample.html) and [Type Mapping Evaluation Result Example](Parameters-cql-typemappingexampleresult.html).
 
 The following sections illustrate some important examples of CQL expressions and results. 
 
@@ -802,7 +802,7 @@ define "Measurement Period Is Valid":
 Parameter constraints are evaluated whenever any expression of the library is evaluated, and a constraint that evaluates to `false` results in a run-time error with the message provided in the `@message` tag. Note that a constraint that evaluates to `null` is considered satisfied, so to require that the result is `true`, use the `is true` operator, and to require a value for a parameter, test for it explicitly with `is not null`. See the [Parameter Constraints](https://cql.hl7.org/03-developersguide.html#parameter-constraints) section of the CQL specification for more information.
 {:.new-content}
 
-In the Library resource for the CQL library, parameter constraints are represented using the [targetConstraint]({{site.data.fhir.ver.ext}}/StructureDefinition-targetConstraint.html) extension on the definition of the constrained parameter, with the name of the constraint definition as the `key`, the `@constraint` severity as the `severity`, the constraint expression as the `expression`, and the `@message` as the `human` description. This allows the constraints to be communicated structurally, so that consumers of the library can understand them, for example to provide a user interface that guides users to provide correct values for the parameters, rather than waiting for a run-time error to occur. For systems that do not yet support CQL 2.0 parameter constraints, the targetConstraint extension can still be used to provide parameter constraints in FHIR CQL artifacts. For example, the "Measurement Period Is Valid" constraint above is represented as:
+In the Library resource for the CQL library, parameter constraints are represented using the [targetConstraint]({{site.data.fhir.ver.ext}}/StructureDefinition-targetConstraint.html) extension on the definition of the constrained parameter, with an `id` derived from the name of the constraint definition as the `key` (the `key` of a targetConstraint is an `id`, so it cannot contain spaces; e.g. `measurement-period-is-valid` for the `"Measurement Period Is Valid"` constraint), the `@constraint` severity as the `severity`, the constraint expression as the `expression`, and the `@message` as the `human` description. This allows the constraints to be communicated structurally, so that consumers of the library can understand them, for example to provide a user interface that guides users to provide correct values for the parameters, rather than waiting for a run-time error to occur. For systems that do not yet support CQL 2.0 parameter constraints, the targetConstraint extension can still be used to provide parameter constraints in FHIR CQL artifacts. For example, the "Measurement Period Is Valid" constraint above is represented as:
 {:.modified-content}
 
 ```json
@@ -814,7 +814,7 @@ In the Library resource for the CQL library, parameter constraints are represent
           "extension": [
             {
               "url" : "key",
-              "valueString": "Measurement Period Is Valid"
+              "valueId": "measurement-period-is-valid"
             },
             {
               "url" : "severity",
@@ -877,7 +877,7 @@ And the associated targetConstraint:
           "extension": [
             {
               "url" : "key",
-              "valueString": "X Is Valid"
+              "valueId": "x-is-valid"
             },
             {
               "url" : "severity",
@@ -997,16 +997,20 @@ For an `inclusion` selectivity, an evaluating system can determine the candidate
 A selectivity **SHALL** be consistent with the expression it describes: for an `inclusion` selectivity, every subject that satisfies the expression **SHALL** satisfy the selectivity, and a coverage of `total` **SHALL** only be used when the selectivity completely describes the expression. Evaluating systems that use selectivity to narrow evaluation **SHALL** produce the same results as evaluating the expression for every potential subject.
 {:.new-content}
 
-For example, the membership criteria of the [ANC Cohort Definition](Group-ANCCohortDefinition.html) are given by the `Is Pregnancy Confirmed` expression of the [ANCCohort](Library-ANCCohort.html) library, which tests the value of the most recent resulted Observation with the `Pregnancy Confirmed` code:
+For example, the membership criteria of the [ANC Cohort Definition](Group-ANCCohortDefinition.html) are given by the `Is Pregnancy Confirmed` expression of the [ANCCohort](Library-ANCCohort.html) library, which tests the value of the most recent resulted Observation with the `Pregnancy Confirmed` code that is effective during the measurement period:
 {:.new-content}
 
 ```cql
+define "Pregnancy Confirmation Observations":
+  [Observation: "Pregnancy Confirmed"] O
+    where O.effective.toInterval() overlaps "Measurement Period"
+
 define "Is Pregnancy Confirmed":
-  ([Observation: "Pregnancy Confirmed"]).resulted().mostRecent().value as boolean
+  "Pregnancy Confirmation Observations".resulted().mostRecent().value as boolean
 ```
 {:.new-content}
 
-Only patients with an Observation with the `Pregnancy Confirmed` code can satisfy this expression, so the selectivity has a single clause with a single term. The coverage is `partial`, because the expression also requires the most recent such Observation to be resulted and to have a value of `true`, and these criteria are not represented by the term:
+Only patients with an Observation with the `Pregnancy Confirmed` code can satisfy this expression, so the selectivity has a single clause with a single term. The coverage is `partial`, because the expression also requires the Observation to be effective during the measurement period, and the most recent such Observation to be resulted and to have a value of `true`, and these criteria are not represented by the term:
 {:.new-content}
 
 ```json
@@ -1160,7 +1164,7 @@ _FHIR-specific requirement (and best practice, item 1):_ These requirements desc
 
 1. The version of CQL/ELM used for content in a library **SHOULD** be specified using the version parameter of the text/cql and application/elm+xml, application/elm+json media types.
    * Note that this is **SHOULD**, rather than a **SHALL** to support existing systems that do not communicate version in this way, as well as to allow for forward-compatible representation with future versions of the CQL specification.
-2. If specified, the value of the version parameter **SHALL** correspond to the _major_ and _minor_ version of a published release of the CQL specification (https://cql.hl7.org/history.html).
+2. If specified, the value of the version parameter **SHALL** correspond to the _major_ and _minor_ version of a published release of the CQL specification (see the [CQL version history](https://cql.hl7.org/history.html)).
 3. Resource narratives for Libraries and knowledge artifacts that use CQL **SHALL** include the CQL/ELM version if it is specified in the media type.
 
 For example, the following media types indicate version 1.5 of the CQL specification.

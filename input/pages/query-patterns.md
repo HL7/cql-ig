@@ -99,12 +99,13 @@ Repeating a search parameter ANDs the criteria, so an interval is expressed with
 
 Note that FHIR search on a date parameter whose expression resolves to a period-valued or range-valued element uses _overlap_ semantics, whereas the CQL criterion a date filter is typically derived from (e.g. `during`) uses containment semantics. The query therefore returns a superset of the data described by the data requirement.
 
-**Value filters:** The `comparator` element of the `cqf-valueFilter` extension is drawn from the FHIR search comparators (`eq`, `gt`, `lt`, `ge`, `le`, `sa`, and `eb`), and maps directly onto the search prefix for `number`, `date`, and `quantity` search parameters. For `token` search parameters, only `eq` can be expressed, and it is expressed as the value with no prefix. For `string` search parameters, the default search semantics is a case- and accent-insensitive starts-with match, so `eq` is expressed with the `:exact` modifier:
+**Value filters:** The `comparator` element of the `cqf-valueFilter` extension is drawn from the FHIR search comparators (`eq`, `gt`, `lt`, `ge`, `le`, `sa`, and `eb`), and maps directly onto the search prefix for `number`, `date`, and `quantity` search parameters. For `token` search parameters, only `eq` can be expressed, and it is expressed as the value with no prefix. For `string` search parameters, the default search semantics is a case- and accent-insensitive starts-with match, so `eq` is expressed with the `:exact` modifier. For example, a token filter, a quantity filter, and a string filter:
 
 {% raw %}
 ```
 Encounter?subject=Patient/{{context.patientId}}&status=finished
 Observation?subject=Patient/{{context.patientId}}&value-quantity=gt40
+Patient?_id={{context.patientId}}&family:exact=Smith
 ```
 {% endraw %}
 
@@ -128,7 +129,7 @@ Coverage is determined by examining each element of the data requirement in turn
 
 1. If the criterion is not expressed in any of the query patterns, coverage is at most `partial`
 2. If the criterion is expressed, but with broader semantics than the data requirement states, coverage is at most `partial`
-3. If no criterion other than the resource type and the subject in context is expressed, coverage is `non`
+3. If the data requirement has criteria other than the resource type and the subject in context, and none of them is expressed, coverage is `non`
 
 The following situations commonly result in coverage that is less than `total`:
 
@@ -259,6 +260,9 @@ The relationship between the `MedicationRequest` and the included `Medication` i
 }, {
   "url": "http://hl7.org/fhir/StructureDefinition/cqf-fhirQueryPattern",
   "valueString": "Coverage?beneficiary=Patient/{{context.patientId}}"
+}, {
+  "url": "http://hl7.org/fhir/StructureDefinition/cqf-fhirQueryPattern",
+  "valueString": "Coverage?payor=Patient/{{context.patientId}}"
 } ]
 ```
 {% endraw %}

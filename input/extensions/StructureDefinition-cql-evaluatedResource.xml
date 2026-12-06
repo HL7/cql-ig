@@ -43,7 +43,7 @@
     <element id="Extension">
       <path value="Extension"/>
       <short value="A resource used to determine membership"/>
-      <definition value="A resource referenced during the evaluation of the logic used to determine applicability of the element on which it appears."/>
+      <definition value="A resource referenced during the evaluation of the logic used to determine membership of the entity."/>
       <min value="0"/>
       <max value="1"/>
     </element>

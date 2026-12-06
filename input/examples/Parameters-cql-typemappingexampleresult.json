@@ -679,7 +679,8 @@
     "valueQuantity": {
       "value": 76.0,
       "unit": "mg/dL",
-      "system": "http://unitsofmeasure.org"
+      "system": "http://unitsofmeasure.org",
+      "code": "mg/dL"
     }
   }, {
     "name": "FHIRPeriodExample",
@@ -738,7 +739,8 @@
       "valueQuantity": {
         "value": 76.0,
         "unit": "mg/dL",
-        "system": "http://unitsofmeasure.org"
+        "system": "http://unitsofmeasure.org",
+        "code": "mg/dL"
       },
       "referenceRange": [
         {
@@ -805,7 +807,8 @@
       "valueQuantity": {
         "value": 76.0,
         "unit": "mg/dL",
-        "system": "http://unitsofmeasure.org"
+        "system": "http://unitsofmeasure.org",
+        "code": "mg/dL"
       },
       "referenceRange": [
         {

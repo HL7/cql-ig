@@ -98,36 +98,6 @@
         "mustSupport": true
       },
       {
-        "id": "Group.extension:cqlOptions",
-        "path": "Group.extension",
-        "sliceName": "cqlOptions",
-        "min": 0,
-        "max": "1",
-        "type": [
-          {
-            "code": "Extension",
-            "profile": [
-              "http://hl7.org/fhir/StructureDefinition/cqf-cqlOptions"
-            ]
-          }
-        ],
-        "mustSupport": true
-      },
-      {
-        "id": "Group.extension:cqlOptions.value[x]",
-        "path": "Group.extension.value[x]",
-        "min": 1,
-        "max": "1",
-        "type": [
-          {
-            "code": "Reference",
-            "targetProfile": [
-              "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-options"
-            ]
-          }
-        ]
-      },
-      {
         "id": "Group.extension:cqlLibrary",
         "path": "Group.extension",
         "sliceName": "cqlLibrary",

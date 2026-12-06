@@ -18,10 +18,10 @@ codesystem "LOINC": 'http://loinc.org'
 codesystem "SNOMEDCT": 'http://snomed.info/sct'
 codesystem "ICD10CM": 'http://hl7.org/fhir/sid/icd-10-cm'
 codesystem "RequestIntent": 'http://hl7.org/fhir/request-intent'
-codesystem "TaskCodeSystem": 'http://hl7.org/fhir/CodeSystem/task-code' 
+codesystem "TaskCodeSystem": 'http://hl7.org/fhir/CodeSystem/task-code'
 
 //Task codes
-code "Fulfill": 'fulfill' from "TaskCodeSystem" display 'Fulfill'
+code "Fulfill": 'fulfill' from "TaskCodeSystem" display 'Fulfill the focal request'
 
 context Patient
 
@@ -48,9 +48,13 @@ define fluent function whenAged(patient FHIR.Patient, age System.Quantity):
 
 /*
 @description: Returns the interval of time during which the patient was aged in the given range
+@comment: If the range has no high value (e.g. 65 years or older), the resulting interval has no end (i.e. it is
+closed and unbounded at the end), and if the range has no low value, the resulting interval has no start.
 */
 define fluent function whenAged(patient FHIR.Patient, ageRange Interval<System.Quantity>):
-  Interval[patient.whenAged(ageRange.low).low, patient.whenAged(ageRange.high).high)
+  if ageRange is null then null
+  else if ageRange.high is null then Interval[patient.whenAged(ageRange.low).low, null]
+  else Interval[patient.whenAged(ageRange.low).low, patient.whenAged(ageRange.high).high)
 
 /*
 @description: Normalizes a value that is a choice of timing-valued types to an equivalent interval
@@ -688,10 +692,12 @@ from 1 to the number of complete 24-hour periods from the start of the interval
 EncounterCommon hospital day functions). A final period of less than 24 hours is not included, so an interval shorter
 than 24 hours results in an empty list. A period is complete when 24 hours have elapsed, so the result is the same
 when the start and end of the interval have different timezone offsets (for example, across a daylight saving change).
-See `daysInPeriod()` for the periods themselves.
+See `daysInPeriod()` for the periods themselves. If the interval is null, or does not have both a start and an end (see
+`hasStart()` and `hasEnd()`), for example an encounter that is still in progress, the result is null.
 */
 define fluent function toDayNumbers(period Interval<DateTime>):
-  if duration in days between start of period and end of period < 1 then List<Integer>{}
+  if not period.hasStart() or not period.hasEnd() then null
+  else if duration in days between start of period and end of period < 1 then List<Integer>{}
   else
     ( expand { Interval[1, duration in days between start of period and end of period] } ) DayNumber
       where start of period + (24 hours * end of DayNumber) <= end of period
@@ -703,7 +709,7 @@ define fluent function toDayNumbers(period Interval<DateTime>):
 `Interval[start of period + 24 hours * (N - 1), start of period + 24 hours * N)`. Days are 24-hour periods counted
 from the start of the interval, not calendar days (for calendar days, see the EncounterCommon hospital day
 functions). A final period of less than 24 hours is not included, so an interval shorter than 24 hours results in an
-empty list (see `toDayNumbers()`).
+empty list, and an interval without both a start and an end results in null (see `toDayNumbers()`).
 */
 define fluent function daysInPeriod(period Interval<DateTime>):
   ( period.toDayNumbers() ) DayIndex

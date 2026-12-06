@@ -493,13 +493,16 @@ define fluent function active(allergyIntolerances List<FHIR.AllergyIntolerance>)
     where A.isActive()
 
 /*
-@description: Returns true if the given allergy/intolerance has a clinical status of inactive
+@description: Returns true if the given allergy/intolerance has a clinical status of inactive or resolved
+@comment: The resolved clinical status is a specialization of inactive in the allergyintolerance-clinical code system,
+so a resolved allergy/intolerance is also inactive.
 */
 define fluent function isInactive(allergyIntolerance FHIR.AllergyIntolerance):
   allergyIntolerance.clinicalStatus ~ "allergy-inactive"
+    or allergyIntolerance.clinicalStatus ~ "allergy-resolved"
 
 /*
-@description: Returns allergies in the given list that have a clinical status of inactive
+@description: Returns allergies in the given list that have a clinical status of inactive or resolved
 */
 define fluent function inactive(allergyIntolerances List<FHIR.AllergyIntolerance>):
   allergyIntolerances A

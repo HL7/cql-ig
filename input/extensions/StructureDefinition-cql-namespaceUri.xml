@@ -42,8 +42,8 @@
   <differential>
     <element id="Extension">
       <path value="Extension"/>
-      <short value="Namespace name"/>
-      <definition value="The CQL namespace of the CQL library. For Library resources packaged in FHIR NPM Packages, this SHALL be the packageId of the package."/>
+      <short value="Namespace URI"/>
+      <definition value="The CQL namespace URI of the CQL library. For Library resources packaged in FHIR NPM Packages, this SHALL be the base canonical of the package."/>
       <min value="0"/>
       <max value="1"/>
     </element>

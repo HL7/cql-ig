@@ -43,7 +43,8 @@
   "valueQuantity": {
     "value": 76.0,
     "unit": "mg/dL",
-    "system": "http://unitsofmeasure.org"
+    "system": "http://unitsofmeasure.org",
+    "code": "mg/dL"
   },
   "referenceRange": [
     {

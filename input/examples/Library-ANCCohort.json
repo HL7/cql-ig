@@ -4,62 +4,6 @@
   "meta": {
     "profile": [ "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-library" ]
   },
-  "contained": [ {
-    "resourceType": "Parameters",
-    "id": "options",
-    "parameter": [ {
-      "name": "translatorVersion",
-      "valueString": "3.9.0"
-    }, {
-      "name": "enableAnnotations",
-      "valueBoolean": true
-    }, {
-      "name": "enableLocators",
-      "valueBoolean": true
-    }, {
-      "name": "disableListDemotion",
-      "valueBoolean": true
-    }, {
-      "name": "disableListPromotion",
-      "valueBoolean": true
-    }, {
-      "name": "format",
-      "valueString": "JSON"
-    }, {
-      "name": "format",
-      "valueString": "XML"
-    }, {
-      "name": "analyzeDataRequirements",
-      "valueBoolean": false
-    }, {
-      "name": "collapseDataRequirements",
-      "valueBoolean": true
-    }, {
-      "name": "compatibilityLevel",
-      "valueString": "1.5"
-    }, {
-      "name": "enableCqlOnly",
-      "valueBoolean": false
-    }, {
-      "name": "errorLevel",
-      "valueString": "Info"
-    }, {
-      "name": "signatureLevel",
-      "valueString": "Overloads"
-    }, {
-      "name": "validateUnits",
-      "valueBoolean": true
-    }, {
-      "name": "verifyOnly",
-      "valueBoolean": false
-    } ]
-  } ],
-  "extension": [ {
-    "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlOptions",
-    "valueReference": {
-      "reference": "#options"
-    }
-  } ],
   "url": "http://hl7.org/fhir/uv/cql/Library/ANCCohort",
   "name": "ANCCohort",
   "title": "ANC Cohort",

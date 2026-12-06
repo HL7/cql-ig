@@ -88,7 +88,7 @@ include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
 ```
 {:.modified-content}
 
-> NOTE: This STU 3 edition of the implementation guide introduces a new version of FHIRHelpers (4.0.2) that adds `getValue()` functions for all the primitive types in FHIR. This is a backwards-compatible change, but is being added to improve type inference for FHIRPath expressions that use the `getValue()` approach defined in the [FHIRPath topic of the FHIR specification](https://hl7.org/fhir/R4/fhirpath.html#functions) to access the value of FHIR primitives. Version 4.0.2 supersedes any FHIRHelpers content built in to the CQL-to-ELM translator, and is used to explicitly give the library a new version that does not clash with any published version of the FHIR specification. Applications that do not need the `getValue()` functions may continue to use version 4.0.1 (see [Using ModelInfo](using-modelinfo.html)).
+> NOTE: This STU 3 edition of the implementation guide introduces a new version of FHIRHelpers (4.0.2) that adds `getValue()` functions for all the primitive types in FHIR, to improve type inference for FHIRPath expressions that use the `getValue()` approach defined in the [FHIRPath topic of the FHIR specification](https://hl7.org/fhir/R4/fhirpath.html#functions) to access the value of FHIR primitives. Version 4.0.2 also honors the `time-precision` and `quantity-precision` extensions in its conversions (see [Precision Extensions](#precision-extensions)), so for values that carry these extensions, the results of the conversions differ from version 4.0.1. Otherwise, the conversions are unchanged. Version 4.0.2 supersedes any FHIRHelpers content built in to the CQL-to-ELM translator, and is used to explicitly give the library a new version that does not clash with any published version of the FHIR specification (see [Using ModelInfo](using-modelinfo.html)).
 > {:.modified-content}
 
 ##### Precision Extensions
@@ -129,11 +129,12 @@ The implicit conversions of `dateTime`, `instant`, `time`, and `decimal` values,
 
 The `effective` element converts to the CQL DateTime `@2014-02-01T10:00Z`, with minute precision, rather than `@2014-02-01T10:00:00Z`, so comparisons with it are performed at minute precision (for example, `effective same second as @2014-02-01T10:00:30Z` is null, rather than false). The `value` element converts to the CQL Quantity `6.30 'mmol/L'`.
 {: .new-content}
+
 ##### FHIRPath Representation of Primitive Values
 
 As an aside, the FHIRPath specification establishes a mental model wherein the `value` of primitive elements is _not_ a node in the graph. By contrast, most representations of FHIR resources in object-oriented languages, CQL included, represent FHIR "primitives" as classes with a `value` element. This difference in mental models has implications for some fundamental FHIRPath operations, including:
 
-1. Because FHIRPath models do not have an actual `value` element, the `getValue()` _must_ be used to access the actual primitive value (i.e. `Patient.gender.value` is not, strictly speaking, valid FHIRPath, though some FHIRPath implementations do allow this).
+1. Because FHIRPath models do not have an actual `value` element, the `getValue()` function _must_ be used to access the actual primitive value (i.e. `Patient.gender.value` is not, strictly speaking, valid FHIRPath, though some FHIRPath implementations do allow this).
 2. For the same reason, FHIR primitive values cannot be constructed with a general-purpose selector (i.e. `FHIR.string { value: 'Abel' }` is valid CQL, but in a pure FHIRPath environment, a FHIR string constructor would need to be provided, and some FHIRPath implementations handle this implicitly).
 3. The result of graph operations such as `.children()` and `.descendants()` _should not_ include `value` elements, even if the underlying object representations use `value` elements directly. CQL implementations should take care to ensure they provide the correct handling for these operations.
 
@@ -178,23 +179,23 @@ define "Blood Pressure Observations Within 30 Days (refined)":
 
 #### Slices
 
-Another common pattern in FHIR is the use of [_slices_](https://hl7.org/fhir/R4/profiling.html#slicing) to constrain list-valued elements into sub-lists and elements. Consider the [Blood Pressure](https://hl7.org/fhir/R4/bp.html) that defines "Systolic" and "Diastolic" elements:
+Another common pattern in FHIR is the use of [_slices_](https://hl7.org/fhir/R4/profiling.html#slicing) to constrain list-valued elements into sub-lists and elements. Consider the [Blood Pressure](https://hl7.org/fhir/R4/bp.html) profile that defines "Systolic" and "Diastolic" elements:
 
 ```cql
 define "Blood Pressure With Slices":
   [Observation: "Blood Pressure"] BP
-    where (singleton from (BP.component C where C.code ~ "Systolic blood pressure")).value < 140 'mm[Hg]'
-      and (singleton from (BP.component C where C.code ~ "Diastolic blood pressure")).value < 90 'mm[Hg]'
+    where (singleton from (BP.component C where C.code ~ "Systolic Blood Pressure")).value < 140 'mm[Hg]'
+      and (singleton from (BP.component C where C.code ~ "Diastolic Blood Pressure")).value < 90 'mm[Hg]'
 ```
 
 To reuse slices, CQL fluent functions can be defined for each slice:
 
 ```cql
 define fluent function systolic(observation Observation):
-  singleton from (observation.component C where C.code ~ "Systolic blood pressure")
+  singleton from (observation.component C where C.code ~ "Systolic Blood Pressure")
 
 define fluent function diastolic(observation Observation):
-  singleton from (observation.component C where C.code ~ "Diastolic blood pressure")
+  singleton from (observation.component C where C.code ~ "Diastolic Blood Pressure")
 ```
 
 Note that the [ObservationCommon](Library-ObservationCommon.html) library provides `systolic()` and `diastolic()` functions for blood pressure observations, so artifacts that include ObservationCommon do not need to define their own (see [Observation Patterns](patterns-observation.html)).
@@ -553,7 +554,7 @@ These types map to the following CQL primitive types, respectively:
 
 These types are used extensively throughout FHIR to define terminology-valued elements. In addition to the type of element, FHIR provides the ability to fix the value of these elements to specific codes, in the form of a direct-reference code (fixed constraint to a specific code in a [CodeSystem](https://hl7.org/fhir/R4/codesystem.html)), or to bind these elements to a [ValueSet](https://hl7.org/fhir/R4/valueset.html) (i.e. establish the set of possible values for the element). These bindings can be different [binding strengths](https://hl7.org/fhir/R4/codesystem-binding-strength.html).
 
-Within CQL, references to terminology code systems, value sets, codes, and concepts are directly supported, and all such usages are declared within CQL libraries, as described in the  [Terminology](https://cql.hl7.org/02-authorsguide.html#terminology) section of the CQL Author's Guide.
+Within CQL, references to terminology code systems, value sets, codes, and concepts are directly supported, and all such usages are declared within CQL libraries, as described in the [Terminology](https://cql.hl7.org/02-authorsguide.html#terminology) section of the CQL Author's Guide.
 
 When referencing terminology-valued elements within CQL, the following comparison operations are supported:
 
@@ -666,13 +667,13 @@ Implementing systems therefore need to ensure that post-coordinated expressions 
 
 ### Date, Time, and DateTime Values
 
-Comparing `Date` and `DateTime` values results in implicit conversion of the `Date` to a `DateTime` with `null` components, and this can lead to unexpected partial comparison case. Authors should be explicit about precision when comparing `Date` and `DateTime` values, as comparing with mismatched precision can yield `null` results (which are often interpreted as `false`). In most cases, using `day of` precision is appropriate when comparing a `Date` and a `DateTime`.
+Comparing `Date` and `DateTime` values results in implicit conversion of the `Date` to a `DateTime` with `null` components, and this can lead to unexpected partial comparison cases. Authors should be explicit about precision when comparing `Date` and `DateTime` values, as comparing with mismatched precision can yield `null` results (which are often interpreted as `false`). In most cases, using `day of` precision is appropriate when comparing a `Date` and a `DateTime`.
 
 In addition, authors should consider using `day of` when comparing between events within a specific period (such as within the measurement period) and date values are clinically appropriate, and should consider using `minute of` or `second of` precision when comparing between events where time values are clinically appropriate.
 
 For more information on `Date`, `DateTime`, and `Time` comparison, see [Comparing Dates and Times](https://cql.hl7.org/02-authorsguide.html#comparing-dates-and-times) in the CQL Author's Guide.
 
-> Note that a new feature of CQL R2, [_default comparison precision_](https://cql.hl7.org/2025Sep/03-developersguide.html#defaultcomparisonprecision) may be useful in supporting this best practice.
+> Note that a new feature of CQL 2.0, [_default comparison precision_](https://cql.hl7.org/03-developersguide.html#defaultcomparisonprecision), may be useful in supporting this best practice.
 
 ### Interval Calculations
 {: #interval-calculations .new-content}
@@ -803,7 +804,7 @@ In addition, all operations on `DateTime` values are defined to take timezone of
 This behavior is critical for clinical logic for two reasons:
 
 1. Like any application involving datetime data that may be collected in different locations (and therefore in different timezone offsets), accurate comparison requires that datetimes be converted to a consistent timezone offset
-2. Clinical logic often cares when _midnight_ happens, so that calculations such as "on hospital day 2" can be performed correctly. Logic that is looking for when a "day" boundary has elapsed often has to be performed based on the originating location of the data, because "midnight" in a hospital in Kansas, is not the same "midnight" as the data center in Virginia that is hosting the application.
+2. Clinical logic often cares when _midnight_ happens, so that calculations such as "on hospital day 2" can be performed correctly. Logic that is looking for when a "day" boundary has elapsed often has to be performed based on the originating location of the data, because "midnight" in a hospital in Kansas is not the same "midnight" as the data center in Virginia that is hosting the application.
 
 For these reasons it is critical that the client timezone offset be communicated correctly between the client and the server, and this implementation guide provides the following facilities to support this:
 

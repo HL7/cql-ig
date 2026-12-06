@@ -28,9 +28,9 @@ library ANCCohort version '3.0.0'
 
 using FHIR version '4.0.1'
 
-include FHIRHelpers version '4.0.2'
-include FHIRCommon version '3.0.0'
-include ObservationCommon version '3.0.0'
+include FHIRHelpers version '4.0.2' called FHIRHelpers
+include FHIRCommon version '3.0.0' called FHIRCommon
+include ObservationCommon version '3.0.0' called ObservationCommon
 
 codesystem "ANCM Concept Codes": 'http://hl7.org/fhir/uv/cql/CodeSystem/example'
 

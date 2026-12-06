@@ -36,7 +36,7 @@
         "reference": "#ancm-modelinfosettings"
       }
     } ],
-    "url" : "http://hl7.org/fhir/uv/crmi/ImplementationGuide/example",
+    "url" : "http://hl7.org/fhir/uv/cql/ImplementationGuide/example",
     "version" : "0.1.0",
     "name" : "CQLImplementationGuideExample",
     "title" : "CQL ImplementationGuide Example",
@@ -68,7 +68,7 @@
       }],
       "uri" : "http://terminology.hl7.org/ImplementationGuide/hl7.terminology",
       "packageId" : "hl7.terminology.r4",
-      "version" : "7.3.0"
+      "version" : "7.5.0"
     },
     {
       "id" : "hl7ext",
@@ -78,7 +78,7 @@
       }],
       "uri" : "http://hl7.org/fhir/extensions/ImplementationGuide/hl7.fhir.uv.extensions",
       "packageId" : "hl7.fhir.uv.extensions.r4",
-      "version" : "5.3.0"
+      "version" : "5.4.1"
     }],
     "definition" : {
       "extension" : [{

@@ -210,7 +210,7 @@ The following table lists the contexts defined in the ModelInfo. The context of 
 #### Context Relationships
 {: #context-relationships .new-content}
 
-Context relationships define how a retrievable type is related to each context, and are used to restrict the results of a retrieve to the data associated with the current context. The following table lists, for each retrievable type that defines context relationships, the element(s) that relate the type to each context.
+Context relationships define how a retrievable type is related to each context, and are used to restrict the results of a retrieve to the data associated with the current context. The following table lists, for each retrievable type that defines context relationships, the related key element(s) that relate the type to each context. These are derived from the [compartment definitions]({{site.data.fhir.path}}compartmentdefinition.html) of the FHIR specification, and are either the name of the compartment search parameter (e.g. `patient`, `care-manager`) or the name of the element on which that parameter is based (e.g. `subject`, `who`).
 {:.new-content}
 
 |Class Name|Patient|Encounter|Practitioner|RelatedPerson|Device|
@@ -220,8 +220,8 @@ Context relationships define how a retrievable type is related to each context, 
 |[AllergyIntolerance]({{site.data.fhir.path}}allergyintolerance.html)|`patient`, `recorder`, `asserter`||`recorder`, `asserter`|`asserter`||
 |[Appointment]({{site.data.fhir.path}}appointment.html)|`actor`||`actor`|`actor`|`actor`|
 |[AppointmentResponse]({{site.data.fhir.path}}appointmentresponse.html)|`actor`||`actor`|`actor`|`actor`|
-|[AuditEvent]({{site.data.fhir.path}}auditevent.html)|`where(resolve() is Patient)`||`who`||`who`|
-|[Basic]({{site.data.fhir.path}}basic.html)|`where(resolve() is Patient)`, `author`||`author`|`author`||
+|[AuditEvent]({{site.data.fhir.path}}auditevent.html)|`patient`||`who`||`who`|
+|[Basic]({{site.data.fhir.path}}basic.html)|`patient`, `author`||`author`|`author`||
 |[BodyStructure]({{site.data.fhir.path}}bodystructure.html)|`patient`|||||
 |[CarePlan]({{site.data.fhir.path}}careplan.html)|`patient`, `performer`|`encounter`|`performer`|`performer`||
 |[CareTeam]({{site.data.fhir.path}}careteam.html)|`patient`, `member`|`encounter`|`member`|`member`||
@@ -238,14 +238,14 @@ Context relationships define how a retrievable type is related to each context, 
 |[CoverageEligibilityRequest]({{site.data.fhir.path}}coverageeligibilityrequest.html)|`patient`||`enterer`, `provider`|||
 |[CoverageEligibilityResponse]({{site.data.fhir.path}}coverageeligibilityresponse.html)|`patient`||`requestor`|||
 |[DetectedIssue]({{site.data.fhir.path}}detectedissue.html)|`patient`||`author`||`author`|
-|[DeviceRequest]({{site.data.fhir.path}}devicerequest.html)|`subject`, `performer`|`encounter`|`requester`, `performer`||`code as Reference)`, `subject`, `requester`, `performer`|
+|[DeviceRequest]({{site.data.fhir.path}}devicerequest.html)|`subject`, `performer`|`encounter`|`requester`, `performer`||`device`, `subject`, `requester`, `performer`|
 |[DeviceUseStatement]({{site.data.fhir.path}}deviceusestatement.html)|`subject`||||`device`|
 |[DiagnosticReport]({{site.data.fhir.path}}diagnosticreport.html)|`subject`|`encounter`|`performer`||`subject`|
 |[DocumentManifest]({{site.data.fhir.path}}documentmanifest.html)|`subject`, `author`, `recipient`|`ref`|`subject`, `author`, `recipient`|`author`, `recipient`|`subject`, `author`|
 |[DocumentReference]({{site.data.fhir.path}}documentreference.html)|`subject`, `author`|`encounter`|`subject`, `author`, `authenticator`|`author`|`subject`, `author`|
-|[Encounter]({{site.data.fhir.path}}encounter.html)|`patient`||`where(resolve() is Practitioner)`, `individual`|`individual`||
+|[Encounter]({{site.data.fhir.path}}encounter.html)|`patient`||`practitioner`, `individual`|`individual`||
 |[EnrollmentRequest]({{site.data.fhir.path}}enrollmentrequest.html)|`candidate`|||||
-|[EpisodeOfCare]({{site.data.fhir.path}}episodeofcare.html)|`patient`||`where(resolve() is Practitioner)`|||
+|[EpisodeOfCare]({{site.data.fhir.path}}episodeofcare.html)|`patient`||`care-manager`|||
 |[ExplanationOfBenefit]({{site.data.fhir.path}}explanationofbenefit.html)|`patient`, `party`|`encounter`|`enterer`, `provider`, `party`|`party`|`udi`|
 |[FamilyMemberHistory]({{site.data.fhir.path}}familymemberhistory.html)|`patient`|||||
 |[Flag]({{site.data.fhir.path}}flag.html)|`patient`||`author`||`author`|
@@ -255,10 +255,10 @@ Context relationships define how a retrievable type is related to each context, 
 |[Immunization]({{site.data.fhir.path}}immunization.html)|`patient`||`actor`|||
 |[ImmunizationEvaluation]({{site.data.fhir.path}}immunizationevaluation.html)|`patient`|||||
 |[ImmunizationRecommendation]({{site.data.fhir.path}}immunizationrecommendation.html)|`patient`|||||
-|[Invoice]({{site.data.fhir.path}}invoice.html)|`subject`, `where(resolve() is Patient)`, `recipient`||`actor`|`recipient`|`actor`|
+|[Invoice]({{site.data.fhir.path}}invoice.html)|`subject`, `patient`, `recipient`||`actor`|`recipient`|`actor`|
 |[Linkage]({{site.data.fhir.path}}linkage.html)|||`author`|||
 |[List]({{site.data.fhir.path}}list.html)|`subject`, `source`||`source`||`subject`, `source`|
-|[MeasureReport]({{site.data.fhir.path}}measurereport.html)|`where(resolve() is Patient)`|||||
+|[MeasureReport]({{site.data.fhir.path}}measurereport.html)|`patient`|||||
 |[Media]({{site.data.fhir.path}}media.html)|`subject`|`encounter`|`subject`, `operator`||`subject`|
 |[MedicationAdministration]({{site.data.fhir.path}}medicationadministration.html)|`patient`, `actor`, `subject`|`context`|`actor`|`actor`|`device`|
 |[MedicationDispense]({{site.data.fhir.path}}medicationdispense.html)|`subject`, `patient`, `receiver`||`actor`, `receiver`|||
@@ -271,10 +271,10 @@ Context relationships define how a retrievable type is related to each context, 
 |[Patient]({{site.data.fhir.path}}patient.html)|`other`||`generalPractitioner`|`other`||
 |[PaymentNotice]({{site.data.fhir.path}}paymentnotice.html)|||`provider`|||
 |[PaymentReconciliation]({{site.data.fhir.path}}paymentreconciliation.html)|||`requestor`|||
-|[Person]({{site.data.fhir.path}}person.html)|`where(resolve() is Patient)`||`where(resolve() is Practitioner)`|`target`||
+|[Person]({{site.data.fhir.path}}person.html)|`patient`||`practitioner`|`target`||
 |[PractitionerRole]({{site.data.fhir.path}}practitionerrole.html)|||`practitioner`|||
 |[Procedure]({{site.data.fhir.path}}procedure.html)|`patient`, `actor`|`encounter`|`actor`|`actor`||
-|[Provenance]({{site.data.fhir.path}}provenance.html)|`where(resolve() is Patient)`||`who`|`who`|`who`|
+|[Provenance]({{site.data.fhir.path}}provenance.html)|`patient`||`who`|`who`|`who`|
 |[QuestionnaireResponse]({{site.data.fhir.path}}questionnaireresponse.html)|`subject`, `author`|`encounter`|`author`, `source`|`author`, `source`|`author`|
 |[RelatedPerson]({{site.data.fhir.path}}relatedperson.html)|`patient`|||||
 |[RequestGroup]({{site.data.fhir.path}}requestgroup.html)|`subject`, `participant`|`encounter`|`participant`, `author`|`participant`|`author`|
