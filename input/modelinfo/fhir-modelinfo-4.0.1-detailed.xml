@@ -4043,7 +4043,7 @@
       </element>
       <element name="text" elementType="FHIR.string" description="Plain text representation of the concept" definition="A human language representation of the concept as seen/selected/uttered by the user who entered the data and/or which represents the intended meaning of the user." comment="Very often the text is the same as a displayName of one of the codings."/>
    </typeInfo>
-   <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="Coding" identifier="http://hl7.org/fhir/StructureDefinition/Coding" label="Coding" retrievable="false" primaryCodePath="code">
+   <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="Coding" identifier="http://hl7.org/fhir/StructureDefinition/Coding" label="Coding" retrievable="false">
       <element name="system" elementType="FHIR.uri" description="Identity of the terminology system" definition="The identification of the code system that defines the meaning of the symbol in the code." comment="The URI may be an OID (urn:oid:...) or a UUID (urn:uuid:...).  OIDs and UUIDs SHALL be references to the HL7 OID registry. Otherwise, the URI should come from HL7's list of FHIR defined special URIs or it should reference to some definition that establishes the system clearly and unambiguously."/>
       <element name="version" elementType="FHIR.string" description="Version of the system - if relevant" definition="The version of the code system which was used when choosing this code. Note that a well-maintained code system does not need the version reported, because the meaning of codes is consistent across versions. However this cannot consistently be assured, and when the meaning is not guaranteed to be consistent, the version SHOULD be exchanged." comment="Where the terminology does not clearly define what string should be used to identify code system versions, the recommendation is to use the date (expressed in FHIR date format) on which that version was officially published as the version date."/>
       <element name="code" elementType="FHIR.code" description="Symbol in syntax defined by the system" definition="A symbol in syntax defined by the system. The symbol may be a predefined code or an expression in a syntax defined by the coding system (e.g. post-coordination)."/>
@@ -22486,7 +22486,7 @@
    <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="QualityType" retrievable="false">
       <element name="value" elementType="System.String"/>
    </typeInfo>
-   <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="Quantity" identifier="http://hl7.org/fhir/StructureDefinition/Quantity" label="Quantity" retrievable="false" primaryCodePath="code">
+   <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="Quantity" identifier="http://hl7.org/fhir/StructureDefinition/Quantity" label="Quantity" retrievable="false">
       <element name="value" elementType="FHIR.decimal" description="Numerical value (with implicit precision)" definition="The value of the measured amount. The value includes an implicit precision in the presentation of the value." comment="The implicit precision in the value should always be honored. Monetary values have their own rules for handling precision (refer to standard accounting text books)."/>
       <element name="comparator" elementType="FHIR.QuantityComparator" description="&lt; | &lt;= | >= | > - how to understand the value" definition="How the value should be understood and represented - whether the actual value is greater or less than the stated value due to measurement issues; e.g. if the comparator is &quot;&lt;&quot; , then the real value is &lt; stated value.">
          <binding name="QuantityComparator" description="How the Quantity should be understood and represented." strength="Required"/>
@@ -28086,7 +28086,7 @@
    <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="TestScriptRequestMethodCode" retrievable="false">
       <element name="value" elementType="System.String"/>
    </typeInfo>
-   <typeInfo xsi:type="ClassInfo" baseType="FHIR.BackboneElement" namespace="FHIR" name="Timing" identifier="http://hl7.org/fhir/StructureDefinition/Timing" label="Timing" retrievable="false" primaryCodePath="code">
+   <typeInfo xsi:type="ClassInfo" baseType="FHIR.BackboneElement" namespace="FHIR" name="Timing" identifier="http://hl7.org/fhir/StructureDefinition/Timing" label="Timing" retrievable="false">
       <element name="event" description="When the event occurs" definition="Identifies specific times when the event occurs.">
          <elementTypeSpecifier elementType="FHIR.dateTime" xsi:type="ListTypeSpecifier"/>
       </element>
@@ -28191,7 +28191,7 @@
    <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="UnitsOfTime" retrievable="false">
       <element name="value" elementType="System.String"/>
    </typeInfo>
-   <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="UsageContext" identifier="http://hl7.org/fhir/StructureDefinition/UsageContext" label="UsageContext" retrievable="false" primaryCodePath="code">
+   <typeInfo xsi:type="ClassInfo" baseType="FHIR.Element" namespace="FHIR" name="UsageContext" identifier="http://hl7.org/fhir/StructureDefinition/UsageContext" label="UsageContext" retrievable="false">
       <element name="code" elementType="FHIR.Coding" description="Type of context being specified" definition="A code that identifies the type of context being specified by this usage context.">
          <binding name="UsageContextType" description="A code that specifies a type of context being specified by a usage context." strength="Extensible"/>
       </element>

@@ -25,15 +25,15 @@
         },
         {
             "name": "patientClassName",
-            "valueString": "Patient"
+            "valueString": "FHIR.Patient"
         },
         {
             "name": "patientBirthDatePropertyName",
-            "valueString": "birthDate"
+            "valueString": "birthDate.value"
         },
         {
             "name": "targetQualifier",
-            "valueString": "FHIR"
+            "valueString": "fhir"
         },
         {
             "name": "targetUrl",
@@ -285,6 +285,56 @@
             "part": [
                 {
                     "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/ChargeItem"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "ChargeItem"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/ChargeItemDefinition"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "ChargeItemDefinition"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
                     "valueUri": "http://hl7.org/fhir/StructureDefinition/Claim"
                 },
                 {
@@ -376,7 +426,7 @@
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "category"
+                    "valueString": "topic"
                 }
             ]
         },
@@ -397,7 +447,7 @@
                 },
                 {
                     "name": "label",
-                    "valueString": "AllergyIntolerance"
+                    "valueString": "CommunicationRequest"
                 },
                 {
                     "name": "primaryCodePath",
@@ -748,10 +798,6 @@
                 {
                     "name": "label",
                     "valueString": "FamilyMemberHistory"
-                },
-                {
-                    "name": "primaryCodePath",
-                    "valueString": "code"
                 }
             ]
         },
@@ -810,6 +856,31 @@
             "part": [
                 {
                     "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/Group"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "Group"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
                     "valueUri": "http://hl7.org/fhir/StructureDefinition/GuidanceResponse"
                 },
                 {
@@ -851,7 +922,7 @@
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "code"
+                    "valueString": "type"
                 }
             ]
         },
@@ -876,7 +947,7 @@
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "code"
+                    "valueString": "procedureCode"
                 }
             ]
         },
@@ -923,10 +994,6 @@
                 {
                     "name": "label",
                     "valueString": "ImmunizationEvaluation"
-                },
-                {
-                    "name": "primaryCodePath",
-                    "valueString": "code"
                 }
             ]
         },
@@ -948,10 +1015,6 @@
                 {
                     "name": "label",
                     "valueString": "ImmunizationRecommendation"
-                },
-                {
-                    "name": "primaryCodePath",
-                    "valueString": "code"
                 }
             ]
         },
@@ -985,6 +1048,31 @@
             "part": [
                 {
                     "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/List"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "List"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
                     "valueUri": "http://hl7.org/fhir/StructureDefinition/Location"
                 },
                 {
@@ -1001,7 +1089,7 @@
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "code"
+                    "valueString": "type"
                 }
             ]
         },
@@ -1026,7 +1114,7 @@
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "code"
+                    "valueString": "topic"
                 }
             ]
         },
@@ -1047,11 +1135,11 @@
                 },
                 {
                     "name": "label",
-                    "valueString": "Measure"
+                    "valueString": "MeasureReport"
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "measure"
+                    "valueString": "type"
                 }
             ]
         },
@@ -1127,6 +1215,31 @@
                 {
                     "name": "primaryCodePath",
                     "valueString": "medication"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/MedicationKnowledge"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "MedicationKnowledge"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
                 }
             ]
         },
@@ -1223,10 +1336,6 @@
                 {
                     "name": "label",
                     "valueString": "NutritionOrder"
-                },
-                {
-                    "name": "primaryCodePath",
-                    "valueString": "code"
                 }
             ]
         },
@@ -1248,6 +1357,56 @@
                 {
                     "name": "label",
                     "valueString": "Observation"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/ObservationDefinition"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "ObservationDefinition"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/OperationDefinition"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "OperationDefinition"
                 },
                 {
                     "name": "primaryCodePath",
@@ -1298,10 +1457,6 @@
                 {
                     "name": "label",
                     "valueString": "Organization"
-                },
-                {
-                    "name": "primaryCodePath",
-                    "valueString": "code"
                 }
             ]
         },
@@ -1344,10 +1499,6 @@
                 {
                     "name": "label",
                     "valueString": "Practitioner"
-                },
-                {
-                    "name": "primaryCodePath",
-                    "valueString": "code"
                 }
             ]
         },
@@ -1418,7 +1569,7 @@
                 },
                 {
                     "name": "label",
-                    "valueString": "Library"
+                    "valueString": "Questionnaire"
                 },
                 {
                     "name": "primaryCodePath",
@@ -1444,10 +1595,6 @@
                 {
                     "name": "label",
                     "valueString": "QuestionnaireResponse"
-                },
-                {
-                    "name": "primaryCodePath",
-                    "valueString": "code"
                 }
             ]
         },
@@ -1473,6 +1620,31 @@
                 {
                     "name": "primaryCodePath",
                     "valueString": "relationship"
+                }
+            ]
+        },
+        {
+            "name": "profile",
+            "part": [
+                {
+                    "name": "url",
+                    "valueUri": "http://hl7.org/fhir/StructureDefinition/RequestGroup"
+                },
+                {
+                    "name": "isIncluded",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "isRetrievable",
+                    "valueBoolean": true
+                },
+                {
+                    "name": "label",
+                    "valueString": "RequestGroup"
+                },
+                {
+                    "name": "primaryCodePath",
+                    "valueString": "code"
                 }
             ]
         },
@@ -1522,7 +1694,7 @@
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "topic"
+                    "valueString": "target"
                 }
             ]
         },
@@ -1647,7 +1819,7 @@
                 },
                 {
                     "name": "primaryCodePath",
-                    "valueString": "type"
+                    "valueString": "category"
                 }
             ]
         },
