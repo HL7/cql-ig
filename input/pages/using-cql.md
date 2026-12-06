@@ -610,10 +610,28 @@ Snippet 2-8: Expression definition from [Example.cql](Library-Example.html#cql-c
 `"Blood Pressure Observations Within 30 Days"` is the library-level identifier in this example.
 {:.modified-content}
 
+#### Function Names
+{: #function-names .new-content}
+
+Function names are library-level identifiers, but because a function is invoked by name with an argument list, the convention for function names is that they are PascalCased, i.e. Initial Case with no spaces, so that they are valid unquoted identifiers and can be invoked without quotes (e.g. `ToInterval(period)`, rather than `"To Interval"(period)`). Function names, like other library-level identifiers, are descriptive, and the names of functions that are not fluent generally begin with a verb to distinguish them from expression definitions (see [Naming Best Practices](conventions.html#naming-best-practices)). For example:
+{:.new-content}
+
+```cql
+define function CountHospitalDaysDuringMeasurementPeriod(encounter Encounter):
+  (encounter.hospitalization("Hospital Encounters")) Hospitalization
+    let duringPeriod: Hospitalization intersect "Measurement Period"
+    return Hospitalization.hospitalDayNumber(end of duringPeriod)
+      - Hospitalization.hospitalDayNumber(start of duringPeriod) + 1
+```
+{:.new-content}
+
+This function is invoked as `CountHospitalDaysDuringMeasurementPeriod(Encounter)` (see [Hospital Days](patterns-encounter.html#hospital-days) for more information on this example). The names of fluent functions follow a different convention, described in the next section.
+{:.new-content}
+
 #### Fluent Functions
 {: #fluent-functions}
 
-Because fluent functions are invoked using _dot-invocation_, they follow the naming convention for elements, rather than library-level identifiers. For example:
+Because fluent functions are invoked using _dot-invocation_, they follow the naming convention for elements, rather than library-level identifiers: the names of fluent functions are camelCased (e.g. `toInterval`, `interpreterRequired`). For example:
 
 ```cql
 define fluent function interpreterRequired(patient Patient):

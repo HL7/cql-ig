@@ -47,6 +47,7 @@ This page details changes made in each version of the Using CQL with FHIR Implem
 
 #### Non-Substantive Changes
 
+* [FHIR-60043](https://jira.hl7.org/browse/FHIR-60043): Documented the naming convention for functions: function names are PascalCased, so that they can be invoked without quotes, and fluent function names are camelCased ([here](using-cql.html#function-names)), and updated the hospital days example and the functions of the test libraries to follow it
 * [FHIR-59095](https://jira.hl7.org/browse/FHIR-59095): Relaxed the requirement to use a `called` clause for included libraries to a SHOULD (Conformance Requirement 2.3, item 2), and documented that the unqualified library name is used as the local identifier when no `called` clause is provided ([here](using-cql.html#nested-libraries))
 * [FHIR-59073](https://jira.hl7.org/browse/FHIR-59073): Documented the FHIRCommon extension functions (ext, exts, modifierExt, and modifierExts) in the Extensions pattern ([here](patterns.html#extensions))
 * [FHIR-59101](https://jira.hl7.org/browse/FHIR-59101): Reviewed the conformance requirements throughout the implementation guide and indicated for each whether it is a FHIR-specific requirement, a general CQL requirement, a FHIR-specific best practice, or a general CQL best practice, identifying the general requirements and best practices as candidates for inclusion in the CQL specification ([here](using-cql.html))

@@ -428,17 +428,17 @@ define _75F_TestNotRejected:
 //* _75E_ define fluent function fulfillmentTasks(medicationRequest FHIR.MedicationRequest) (and the other request types):
 // Separate fulfillment Tasks whose focus is the request (verifying the type of the request, since the test data reuses
 // ids across request types), and fulfillment Tasks contained within the request
-define function "Task Statuses"(tasks List<FHIR.Task>):
+define function TaskStatuses(tasks List<FHIR.Task>):
   tasks T return all T.status.value
 
 define _75E_TestFulfillmentTasks:
-  "Task Statuses"((singleton from ([MedicationRequest] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
-    and "Task Statuses"((singleton from ([MedicationRequest] R where R.id = 'example')).fulfillmentTasks()) = { 'completed' }
-    and "Task Statuses"((singleton from ([MedicationRequest] R where R.id = 'contained-rejected-example')).fulfillmentTasks()) = { 'rejected' }
-    and "Task Statuses"((singleton from ([ServiceRequest] R where R.id = 'contained-completed-example')).fulfillmentTasks()) = { 'completed' }
-    and "Task Statuses"((singleton from ([CommunicationRequest] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
-    and "Task Statuses"((singleton from ([RequestGroup] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
-    and "Task Statuses"((singleton from ([RequestGroup] R where R.id = 'contained-rejected-example')).fulfillmentTasks()) = { 'rejected' }
+  TaskStatuses((singleton from ([MedicationRequest] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and TaskStatuses((singleton from ([MedicationRequest] R where R.id = 'example')).fulfillmentTasks()) = { 'completed' }
+    and TaskStatuses((singleton from ([MedicationRequest] R where R.id = 'contained-rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and TaskStatuses((singleton from ([ServiceRequest] R where R.id = 'contained-completed-example')).fulfillmentTasks()) = { 'completed' }
+    and TaskStatuses((singleton from ([CommunicationRequest] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and TaskStatuses((singleton from ([RequestGroup] R where R.id = 'rejected-example')).fulfillmentTasks()) = { 'rejected' }
+    and TaskStatuses((singleton from ([RequestGroup] R where R.id = 'contained-rejected-example')).fulfillmentTasks()) = { 'rejected' }
     and not exists (singleton from ([RequestGroup] R where R.id = 'not-rejected-example')).fulfillmentTasks()
     and not exists (singleton from ([DeviceRequest] R where R.id = 'contained-approve-rejected-example')).fulfillmentTasks()
     and not exists (singleton from ([ServiceRequest] R where R.id = 'example')).fulfillmentTasks()

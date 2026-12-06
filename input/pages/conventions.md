@@ -30,7 +30,8 @@ This implementation guide establishes the following conformance requirements rel
 |----|----|
 |Library names|[Conformance Requirement 2.1 (Library Declaration)](using-cql.html#conformance-requirement-2-1) and [Conformance Requirement 4.2 (Library Name and URL)](conformance.html#conformance-requirement-4-2)|
 |Library-level identifiers (expressions, functions, parameters, code systems, value sets, concepts, and codes)|[Conformance Requirement 2.13 (Library-level Identifiers)](using-cql.html#conformance-requirement-2-13)|
-|Fluent functions|[Fluent Functions](using-cql.html#fluent-functions)|
+|Function names (PascalCase)|[Function Names](using-cql.html#function-names)|
+|Fluent function names (camelCase)|[Fluent Functions](using-cql.html#fluent-functions)|
 |Data type names|[Conformance Requirement 2.14 (Data Type Names)](using-cql.html#conformance-requirement-2-14)|
 |Element names|[Conformance Requirement 2.15 (Element Names)](using-cql.html#conformance-requirement-2-15)|
 |Aliases and argument names|[Conformance Requirement 2.16 (Aliases and Argument Names)](using-cql.html#conformance-requirement-2-16)|
@@ -59,8 +60,8 @@ To ensure that declarations in shared libraries can be clearly understood when u
     1. e.g. `"Active Confirmed Conditions"`
 5. When a list of resources is unfiltered (except by the primary code), make this clear with `All`
     1. e.g. `"All Renal Dialysis Procedures"`
-6. Non-fluent functions should generally begin with a verb to distinguish them from expression definitions
-    1. e.g. `"GetX"`, `"ComputeX"`, `"MapToX"`
+6. Non-fluent functions should generally begin with a verb to distinguish them from expression definitions, and are PascalCased so that they can be invoked without quotes (see [Function Names](using-cql.html#function-names))
+    1. e.g. `GetX`, `ComputeX`, `MapToX`
 
 > NOTE: These best practices were originally published in the [Naming Best-Practices](https://hl7.org/fhir/us/cql/patterns-overall.html#naming-best-practices) section of the US CQL implementation guide, and are promoted here because they are not realm-specific.
 

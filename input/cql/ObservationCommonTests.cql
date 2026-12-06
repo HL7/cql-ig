@@ -15,10 +15,10 @@ include ObservationCommon version '3.0.0'
 
 context Patient
 
-define function "Observation"(id String):
+define function GetObservation(id String):
   singleton from ([Observation] O where O.id = id)
 
-define function "DiagnosticReport"(id String):
+define function GetDiagnosticReport(id String):
   singleton from ([DiagnosticReport] D where D.id = id)
 
 //* _51_ define fluent function hasCategory(observation FHIR.Observation, category Code):
@@ -184,18 +184,18 @@ define _78H_TestAuthorDateTime:
  */
 
 define TestHasInterpretation:
-  "Observation"('interpretation-positive').hasInterpretation(ObservationCommon."Positive")
-    and not "Observation"('interpretation-negative').hasInterpretation(ObservationCommon."Positive")
+  GetObservation('interpretation-positive').hasInterpretation(ObservationCommon."Positive")
+    and not GetObservation('interpretation-negative').hasInterpretation(ObservationCommon."Positive")
     // An observation with no interpretation
-    and not "Observation"('example').hasInterpretation(ObservationCommon."Positive")
+    and not GetObservation('example').hasInterpretation(ObservationCommon."Positive")
 
 define TestIsPositive:
-  "Observation"('interpretation-positive').isPositive()
-    and not "Observation"('interpretation-negative').isPositive()
+  GetObservation('interpretation-positive').isPositive()
+    and not GetObservation('interpretation-negative').isPositive()
 
 define TestIsNegative:
-  "Observation"('interpretation-negative').isNegative()
-    and not "Observation"('interpretation-positive').isNegative()
+  GetObservation('interpretation-negative').isNegative()
+    and not GetObservation('interpretation-positive').isNegative()
 
 define TestPositive:
   ((([Observation]).positive()) O return O.id.value) = { 'interpretation-positive' }
@@ -208,29 +208,29 @@ define TestNegative:
  */
 
 define TestComponent:
-  "Observation"('blood-pressure').component(ObservationCommon."Systolic Blood Pressure").value = 109 'mm[Hg]'
-    and "Observation"('blood-pressure').component(ObservationCommon."Blood Pressure") is null
+  GetObservation('blood-pressure').component(ObservationCommon."Systolic Blood Pressure").value = 109 'mm[Hg]'
+    and GetObservation('blood-pressure').component(ObservationCommon."Blood Pressure") is null
 
 define TestSystolic:
-  "Observation"('blood-pressure').systolic().value = 109 'mm[Hg]'
-    and "Observation"('blood-glucose').systolic() is null
+  GetObservation('blood-pressure').systolic().value = 109 'mm[Hg]'
+    and GetObservation('blood-glucose').systolic() is null
 
 define TestDiastolic:
-  "Observation"('blood-pressure').diastolic().value = 44 'mm[Hg]'
+  GetObservation('blood-pressure').diastolic().value = 44 'mm[Hg]'
 
 /*
  * DiagnosticReport
  */
 
 define TestDiagnosticReportIsResulted:
-  "DiagnosticReport"('cbc').isResulted()
-    and not "DiagnosticReport"('preliminary-report').isResulted()
+  GetDiagnosticReport('cbc').isResulted()
+    and not GetDiagnosticReport('preliminary-report').isResulted()
 
 define TestDiagnosticReportResulted:
   not exists ((([DiagnosticReport]).resulted()) D where D.id = 'preliminary-report')
     and exists ((([DiagnosticReport]).resulted()) D where D.id = 'cbc')
 
 define TestDiagnosticReportResults:
-  (("DiagnosticReport"('cbc').results([Observation])) O return O.id.value sort asc)
+  ((GetDiagnosticReport('cbc').results([Observation])) O return O.id.value sort asc)
     = { 'erythrocytes', 'hemoglobin', 'mchc', 'neutrophils' }
-    and not exists "DiagnosticReport"('chest-xray-report').results([Observation])
+    and not exists GetDiagnosticReport('chest-xray-report').results([Observation])

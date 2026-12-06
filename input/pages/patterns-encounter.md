@@ -277,7 +277,7 @@ The same test can be written with the day number, as `E.hospitalization("Hospita
 The number of calendar hospital days from one date and time to another, counting both, is the difference of their day numbers plus 1. So the number of hospital days in a hospitalization is the day number of its end, and the number of hospital days of a hospitalization within the measurement period is:
 
 ```cql
-define function "Count Hospital Days During Measurement Period"(encounter Encounter):
+define function CountHospitalDaysDuringMeasurementPeriod(encounter Encounter):
   (encounter.hospitalization("Hospital Encounters")) Hospitalization
     let duringPeriod: Hospitalization intersect "Measurement Period"
     return Hospitalization.hospitalDayNumber(end of duringPeriod)

@@ -24,14 +24,14 @@ context Patient
 // The case is the test case label, which is the patient id (and the name of the test case folder)
 define "Case": Patient.id.value
 
-define function "Family"(name FHIR.HumanName): name.family.value
+define function Family(name FHIR.HumanName): name.family.value
 
-define function "First Given"(name FHIR.HumanName): First(name.given G return G.value)
+define function FirstGiven(name FHIR.HumanName): First(name.given G return G.value)
 
 define "Sex Parameter Codes":
   (Patient.sexParameterForClinicalUse()) S return First(S.value.coding C return C.code.value)
 
-define function "Sex Parameter Codes As Of"(asOf DateTime):
+define function SexParameterCodesAsOf(asOf DateTime):
   (Patient.sexParameterForClinicalUse(asOf)) S return First(S.value.coding C return C.code.value)
 
 /*
@@ -92,22 +92,22 @@ define TestCurrentAge:
 
 define TestOfficialName:
   case "Case"
-    when '01-Birth-Date' then "Family"(Patient.officialName()) = 'Smith'
+    when '01-Birth-Date' then Family(Patient.officialName()) = 'Smith'
     when '02-Birth-Time' then Patient.officialName() is null
     else true
   end
 
 define TestUsualName:
   case "Case"
-    when '01-Birth-Date' then "First Given"(Patient.usualName()) = 'Bob'
-    when '02-Birth-Time' then "First Given"(Patient.usualName()) = 'Alex'
+    when '01-Birth-Date' then FirstGiven(Patient.usualName()) = 'Bob'
+    when '02-Birth-Time' then FirstGiven(Patient.usualName()) = 'Alex'
     else true
   end
 
 define TestName:
   case "Case"
-    when '01-Birth-Date' then "Family"(Patient.name()) = 'Smith'
-    when '02-Birth-Time' then "First Given"(Patient.name()) = 'Alex'
+    when '01-Birth-Date' then Family(Patient.name()) = 'Smith'
+    when '02-Birth-Time' then FirstGiven(Patient.name()) = 'Alex'
     when '03-Sex-Parameter' then Patient.name() is null
     else true
   end
@@ -133,8 +133,8 @@ define TestSexParameterForClinicalUse:
   case "Case"
     when '03-Sex-Parameter' then
       Count("Sex Parameter Codes") = 2
-        and "Sex Parameter Codes As Of"(@2015-06-01T00:00:00Z) = { 'female-typical' }
-        and First("Sex Parameter Codes As Of"(@2022-06-01T00:00:00Z)) = 'specified'
+        and SexParameterCodesAsOf(@2015-06-01T00:00:00Z) = { 'female-typical' }
+        and First(SexParameterCodesAsOf(@2022-06-01T00:00:00Z)) = 'specified'
     when '01-Birth-Date' then not exists "Sex Parameter Codes"
     else true
   end

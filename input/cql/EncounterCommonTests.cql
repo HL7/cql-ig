@@ -24,22 +24,22 @@ context Patient
 // The case is the test case label, which is the patient id (and the name of the test case folder)
 define "Case": Patient.id.value
 
-define function "Encounter"(id String):
+define function GetEncounter(id String):
   singleton from ([Encounter] E where E.id = id)
 
-define function "Condition"(id String):
+define function GetCondition(id String):
   singleton from ([Condition] C where C.id = id)
 
-define function "Ids"(encounters List<FHIR.Encounter>):
+define function Ids(encounters List<FHIR.Encounter>):
   encounters E return E.id.value
 
-define function "Location Ids"(locations List<FHIR.Encounter.Location>):
+define function LocationIds(locations List<FHIR.Encounter.Location>):
   locations L return L.location.reference.value
 
 define "Finished Encounters":
   [Encounter] E where E.status = 'finished'
 
-define "Inpatient": "Encounter"('inp-1')
+define "Inpatient": GetEncounter('inp-1')
 
 /*
  * Code declarations
@@ -62,7 +62,7 @@ define TestRelevantPeriod:
     when '01-Hospitalization' then
       "Inpatient".relevantPeriod() = Interval[@2024-01-11T10:30:00Z, @2024-01-15T09:00:00Z]
     when '02-In-Progress' then
-      start of "Encounter"('inp-2').relevantPeriod() = @2024-02-01T08:00:00Z
+      start of GetEncounter('inp-2').relevantPeriod() = @2024-02-01T08:00:00Z
     else true
   end
 
@@ -75,8 +75,8 @@ define TestLengthOfStay:
     when '01-Hospitalization' then "Inpatient".lengthOfStay() = 4
     // An encounter with no end is ongoing, so its length of stay runs to the maximum DateTime
     when '02-In-Progress' then
-      end of "Encounter"('inp-2').relevantPeriod() = maximum DateTime
-        and "Encounter"('inp-2').lengthOfStay() = difference in days between @2024-02-01T08:00:00Z and maximum DateTime
+      end of GetEncounter('inp-2').relevantPeriod() = maximum DateTime
+        and GetEncounter('inp-2').lengthOfStay() = difference in days between @2024-02-01T08:00:00Z and maximum DateTime
     else true
   end
 
@@ -87,8 +87,8 @@ define TestLengthOfStay:
 define TestIsReasonForVisit:
   case "Case"
     when '01-Hospitalization' then
-      "Condition"('cond-reason').isReasonForVisit("Inpatient")
-        and not "Condition"('cond-principal').isReasonForVisit("Inpatient")
+      GetCondition('cond-reason').isReasonForVisit("Inpatient")
+        and not GetCondition('cond-principal').isReasonForVisit("Inpatient")
     else true
   end
 
@@ -96,12 +96,12 @@ define TestIsDiagnosisFor:
   case "Case"
     when '01-Hospitalization' then
       // Referenced by a diagnosis of the encounter
-      "Condition"('cond-principal').isDiagnosisFor("Inpatient")
+      GetCondition('cond-principal').isDiagnosisFor("Inpatient")
         // References the encounter
-        and "Condition"('cond-other').isDiagnosisFor("Inpatient")
+        and GetCondition('cond-other').isDiagnosisFor("Inpatient")
         // A reason for the visit, but not a diagnosis
-        and not "Condition"('cond-reason').isDiagnosisFor("Inpatient")
-        and not "Condition"('cond-principal').isDiagnosisFor("Encounter"('ed-1'))
+        and not GetCondition('cond-reason').isDiagnosisFor("Inpatient")
+        and not GetCondition('cond-principal').isDiagnosisFor(GetEncounter('ed-1'))
     else true
   end
 
@@ -117,7 +117,7 @@ define TestPrincipalDiagnosis:
   case "Case"
     when '01-Hospitalization' then
       "Inpatient".principalDiagnosis([Condition]).id = 'cond-principal'
-        and "Encounter"('ed-1').principalDiagnosis([Condition]) is null
+        and GetEncounter('ed-1').principalDiagnosis([Condition]) is null
     else true
   end
 
@@ -135,8 +135,8 @@ define TestPrincipalProcedure:
 define TestLocationsOfType:
   case "Case"
     when '01-Hospitalization' then
-      "Location Ids"("Inpatient".locationsOfType([Location], EncounterCommon."ICU")) = { 'Location/icu' }
-        and start of First("Encounter"('ed-1').locationsOfType([Location], EncounterCommon."ER")).period
+      LocationIds("Inpatient".locationsOfType([Location], EncounterCommon."ICU")) = { 'Location/icu' }
+        and start of First(GetEncounter('ed-1').locationsOfType([Location], EncounterCommon."ER")).period
           = @2024-01-10T20:05:00Z
         and not exists "Inpatient".locationsOfType([Location], EncounterCommon."ER")
     else true
@@ -165,15 +165,15 @@ define TestHospitalization:
         // Only the encounters given are considered
         and "Inpatient".hospitalization({ "Inpatient" }) = Interval[@2024-01-11T10:30:00Z, @2024-01-15T09:00:00Z]
         // The given encounter is considered even if it is not in the list
-        and "Inpatient".hospitalization({ "Encounter"('obs-1') }) = Interval[@2024-01-10T23:30:00Z, @2024-01-15T09:00:00Z]
+        and "Inpatient".hospitalization({ GetEncounter('obs-1') }) = Interval[@2024-01-10T23:30:00Z, @2024-01-15T09:00:00Z]
     else true
   end
 
 define TestHospitalizationEncounters:
   case "Case"
     when '01-Hospitalization' then
-      "Ids"("Inpatient".hospitalizationEncounters("Finished Encounters")) = { 'ed-1', 'obs-1', 'inp-1' }
-        and "Ids"("Encounter"('ed-2').hospitalizationEncounters("Finished Encounters")) = { 'ed-2' }
+      Ids("Inpatient".hospitalizationEncounters("Finished Encounters")) = { 'ed-1', 'obs-1', 'inp-1' }
+        and Ids(GetEncounter('ed-2').hospitalizationEncounters("Finished Encounters")) = { 'ed-2' }
     else true
   end
 

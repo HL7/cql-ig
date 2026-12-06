@@ -29,17 +29,17 @@ context Patient
 // The case is the test case label, which is the patient id (and the name of the test case folder)
 define "Case": Patient.id.value
 
-define function "Code"(concept FHIR.CodeableConcept):
+define function GetCode(concept FHIR.CodeableConcept):
   singleton from (concept.coding C return C.code.value)
 
 define "Claim Item Codes":
-  ClaimElements."Claim Item" I return all "Code"(I.productOrService)
+  ClaimElements."Claim Item" I return all GetCode(I.productOrService)
 
 define "Claim Encounter Item Codes":
-  ClaimElements."Claim Encounter Item" I return all "Code"(I.productOrService)
+  ClaimElements."Claim Encounter Item" I return all GetCode(I.productOrService)
 
 // True if the values are exactly the expected values, in any order
-define function "Same"(values List<String>, expected List<String>):
+define function Same(values List<String>, expected List<String>):
   Count(values) = Count(expected)
     and values includes expected
 
@@ -47,11 +47,11 @@ define "The Encounter": singleton from ([Encounter])
 
 define "Item Diagnosis Codes":
   ClaimElements."Claim Item Diagnosis" D
-    return all "Code"(D.diagnosis as FHIR.CodeableConcept)
+    return all GetCode(D.diagnosis as FHIR.CodeableConcept)
 
 // The Claim Item Diagnosis element for the given diagnosis code (the 02 case has one per claim)
-define function "Item Diagnosis"(code String):
-  singleton from (ClaimElements."Claim Item Diagnosis" D where "Code"(D.diagnosis as FHIR.CodeableConcept) = code)
+define function ItemDiagnosis(code String):
+  singleton from (ClaimElements."Claim Item Diagnosis" D where GetCode(D.diagnosis as FHIR.CodeableConcept) = code)
 
 /*
  * Claim Item and Claim Encounter Item
@@ -60,7 +60,7 @@ define function "Item Diagnosis"(code String):
 // Only the active claim with a use of claim contributes; the draft and preauthorization claims don't
 define TestClaimItem:
   case "Case"
-    when '01-Items' then "Same"("Claim Item Codes", { 'service-1', 'service-2' })
+    when '01-Items' then Same("Claim Item Codes", { 'service-1', 'service-2' })
     when '03-No-Claims' then not exists ClaimElements."Claim Item"
     else true
   end
@@ -89,7 +89,7 @@ define TestClaimItemServiced:
 define TestClaimEncounterItem:
   case "Case"
     when '01-Items' then
-      "Same"("Claim Encounter Item Codes", { 'service-1' })
+      Same("Claim Encounter Item Codes", { 'service-1' })
         and (singleton from ClaimElements."Claim Encounter Item").encounter.references("The Encounter")
     when '03-No-Claims' then not exists ClaimElements."Claim Encounter Item"
     else true
@@ -113,9 +113,9 @@ define TestClaimItemDiagnosis:
   case "Case"
     when '01-Items' then
       Count(ClaimElements."Claim Item Diagnosis") = 3
-        and "Same"("Item Diagnosis Codes", { 'dx-1', 'dx-2', 'dx-2' })
-        and "Same"(
-          ClaimElements."Claim Item Diagnosis" D where D.itemSequence = 1 return all "Code"(D.diagnosis as FHIR.CodeableConcept),
+        and Same("Item Diagnosis Codes", { 'dx-1', 'dx-2', 'dx-2' })
+        and Same(
+          ClaimElements."Claim Item Diagnosis" D where D.itemSequence = 1 return all GetCode(D.diagnosis as FHIR.CodeableConcept),
           { 'dx-1', 'dx-2' }
         )
     when '03-No-Claims' then not exists ClaimElements."Claim Item Diagnosis"
@@ -127,13 +127,13 @@ define TestClaimItemDiagnosisTypeAndOnAdmission:
     when '01-Items' then
       AllTrue(
         ClaimElements."Claim Item Diagnosis" D
-          where "Code"(D.diagnosis as FHIR.CodeableConcept) = 'dx-1'
-          return D.diagnosisType.isPrincipalDiagnosis() and "Code"(D.onAdmission) = 'Y'
+          where GetCode(D.diagnosis as FHIR.CodeableConcept) = 'dx-1'
+          return D.diagnosisType.isPrincipalDiagnosis() and GetCode(D.onAdmission) = 'Y'
       )
         and AllTrue(
           ClaimElements."Claim Item Diagnosis" D
-            where "Code"(D.diagnosis as FHIR.CodeableConcept) = 'dx-2'
-            return not D.diagnosisType.isPrincipalDiagnosis() and "Code"(D.onAdmission) = 'N'
+            where GetCode(D.diagnosis as FHIR.CodeableConcept) = 'dx-2'
+            return not D.diagnosisType.isPrincipalDiagnosis() and GetCode(D.onAdmission) = 'N'
         )
     else true
   end
@@ -157,7 +157,7 @@ define TestClaimItemProcedure:
     when '01-Items' then
       Count(ClaimElements."Claim Item Procedure") = 1
         and (singleton from ClaimElements."Claim Item Procedure").itemSequence = 1
-        and "Code"((singleton from ClaimElements."Claim Item Procedure").procedure as FHIR.CodeableConcept) = 'px-1'
+        and GetCode((singleton from ClaimElements."Claim Item Procedure").procedure as FHIR.CodeableConcept) = 'px-1'
         and (singleton from ClaimElements."Claim Item Procedure").procedureType.isPrimaryProcedure()
     when '03-No-Claims' then not exists ClaimElements."Claim Item Procedure"
     else true
@@ -176,25 +176,25 @@ define TestIsRelatedToItems:
 
 define TestIsRelatedToByReference:
   case "Case"
-    when '02-Related-To' then "Item Diagnosis"('dx-by-reference').isRelatedTo("The Encounter")
+    when '02-Related-To' then ItemDiagnosis('dx-by-reference').isRelatedTo("The Encounter")
     else true
   end
 
 define TestIsRelatedToByServiced:
   case "Case"
-    when '02-Related-To' then "Item Diagnosis"('dx-by-serviced').isRelatedTo("The Encounter")
+    when '02-Related-To' then ItemDiagnosis('dx-by-serviced').isRelatedTo("The Encounter")
     else true
   end
 
 define TestIsRelatedToByBillablePeriod:
   case "Case"
-    when '02-Related-To' then "Item Diagnosis"('dx-by-billable-period').isRelatedTo("The Encounter")
+    when '02-Related-To' then ItemDiagnosis('dx-by-billable-period').isRelatedTo("The Encounter")
     else true
   end
 
 define TestIsRelatedToUnrelated:
   case "Case"
-    when '02-Related-To' then "Item Diagnosis"('dx-unrelated').isRelatedTo("The Encounter") = false
+    when '02-Related-To' then ItemDiagnosis('dx-unrelated').isRelatedTo("The Encounter") = false
     else true
   end
 
@@ -203,7 +203,7 @@ define TestIsRelatedToUnrelated:
 define TestIsRelatedToUndetermined:
   case "Case"
     when '02-Related-To' then
-      "Item Diagnosis"('dx-undetermined') is not null
-        and "Item Diagnosis"('dx-undetermined').isRelatedTo("The Encounter") is null
+      ItemDiagnosis('dx-undetermined') is not null
+        and ItemDiagnosis('dx-undetermined').isRelatedTo("The Encounter") is null
     else true
   end
