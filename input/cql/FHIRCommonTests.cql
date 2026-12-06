@@ -566,3 +566,169 @@ define _79C_TestNoAbsentReason:
 //* _79D_ define fluent function absentReason(elements List<Element>):
 define _79D_TestAbsentReasonList:
   ({ "Absent Onset Condition".onset as FHIR.dateTime, Patient.birthDate }).absentReason() = { 'asked-declined' }
+
+//* _80_ FHIRHelpers: conversions that honor the time-precision and quantity-precision extensions
+// The ToDateTime(dateTime), ToTime(time), and ToDecimal(decimal) conversions (and so the implicit conversions, getValue(),
+// ToValue(), and ToQuantity(), which use them) honor the precision given by a time-precision or quantity-precision
+// extension on the primitive. Each test compares using equivalence (~), which is false when the precisions differ.
+define function TimePrecision(precision String):
+  FHIR.Extension {
+    url: FHIR.uri { value: 'http://hl7.org/fhir/StructureDefinition/time-precision' },
+    value: FHIR.code { value: precision }
+  }
+
+define function QuantityPrecision(precision Integer):
+  FHIR.Extension {
+    url: FHIR.uri { value: 'http://hl7.org/fhir/StructureDefinition/quantity-precision' },
+    value: FHIR.integer { value: precision }
+  }
+
+//* _80A_ define function ToDateTime(value dateTime):
+define _80A_TestToDateTimeNoPrecision:
+  FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T10:30:15.250Z }) ~ @2014-02-01T10:30:15.250Z
+
+define _80A_TestToDateTimeMillisecondPrecision:
+  FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T10:30:15.250Z, extension: { TimePrecision('ms') } }) ~ @2014-02-01T10:30:15.250Z
+
+define _80A_TestToDateTimeSecondPrecision:
+  FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T10:30:15.250Z, extension: { TimePrecision('s') } }) ~ @2014-02-01T10:30:15Z
+
+define _80A_TestToDateTimeMinutePrecision:
+  FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T10:30:00Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+    and not (FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T10:30:00Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30:00Z)
+
+define _80A_TestToDateTimeHourPrecision:
+  FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T10:00:00Z, extension: { TimePrecision('h') } }) ~ @2014-02-01T10Z
+
+define _80A_TestToDateTimeDayPrecision:
+  (FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T00:00:00Z, extension: { TimePrecision('d') } })) D
+    return year from D = 2014 and month from D = 2 and day from D = 1 and hour from D is null
+
+define _80A_TestToDateTimeMonthPrecision:
+  (FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T00:00:00Z, extension: { TimePrecision('mo') } })) D
+    return year from D = 2014 and month from D = 2 and day from D is null
+
+define _80A_TestToDateTimeYearPrecision:
+  (FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T00:00:00Z, extension: { TimePrecision('a') } })) D
+    return year from D = 2014 and month from D is null
+
+// A precision that is not a valid precision for a dateTime (wk is not in the time-duration-units value set) results in null
+define _80A_TestToDateTimeInvalidPrecision:
+  FHIRHelpers.ToDateTime(FHIR.dateTime { value: @2014-02-01T10:30:15Z, extension: { TimePrecision('wk') } }) is null
+
+// The implicit conversion uses ToDateTime
+define _80A_TestToDateTimeImplicit:
+  (FHIR.dateTime { value: @2014-02-01T10:30:00Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+
+//* _80B_ define function ToTime(value time):
+define _80B_TestToTimeNoPrecision:
+  FHIRHelpers.ToTime(FHIR.time { value: @T10:30:15 }) ~ @T10:30:15
+
+define _80B_TestToTimeSecondPrecision:
+  FHIRHelpers.ToTime(FHIR.time { value: @T10:30:15.250, extension: { TimePrecision('s') } }) ~ @T10:30:15
+
+define _80B_TestToTimeMinutePrecision:
+  FHIRHelpers.ToTime(FHIR.time { value: @T10:30:00, extension: { TimePrecision('min') } }) ~ @T10:30
+    and not (FHIRHelpers.ToTime(FHIR.time { value: @T10:30:00, extension: { TimePrecision('min') } }) ~ @T10:30:00)
+
+define _80B_TestToTimeHourPrecision:
+  FHIRHelpers.ToTime(FHIR.time { value: @T10:00:00, extension: { TimePrecision('h') } }) ~ @T10
+
+define _80B_TestToTimeImplicit:
+  (FHIR.time { value: @T10:30:00, extension: { TimePrecision('min') } }) ~ @T10:30
+
+//* _80C_ define function ToDecimal(value decimal):
+// ToString shows the precision of the decimal (6.3 with a precision of 2 is 6.30)
+define _80C_TestToDecimalNoPrecision:
+  ToString(FHIRHelpers.ToDecimal(FHIR.decimal { value: 6.3 })) = '6.3'
+
+define _80C_TestToDecimalIncreasesPrecision:
+  ToString(FHIRHelpers.ToDecimal(FHIR.decimal { value: 6.3, extension: { QuantityPrecision(2) } })) = '6.30'
+
+define _80C_TestToDecimalRoundsToPrecision:
+  FHIRHelpers.ToDecimal(FHIR.decimal { value: 3.14159, extension: { QuantityPrecision(2) } }) = 3.14
+
+define _80C_TestToDecimalImplicit:
+  ToString(FHIR.decimal { value: 6.3, extension: { QuantityPrecision(2) } }) = '6.30'
+
+//* _80D_ define function ToQuantity(quantity FHIR.Quantity) (and ToQuantityIgnoringComparator):
+define "Quantity With Precision":
+  FHIR.Quantity {
+    value: FHIR.decimal { value: 6.3, extension: { QuantityPrecision(2) } },
+    unit: FHIR.string { value: 'mmol/L' },
+    system: FHIR.uri { value: 'http://unitsofmeasure.org' },
+    code: FHIR.code { value: 'mmol/L' }
+  }
+
+define _80D_TestToQuantity:
+  (FHIRHelpers.ToQuantity("Quantity With Precision")) Q
+    return ToString(Q.value) = '6.30' and Q.unit = 'mmol/L'
+
+define _80D_TestToQuantityIgnoringComparator:
+  (FHIRHelpers.ToQuantityIgnoringComparator("Quantity With Precision")) Q
+    return ToString(Q.value) = '6.30' and Q.unit = 'mmol/L'
+
+//* _80E_ define function getValue(primitive dateTime/time/decimal) and ToValue(value Choice<...>):
+define _80E_TestGetValueDateTime:
+  FHIRHelpers.getValue(FHIR.dateTime { value: @2014-02-01T10:30:00Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+
+define _80E_TestGetValueTime:
+  FHIRHelpers.getValue(FHIR.time { value: @T10:30:00, extension: { TimePrecision('min') } }) ~ @T10:30
+
+define _80E_TestGetValueDecimal:
+  ToString(FHIRHelpers.getValue(FHIR.decimal { value: 6.3, extension: { QuantityPrecision(2) } })) = '6.30'
+
+define _80E_TestToValueDateTime:
+  FHIRHelpers.ToValue(FHIR.dateTime { value: @2014-02-01T10:30:00Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+
+define _80E_TestToValueTime:
+  FHIRHelpers.ToValue(FHIR.time { value: @T10:30:00, extension: { TimePrecision('min') } }) ~ @T10:30
+
+define _80E_TestToValueDecimal:
+  ToString(FHIRHelpers.ToValue(FHIR.decimal { value: 6.3, extension: { QuantityPrecision(2) } }) as Decimal) = '6.30'
+
+//* _80G_ define function ToDateTime(value instant):
+define _80G_TestToDateTimeInstantNoPrecision:
+  FHIRHelpers.ToDateTime(FHIR.instant { value: @2014-02-01T10:30:15.250Z }) ~ @2014-02-01T10:30:15.250Z
+
+define _80G_TestToDateTimeInstantMinutePrecision:
+  FHIRHelpers.ToDateTime(FHIR.instant { value: @2014-02-01T10:30:00.000Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+
+define _80G_TestInstantImplicit:
+  (FHIR.instant { value: @2014-02-01T10:30:00.000Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+
+define _80G_TestGetValueInstant:
+  FHIRHelpers.getValue(FHIR.instant { value: @2014-02-01T10:30:00.000Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+
+define _80G_TestToValueInstant:
+  FHIRHelpers.ToValue(FHIR.instant { value: @2014-02-01T10:30:00.000Z, extension: { TimePrecision('min') } }) ~ @2014-02-01T10:30Z
+
+//* _80H_ define function ToInterval(period FHIR.Period):
+define _80H_TestToIntervalPeriodPrecision:
+  FHIRHelpers.ToInterval(FHIR.Period {
+    start: FHIR.dateTime { value: @2014-02-01T00:00:00Z, extension: { TimePrecision('d') } },
+    end: FHIR.dateTime { value: @2014-02-03T10:30:00Z, extension: { TimePrecision('min') } }
+  }) ~ Interval[DateTime(2014, 2, 1, null, null, null, null, 0), @2014-02-03T10:30Z]
+
+define _80H_TestToIntervalPeriodOpenStart:
+  FHIRHelpers.ToInterval(FHIR.Period {
+    end: FHIR.dateTime { value: @2014-02-03T10:30:00Z, extension: { TimePrecision('min') } }
+  }) ~ Interval(null, @2014-02-03T10:30Z]
+
+define _80H_TestPeriodImplicit:
+  (FHIR.Period {
+    start: FHIR.dateTime { value: @2014-02-01T10:00:00Z, extension: { TimePrecision('h') } },
+    end: FHIR.dateTime { value: @2014-02-03T10:30:00Z, extension: { TimePrecision('min') } }
+  }) ~ Interval[@2014-02-01T10Z, @2014-02-03T10:30Z]
+
+//* _80F_ Precision extensions in resource data
+// Observation/precision-example has an effectiveDateTime of 2014-02-01T10:00:00Z with a time-precision of min, and a
+// valueQuantity of 6.3 mmol/L with a quantity-precision of 2
+define "Precision Observation": singleton from ([Observation] O where O.id = 'precision-example')
+
+define _80F_TestEffectiveDateTimePrecision:
+  "Precision Observation".effective ~ @2014-02-01T10:00Z
+
+define _80F_TestValueQuantityPrecision:
+  ("Precision Observation".value as FHIR.Quantity) Q
+    return ToString(Q.value) = '6.30' and Q.unit = 'mmol/L'

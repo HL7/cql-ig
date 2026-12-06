@@ -108,6 +108,9 @@ _FHIR-specific requirement:_ This requirement defines how CQL values are represe
 |`Interval<System.Quantity>`|`FHIR.Range`|
 {: .grid }
 
+> NOTE: The `quantity-precision` extension conveys the precision of a `decimal` value. For a `System.Quantity` (and for the `low` and `high` of a `Range`), the extension is placed on the `value` element of the `Quantity`, not on the `Quantity` element itself. When converting FHIR values to CQL values, the [FHIRHelpers](Library-FHIRHelpers.html) conversions honor the `quantity-precision` extension on a `decimal` value (including `Quantity.value`) and ignore it on a `Quantity` element. They also honor the `time-precision` extension on `dateTime`, `instant`, and `time` values (see [Precision Extensions](patterns.html#precision-extensions)).
+{: .new-content}
+
 2\. CQL-valued parameters and results **SHALL** include a [cqf-cqlType]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlType.html) extension to unambiguously specify the type of the parameter or result when the CQL type cannot be inferred from the FHIR type of the parameter value using the above mapping (for example, when a `Range` represents an `Interval<System.Integer>`, when a `string` represents a `System.Long`, or when the value is represented using parts). In the absence of a cqlType extension, the value being represented is assumed to be of the type specified in the FHIR parameters element (i.e. the type of the FHIR value or resource element).
     1. The value of the cqlType extension **SHALL** be the fully qualified name of the type to avoid potential ambiguity (e.g. `System.Quantity` vs `FHIR.Quantity`)
 

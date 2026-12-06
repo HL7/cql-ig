@@ -22,9 +22,9 @@ define function ToInterval(period FHIR.Period):
         null
     else
         if period."start" is null then
-            Interval(period."start".value, period."end".value]
+            Interval(ToDateTime(period."start"), ToDateTime(period."end")]
         else
-            Interval[period."start".value, period."end".value]
+            Interval[ToDateTime(period."start"), ToDateTime(period."end")]
 
 /*
 @description: Converts a UCUM definite duration unit to a CQL calendar duration
@@ -61,7 +61,7 @@ define function ToQuantity(quantity FHIR.Quantity):
             Message(null, true, 'FHIRHelpers.ToQuantity.ComparatorQuantityNotSupported', 'Error', 'FHIR Quantity value has a comparator and cannot be converted to a System.Quantity value.')
         when quantity.system is null or quantity.system.value = 'http://unitsofmeasure.org'
               or quantity.system.value = 'http://hl7.org/fhirpath/CodeSystem/calendar-units' then
-            System.Quantity { value: quantity.value.value, unit: ToCalendarUnit(Coalesce(quantity.code.value, quantity.unit.value, '1')) }
+            System.Quantity { value: ToDecimal(quantity.value), unit: ToCalendarUnit(Coalesce(quantity.code.value, quantity.unit.value, '1')) }
         else
             Message(null, true, 'FHIRHelpers.ToQuantity.InvalidFHIRQuantity', 'Error', 'Invalid FHIR Quantity code: ' & quantity.unit.value & ' (' & quantity.system.value & '|' & quantity.code.value & ')')
     end
@@ -81,7 +81,7 @@ define function ToQuantityIgnoringComparator(quantity FHIR.Quantity):
         when quantity.value is null then null
         when quantity.system is null or quantity.system.value = 'http://unitsofmeasure.org'
               or quantity.system.value = 'http://hl7.org/fhirpath/CodeSystem/calendar-units' then
-            System.Quantity { value: quantity.value.value, unit: ToCalendarUnit(Coalesce(quantity.code.value, quantity.unit.value, '1')) }
+            System.Quantity { value: ToDecimal(quantity.value), unit: ToCalendarUnit(Coalesce(quantity.code.value, quantity.unit.value, '1')) }
         else
             Message(null, true, 'FHIRHelpers.ToQuantity.InvalidFHIRQuantity', 'Error', 'Invalid FHIR Quantity code: ' & quantity.unit.value & ' (' & quantity.system.value & '|' & quantity.code.value & ')')
     end
@@ -246,16 +246,16 @@ define function ToValue(value Choice<base64Binary,
       when value is canonical then (value as canonical).value
       when value is code then (value as code).value
       when value is date then (value as date).value
-      when value is dateTime then (value as dateTime).value
-      when value is decimal then (value as decimal).value
+      when value is dateTime then ToDateTime(value as dateTime)
+      when value is decimal then ToDecimal(value as decimal)
       when value is id then (value as id).value
-      when value is instant then (value as instant).value
+      when value is instant then ToDateTime(value as instant)
       when value is integer then (value as integer).value
       when value is markdown then (value as markdown).value
       when value is oid then (value as oid).value
       when value is positiveInt then (value as positiveInt).value
       when value is string then (value as string).value
-      when value is time then (value as time).value
+      when value is time then ToTime(value as time)
       when value is unsignedInt then (value as unsignedInt).value
       when value is uri then (value as uri).value
       when value is url then (value as url).value
@@ -737,12 +737,86 @@ define function ToString(value XPathUsageType): value.value
 define function ToString(value base64Binary): value.value
 define function ToBoolean(value boolean): value.value
 define function ToDate(value date): value.value
-define function ToDateTime(value dateTime): value.value
-define function ToDecimal(value decimal): value.value
-define function ToDateTime(value instant): value.value
+/*
+@description: Converts the given FHIR [dateTime](https://hl7.org/fhir/datatypes.html#dateTime) value to a CQL DateTime,
+honoring the precision given by a [time-precision](https://hl7.org/fhir/extensions/StructureDefinition-time-precision.html)
+extension on the value
+@comment: If the value has a time-precision extension of `s`, `min`, `h`, `d`, `mo`, or `a`, the result is the value
+truncated to that precision (for example, `2014-02-01T10:00:00Z` with a time-precision of `min` converts to
+`@2014-02-01T10:00Z`). Without the extension, or with a precision of `ms`, the result is the value as given. Any
+other precision (such as `wk`) is not a valid precision for a dateTime, and the result is null.
+*/
+define function ToDateTime(value dateTime):
+  value V
+    let p: (V.extension.where(url.value = 'http://hl7.org/fhir/StructureDefinition/time-precision').single().value as FHIR.code).value
+    return
+      case
+        when p is null or p = 'ms' then V.value
+        when p = 's' then DateTime(year from V.value, month from V.value, day from V.value, hour from V.value, minute from V.value, second from V.value, null, timezoneoffset from V.value)
+        when p = 'min' then DateTime(year from V.value, month from V.value, day from V.value, hour from V.value, minute from V.value, null, null, timezoneoffset from V.value)
+        when p = 'h' then DateTime(year from V.value, month from V.value, day from V.value, hour from V.value, null, null, null, timezoneoffset from V.value)
+        when p = 'd' then DateTime(year from V.value, month from V.value, day from V.value, null, null, null, null, timezoneoffset from V.value)
+        when p = 'mo' then DateTime(year from V.value, month from V.value, null, null, null, null, null, timezoneoffset from V.value)
+        when p = 'a' then DateTime(year from V.value, null, null, null, null, null, null, timezoneoffset from V.value)
+        else null
+      end
+/*
+@description: Converts the given FHIR [decimal](https://hl7.org/fhir/datatypes.html#decimal) value to a CQL Decimal,
+honoring the precision given by a [quantity-precision](https://hl7.org/fhir/extensions/StructureDefinition-quantity-precision.html)
+extension on the value
+@comment: If the value has a quantity-precision extension, the result is the value rounded to that number of decimal
+places (for example, `6.3` with a quantity-precision of `2` converts to `6.30`). Without the extension, the result is
+the value as given.
+*/
+define function ToDecimal(value decimal): 
+  value V
+    let p: (V.extension.where(url.value = 'http://hl7.org/fhir/StructureDefinition/quantity-precision').single().value as FHIR.integer).value
+    return
+      if p is null then V.value
+      else Round(V.value, p)
+/*
+@description: Converts the given FHIR [instant](https://hl7.org/fhir/datatypes.html#instant) value to a CQL DateTime,
+honoring the precision given by a [time-precision](https://hl7.org/fhir/extensions/StructureDefinition-time-precision.html)
+extension on the value
+@comment: The precision is applied as for a dateTime (see ToDateTime(dateTime)).
+*/
+define function ToDateTime(value instant):
+  value V
+    let p: (V.extension.where(url.value = 'http://hl7.org/fhir/StructureDefinition/time-precision').single().value as FHIR.code).value
+    return
+      case
+        when p is null or p = 'ms' then V.value
+        when p = 's' then DateTime(year from V.value, month from V.value, day from V.value, hour from V.value, minute from V.value, second from V.value, null, timezoneoffset from V.value)
+        when p = 'min' then DateTime(year from V.value, month from V.value, day from V.value, hour from V.value, minute from V.value, null, null, timezoneoffset from V.value)
+        when p = 'h' then DateTime(year from V.value, month from V.value, day from V.value, hour from V.value, null, null, null, timezoneoffset from V.value)
+        when p = 'd' then DateTime(year from V.value, month from V.value, day from V.value, null, null, null, null, timezoneoffset from V.value)
+        when p = 'mo' then DateTime(year from V.value, month from V.value, null, null, null, null, null, timezoneoffset from V.value)
+        when p = 'a' then DateTime(year from V.value, null, null, null, null, null, null, timezoneoffset from V.value)
+        else null
+      end
 define function ToInteger(value integer): value.value
 define function ToString(value string): value.value
-define function ToTime(value time): value.value
+/*
+@description: Converts the given FHIR [time](https://hl7.org/fhir/datatypes.html#time) value to a CQL Time,
+honoring the precision given by a [time-precision](https://hl7.org/fhir/extensions/StructureDefinition-time-precision.html)
+extension on the value
+@comment: If the value has a time-precision extension of `s`, `min`, or `h`, the result is the value truncated to that
+precision (for example, `10:30:00` with a time-precision of `min` converts to `@T10:30`). Without the extension, or
+with a precision of `ms`, the result is the value as given. Any other precision is not a valid precision for a
+time, and the result is null.
+*/
+define function ToTime(value time):
+  value V
+    let p: (V.extension.where(url.value = 'http://hl7.org/fhir/StructureDefinition/time-precision').single().value as FHIR.code).value
+    return
+      case
+        when p is null or p = 'ms' then V.value
+        when p = 's' then Time(hour from V.value, minute from V.value, second from V.value, null)
+        when p = 'min' then Time(hour from V.value, minute from V.value, null, null)
+        when p = 'h' then Time(hour from V.value, null, null, null)
+        else null
+      end
+
 define function ToString(value uri): value.value
 define function ToString(value xhtml): value.value
 
@@ -750,11 +824,11 @@ define function ToString(value xhtml): value.value
 define function getValue(primitive boolean) returns Boolean: primitive.value
 define function getValue(primitive base64Binary) returns String: primitive.value
 define function getValue(primitive date) returns Date: primitive.value
-define function getValue(primitive dateTime) returns DateTime: primitive.value
-define function getValue(primitive decimal) returns Decimal: primitive.value
-define function getValue(primitive instant) returns DateTime: primitive.value
+define function getValue(primitive dateTime) returns DateTime: ToDateTime(primitive)
+define function getValue(primitive decimal) returns Decimal: ToDecimal(primitive)
+define function getValue(primitive instant) returns DateTime: ToDateTime(primitive)
 define function getValue(primitive integer) returns Integer: primitive.value
 define function getValue(primitive string) returns String: primitive.value
-define function getValue(primitive time) returns Time: primitive.value
+define function getValue(primitive time) returns Time: ToTime(primitive)
 define function getValue(primitive uri) returns String: primitive.value
 define function getValue(primitive xhtml) returns String: primitive.value

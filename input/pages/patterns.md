@@ -91,6 +91,44 @@ include hl7.fhir.uv.cql.FHIRHelpers version '4.0.2' called FHIRHelpers
 > NOTE: This STU 3 edition of the implementation guide introduces a new version of FHIRHelpers (4.0.2) that adds `getValue()` functions for all the primitive types in FHIR. This is a backwards-compatible change, but is being added to improve type inference for FHIRPath expressions that use the `getValue()` approach defined in the [FHIRPath topic of the FHIR specification](https://hl7.org/fhir/R4/fhirpath.html#functions) to access the value of FHIR primitives. Version 4.0.2 supersedes any FHIRHelpers content built in to the CQL-to-ELM translator, and is used to explicitly give the library a new version that does not clash with any published version of the FHIR specification. Applications that do not need the `getValue()` functions may continue to use version 4.0.1 (see [Using ModelInfo](using-modelinfo.html)).
 > {:.modified-content}
 
+##### Precision Extensions
+{: .new-content}
+
+The precision of a FHIR `dateTime`, `time`, or `decimal` value is not always conveyed by the value itself. For example, the FHIR `dateTime` format requires seconds whenever a time is given, so a value known only to the minute is represented as `2014-02-01T10:00:00Z`, and a JSON number such as `6.30` may lose its trailing zero when it is processed. FHIR defines two extensions to carry the actual precision of such values (see the [CQL-to-FHIR type mapping](conformance.html#conformance-requirement-4-3)), and the FHIRHelpers conversions honor them:
+{: .new-content}
+
+* [time-precision]({{site.data.fhir.ver.ext}}/StructureDefinition-time-precision.html) on a `dateTime`, `instant`, or `time`: `ToDateTime` and `ToTime` truncate the value to the given precision (`a`, `mo`, `d`, `h`, `min`, or `s` for a `dateTime` or `instant`; `h`, `min`, or `s` for a `time`). A precision of `ms` leaves the value as given, and any other code results in null.
+* [quantity-precision]({{site.data.fhir.ver.ext}}/StructureDefinition-quantity-precision.html) on a `decimal`: `ToDecimal` rounds the value to the given number of decimal places. FHIRHelpers only considers the extension on the `decimal` value (for a `Quantity`, on `Quantity.value`); the extension on a `Quantity` element itself is ignored.
+{: .new-content}
+
+The implicit conversions of `dateTime`, `instant`, `time`, and `decimal` values, the `getValue()` functions for those types, `ToValue`, `ToInterval` for a `Period`, and `ToQuantity` (and so `ToInterval` for a `Range`, and `ToRatio`) all use these functions, so the precision is honored wherever these values are used in CQL. For example, given the following Observation:
+{: .new-content}
+
+```json
+"effectiveDateTime": "2014-02-01T10:00:00Z",
+"_effectiveDateTime": {
+  "extension": [ {
+    "url": "http://hl7.org/fhir/StructureDefinition/time-precision",
+    "valueCode": "min"
+  } ]
+},
+"valueQuantity": {
+  "value": 6.3,
+  "_value": {
+    "extension": [ {
+      "url": "http://hl7.org/fhir/StructureDefinition/quantity-precision",
+      "valueInteger": 2
+    } ]
+  },
+  "unit": "mmol/L",
+  "system": "http://unitsofmeasure.org",
+  "code": "mmol/L"
+}
+```
+{: .new-content}
+
+The `effective` element converts to the CQL DateTime `@2014-02-01T10:00Z`, with minute precision, rather than `@2014-02-01T10:00:00Z`, so comparisons with it are performed at minute precision (for example, `effective same second as @2014-02-01T10:00:30Z` is null, rather than false). The `value` element converts to the CQL Quantity `6.30 'mmol/L'`.
+{: .new-content}
 ##### FHIRPath Representation of Primitive Values
 
 As an aside, the FHIRPath specification establishes a mental model wherein the `value` of primitive elements is _not_ a node in the graph. By contrast, most representations of FHIR resources in object-oriented languages, CQL included, represent FHIR "primitives" as classes with a `value` element. This difference in mental models has implications for some fundamental FHIRPath operations, including:
