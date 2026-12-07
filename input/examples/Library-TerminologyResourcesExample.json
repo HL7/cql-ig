@@ -1,0 +1,23 @@
+{
+  "resourceType": "Library",
+  "id": "TerminologyResourcesExample",
+  "url": "http://hl7.org/fhir/uv/cql/Library/TerminologyResourcesExample",
+  "name": "TerminologyResourcesExample",
+  "title": "Terminology Resources Example",
+  "status": "active",
+  "experimental": true,
+  "description": "Example CQL library illustrating the use of a concept map (to determine the expected encounter class for an encounter type) and code system supplements (to configure the conversion factors used to calculate Morphine Milligram Equivalents, and to provide the ingredient strengths of RxNorm clinical drugs and the genus and species classification of SNOMED CT organisms) in CQL. See [Concept Maps and Code System Supplements](patterns.html#concept-maps-and-code-system-supplements) for a discussion of these patterns.",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/library-type",
+        "code": "logic-library"
+      }
+    ]
+  },
+  "content": [
+    {
+      "id": "ig-loader-TerminologyResourcesExample.cql"
+    }
+  ]
+}

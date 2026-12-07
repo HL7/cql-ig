@@ -572,7 +572,7 @@ CQL 2.0 introduces the equivalent in (`~in`) and equivalent contains (`~contains
 > Note that these operators were introduced in CQL 2.0, with trial-use status, and some engines may not yet support CQL 2.0. Artifacts that need to be evaluated by engines that support only CQL 1.5 should use the `in` operator for membership testing, and the `includesCode` function defined in the `FHIRCommon` library in place of `~contains` for lists of codes. The `contains` operator (without the `~`) does not have a terminological overload in either version, and should not be used with terminology-valued elements in FHIR.
 {:.modified-content}
 
-In some cases, logic depends on terminology transformations, such as a ConceptMap used to translate or normalize codes before they are evaluated. Because a mapping can change the results of the logic even when the logic and value sets are unchanged, such transformations are dependencies of the artifact, in the same way as the code systems and value sets it uses, and need to be declared and managed as such. See [Terminology Transformations](conformance.html#terminology-transformations) for more information.
+In some cases, logic depends on terminology transformations, such as a ConceptMap used to translate or normalize codes before they are evaluated. Because a mapping can change the results of the logic even when the logic and value sets are unchanged, such transformations are dependencies of the artifact, in the same way as the code systems and value sets it uses, and need to be declared and managed as such. See [Terminology Transformations](conformance.html#terminology-transformations) for more information, and [Concept Maps and Code System Supplements](#concept-maps-and-code-system-supplements) for examples of using a ConceptMap, and code system supplements, in CQL.
 {:.new-content}
 
 #### code
@@ -649,6 +649,209 @@ The [FHIRCommon](Library-FHIRCommon.html) library includes several functions to 
 * {:.new-content} `.codeOptions()`: Returns the value set referenced by the [codeOptions]({{site.data.fhir.ver.ext}}/StructureDefinition-codeOptions.html) extension of a CodeableConcept, if present, null otherwise. See [Activity Extent](#activity-extent) and [Negation in FHIR](#negation-in-fhir) for more information.
 * {:.new-content} `.toValueSet()`: Returns the CQL ValueSet representation of a canonical reference to a value set.
 * {:.new-content} `.toActivityExtent()`: Returns the extent of an activity, either the CodeableConcept, or, if the CodeableConcept uses the codeOptions extension, the ValueSet it references. See [Activity Extent](#activity-extent) for more information.
+
+#### Concept Maps and Code System Supplements
+{: #concept-maps-and-code-system-supplements .new-content}
+
+In addition to code systems and value sets, logic may make use of other terminology resources:
+{:.new-content}
+
+* {:.new-content} A [ConceptMap]({{site.data.fhir.path}}conceptmap.html), to transform codes, such as determining the expected encounter class for an encounter type.
+* {:.new-content} A [code system supplement]({{site.data.fhir.path}}codesystem.html#supplements) that provides configuration for the logic, such as the conversion factors used to calculate Morphine Milligram Equivalents (MME).
+* {:.new-content} A code system supplement that provides additional information about the concepts of a code system, such as the ingredient strengths of RxNorm clinical drugs, or the genus and species classification of SNOMED CT organisms.
+
+Representing this information as terminology resources, rather than embedding it in the logic, allows it to be distributed, versioned, and maintained using the same infrastructure as the code systems and value sets the logic uses, and to be updated independently of the logic.
+{:.new-content}
+
+CQL does not define operators for translating codes using a concept map, or for accessing the properties a code system supplement defines for a concept. Instead, the logic retrieves the ConceptMap or CodeSystem resource as data, identifying it by its canonical URL, and navigates its content using the FHIR model. Because a retrieve is evaluated by the data provider, not the terminology provider, the resources need to be available to the data provider when the logic is evaluated. As with code systems and value sets, these resources are dependencies of the logic, and are declared and managed as described in [Terminology Transformations](conformance.html#terminology-transformations).
+{:.new-content}
+
+The [TerminologyResourcesExample](Library-TerminologyResourcesExample.html) library illustrates each of these uses, with the following examples:
+{:.new-content}
+
+* {:.new-content} [Encounter Type to Encounter Class Example](ConceptMap-encounter-type-to-class-example.html): a concept map from encounter type value sets to the expected encounter class
+* {:.new-content} [MME Conversion Factors Supplement Example](CodeSystem-mme-conversion-factors-example.html): an RxNorm code system supplement that provides MME conversion factors
+* {:.new-content} [RxNorm Ingredient Strengths Supplement Example](CodeSystem-rxnorm-ingredient-strengths-example.html): an RxNorm code system supplement that provides the ingredient and strength of clinical drugs
+* {:.new-content} [Organism Taxonomy Supplement Example](CodeSystem-organism-taxonomy-example.html): a SNOMED CT code system supplement that provides the genus and species classification of organisms
+
+These examples are adapted from the examples of the [Canonical Resource Management Infrastructure](https://hl7.org/fhir/uv/crmi/) implementation guide.
+{:.new-content}
+
+##### Concept Maps
+{: #concept-maps .new-content}
+
+The Encounter Type to Encounter Class example maps each encounter type value set to the encounter class expected for encounters of that type. Each mapping applies to all the codes in a value set, identified by the R5 `ConceptMap.group.element.valueSet` element, which is represented in R4 using the cross-version extension. The following functions retrieve the concept map, and return the target codes it gives for a value set:
+{:.new-content}
+
+```cql
+define "Encounter Type to Class Map":
+  singleton from (
+    [ConceptMap] M
+      where M.url = 'http://hl7.org/fhir/uv/cql/ConceptMap/encounter-type-to-class-example'
+  )
+
+define fluent function sourceValueSet(element FHIR.ConceptMap.Group.Element):
+  singleton from (
+    element.extension E
+      where E.url = 'http://hl7.org/fhir/5.0/StructureDefinition/extension-ConceptMap.group.element.valueSet'
+      return (E.value as FHIR.canonical).value
+  )
+
+define fluent function targets(map FHIR.ConceptMap, source System.ValueSet):
+  flatten (
+    (map.group) G
+      return flatten (
+        (G.element) E
+          where E.sourceValueSet() = source.id
+          return (E.target) T
+            return System.Code { code: T.code.value, system: G.target.value, display: T.display.value }
+      )
+  )
+
+define fluent function expectedClasses(encounterType System.ValueSet):
+  "Encounter Type to Class Map".targets(encounterType)
+
+define fluent function hasExpectedClass(encounter FHIR.Encounter, encounterType System.ValueSet):
+  exists (
+    (encounterType.expectedClasses()) C
+      where encounter.class ~ C
+  )
+```
+
+These functions can then be used to identify the encounters of a type that have the expected encounter class:
+{:.new-content}
+
+```cql
+define "Inpatient Encounters With Expected Class":
+  [Encounter: "Encounter Inpatient"] E
+    where E.hasExpectedClass("Encounter Inpatient")
+```
+
+The `targets` function identifies the value set by its canonical URL, without a version. A concept map that maps codes, rather than value sets, would be navigated in the same way, comparing the `code` of each element (and the `source` of each group) with the code being translated.
+{:.new-content}
+
+##### Code System Supplements for Configuration
+{: #code-system-supplements-for-configuration .new-content}
+
+The MME Conversion Factors Supplement example defines the conversion factors used to calculate MME as properties of the RxNorm ingredient concepts, in one of three forms: a conversion factor for the ingredient (`conversion-factor`), a conversion factor for a dose form of the ingredient (`dose-form-conversion-factor`), or a conversion factor for a range of daily doses of the ingredient (`dose-range-conversion-factor`). Because the conversion factors are configuration, the supplement used is identified by a parameter of the library, so that a different set of conversion factors can be used by supplying the canonical URL of a different supplement, without changing the logic:
+{:.new-content}
+
+```cql
+parameter "MME Conversion Factors" String default 'http://hl7.org/fhir/uv/cql/CodeSystem/mme-conversion-factors-example'
+
+define "MME Conversion Factor Supplement":
+  singleton from (
+    [CodeSystem] C
+      where C.url = "MME Conversion Factors"
+        and C.supplements = 'http://www.nlm.nih.gov/research/umls/rxnorm'
+  )
+
+define function MMEConversionFactor(ingredient System.Code, dailyDose Decimal):
+  singleton from (
+    ("MME Conversion Factor Supplement".concept) C
+      where ingredient.system = 'http://www.nlm.nih.gov/research/umls/rxnorm'
+        and ingredient.code = C.code
+      return Coalesce(
+        singleton from (C.property P where P.code = 'conversion-factor' return (P.value as FHIR.decimal).value),
+        singleton from (
+          (
+            C.property P
+              where P.code = 'dose-range-conversion-factor'
+              return DoseRangeConversionFactor((P.value as FHIR.string).value, dailyDose)
+          ) F
+            where F is not null
+        )
+      )
+  )
+```
+
+The `DoseRangeConversionFactor` function parses the value of a `dose-range-conversion-factor` property (e.g. `21-40:8`), and returns the conversion factor if the daily dose is in the range (see the [TerminologyResourcesExample](Library-TerminologyResourcesExample.html) library). The [CDC Opioid MME](https://fhir.org/guides/cdc/opioid-mme-r4/) implementation guide uses this approach for its MME calculation, selecting the supplement either by a name given as a parameter, or by a usage context of the supplement.
+{:.new-content}
+
+##### Code System Supplements for Additional Information
+{: #code-system-supplements-for-additional-information .new-content}
+
+The RxNorm Ingredient Strengths Supplement example defines the ingredient and strength of RxNorm clinical drugs as properties of the clinical drug concepts. The following function returns the ingredient and strength of a medication:
+{:.new-content}
+
+```cql
+define "RxNorm Ingredient Strengths":
+  singleton from (
+    [CodeSystem] C
+      where C.url = 'http://hl7.org/fhir/uv/cql/CodeSystem/rxnorm-ingredient-strengths-example'
+        and C.supplements = 'http://www.nlm.nih.gov/research/umls/rxnorm'
+  )
+
+define fluent function ingredientStrength(medication System.Concept):
+  singleton from (
+    ("RxNorm Ingredient Strengths".concept) C
+      where exists (
+        medication.codes M
+          where M.system = 'http://www.nlm.nih.gov/research/umls/rxnorm'
+            and M.code = C.code
+      )
+      return {
+        ingredient: FHIRHelpers.ToCode(singleton from (C.property P where P.code = 'ingredient' return P.value as FHIR.Coding)),
+        strength: System.Quantity {
+          value: singleton from (C.property P where P.code = 'strength' return (P.value as FHIR.decimal).value),
+          unit: singleton from (C.property P where P.code = 'strength-unit' return (P.value as FHIR.string).value)
+        }
+      }
+  )
+```
+
+Together with the MME conversion factors, this provides the information needed to calculate the daily MME of a medication, given the dose and the number of doses per day (e.g. 1 tablet of oxycodone hydrochloride 5 MG Oral Tablet 4 times a day is a daily dose of 20 mg of oxycodone, which, with a conversion factor of 1.5, is 30 MME; the `DailyDose` function multiplies the strength by the dose and the number of doses per day):
+{:.new-content}
+
+```cql
+define function DailyMME(medication System.Concept, dose Decimal, dosesPerDay Decimal):
+  (medication.ingredientStrength()) S
+    return (DailyDose(S.strength, dose, dosesPerDay)) D
+      return D * MMEConversionFactor(S.ingredient, D)
+```
+
+Similarly, the Organism Taxonomy Supplement example defines the genus and species that SNOMED CT organism concepts roll up to, as `Coding`-valued properties. The following functions return the genus or species of an organism, and determine whether two organisms are the same, based on the classification:
+{:.new-content}
+
+```cql
+define "Organism Taxonomy":
+  singleton from (
+    [CodeSystem] C
+      where C.url = 'http://hl7.org/fhir/uv/cql/CodeSystem/organism-taxonomy-example'
+        and C.supplements = 'http://snomed.info/sct'
+  )
+
+define fluent function rollUp(organism System.Code, propertyCode String):
+  singleton from (
+    ("Organism Taxonomy".concept) C
+      where organism.system = 'http://snomed.info/sct'
+        and organism.code = C.code
+      return singleton from (
+        C.property P
+          where P.code = propertyCode
+          return FHIRHelpers.ToCode(P.value as FHIR.Coding)
+      )
+  )
+
+define fluent function genus(organism System.Code):
+  organism.rollUp('roll-up-genus')
+
+define fluent function species(organism System.Code):
+  organism.rollUp('roll-up-species')
+
+define fluent function isSameOrganism(organism System.Code, other System.Code):
+  organism ~ other
+    or organism.species() ~ other.species()
+    or (
+      organism.species() is null
+        and other.species() is null
+        and organism.genus() is not null
+        and organism.genus() ~ other.genus()
+    )
+```
+
+Note that a supplement typically defines properties for only some of the concepts of a code system, so logic that uses a supplement needs to account for concepts the supplement does not define (in these examples, the functions return null), as well as concepts for which a property is not present (e.g. the species of an organism identified only at the genus level).
+{:.new-content}
 
 #### Post-coordinated Expressions
 {: #post-coordinated-expressions .new-content}

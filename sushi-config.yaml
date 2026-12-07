@@ -323,4 +323,20 @@ resources:
     name: Example Pregnancy Observation
     description: Example Observation resource used as a pregnancy confirmation observation for the cohort examples.
     exampleBoolean: true
+  ConceptMap/encounter-type-to-class-example:
+    name: Encounter Type to Encounter Class Example
+    description: Example concept map from encounter type value sets to the expected encounter class, illustrating the use of a concept map in CQL (see Concept Maps and Code System Supplements in Patterns).
+    exampleBoolean: true
+  CodeSystem/mme-conversion-factors-example:
+    name: MME Conversion Factors Supplement Example
+    description: Example RxNorm code system supplement providing the conversion factors used to calculate Morphine Milligram Equivalents (MME), illustrating the use of a code system supplement to configure logic (see Concept Maps and Code System Supplements in Patterns).
+    exampleBoolean: true
+  CodeSystem/rxnorm-ingredient-strengths-example:
+    name: RxNorm Ingredient Strengths Supplement Example
+    description: Example RxNorm code system supplement providing the ingredient and strength of clinical drugs, illustrating the use of a code system supplement to provide additional information about the concepts of a code system (see Concept Maps and Code System Supplements in Patterns).
+    exampleBoolean: true
+  CodeSystem/organism-taxonomy-example:
+    name: Organism Taxonomy Supplement Example
+    description: Example SNOMED CT code system supplement providing the genus and species classification of organisms, illustrating the use of a code system supplement to provide additional information about the concepts of a code system (see Concept Maps and Code System Supplements in Patterns).
+    exampleBoolean: true
   

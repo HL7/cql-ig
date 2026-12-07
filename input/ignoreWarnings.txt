@@ -194,3 +194,11 @@ ERROR: cql-parameters: Unable to find Extension 'http://hl7.org/fhir/StructureDe
 
 # 32: The IG Publisher omits the type of the data requirement generated for the DeviceUseStatement retrieve (DeviceUseStatement has no R5 equivalent); the retrieve in the CQL is correct
 ERROR: Library/ServiceCommonTests: Library.dataRequirement[4]: DataRequirement.type: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/DataRequirement|4.0.1)
+
+# 33: The encounter type to class concept map example maps value sets (using the cross-version extension for the R5 ConceptMap.group.element.valueSet element), rather than codes, so it has no source code system
+WARNING: ConceptMap/encounter-type-to-class-example: ConceptMap.group[0]: No Source Code System, so the source codes cannot be checked
+
+# 34: The concepts of a code system supplement are defined by the code system it supplements, so the supplement examples do not repeat their definitions
+WARNING: CodeSystem/mme-conversion-factors-example: CodeSystem.concept[0]: HL7 Defined CodeSystems should ensure that every concept has a definition
+WARNING: CodeSystem/organism-taxonomy-example: CodeSystem.concept[0]: HL7 Defined CodeSystems should ensure that every concept has a definition
+WARNING: CodeSystem/rxnorm-ingredient-strengths-example: CodeSystem.concept[0]: HL7 Defined CodeSystems should ensure that every concept has a definition

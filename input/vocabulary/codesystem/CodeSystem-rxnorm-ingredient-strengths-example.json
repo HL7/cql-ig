@@ -1,0 +1,155 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "rxnorm-ingredient-strengths-example",
+  "language": "en",
+  "url": "http://hl7.org/fhir/uv/cql/CodeSystem/rxnorm-ingredient-strengths-example",
+  "name": "RxNormIngredientStrengthsExample",
+  "title": "RxNorm Ingredient Strengths Supplement Example",
+  "status": "active",
+  "experimental": true,
+  "description": "Example of an RxNorm code system supplement used to share additional information about the concepts of a code system, in this case the active ingredient and its strength for a set of single-ingredient opioid clinical drugs (semantic clinical drugs, SCD), so that logic can determine the dose of the ingredient in a medication without embedding the strengths in the logic. See [Concept Maps and Code System Supplements](patterns.html#concept-maps-and-code-system-supplements) for an illustration of the use of this supplement in CQL.",
+  "jurisdiction": [
+    {
+      "coding": [
+        {
+          "system": "http://unstats.un.org/unsd/methods/m49/m49.htm",
+          "code": "840",
+          "display": "United States of America (USA)"
+        }
+      ]
+    }
+  ],
+  "purpose": "Illustrates sharing additional information about the concepts of a code system (the ingredient and strength of a clinical drug) as properties defined in a code system supplement.",
+  "copyright": "This material contains content from RxNorm, which is publicly available courtesy of the U.S. National Library of Medicine (NLM).",
+  "content": "supplement",
+  "supplements": "http://www.nlm.nih.gov/research/umls/rxnorm",
+  "property": [
+    {
+      "code": "ingredient",
+      "description": "The RxNorm ingredient (IN) concept for the active ingredient of the clinical drug.",
+      "type": "Coding"
+    },
+    {
+      "code": "strength",
+      "description": "The strength of the active ingredient per unit of the dose form, in the units given by the strength-unit property.",
+      "type": "decimal"
+    },
+    {
+      "code": "strength-unit",
+      "description": "The UCUM unit of the strength of the active ingredient (e.g. mg).",
+      "type": "string"
+    }
+  ],
+  "concept": [
+    {
+      "code": "997287",
+      "display": "codeine sulfate 30 MG Oral Tablet",
+      "property": [
+        {
+          "code": "ingredient",
+          "valueCoding": {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "2670",
+            "display": "codeine"
+          }
+        },
+        {
+          "code": "strength",
+          "valueDecimal": 30
+        },
+        {
+          "code": "strength-unit",
+          "valueString": "mg"
+        }
+      ]
+    },
+    {
+      "code": "897696",
+      "display": "hydromorphone hydrochloride 2 MG Oral Tablet",
+      "property": [
+        {
+          "code": "ingredient",
+          "valueCoding": {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "3423",
+            "display": "hydromorphone"
+          }
+        },
+        {
+          "code": "strength",
+          "valueDecimal": 2
+        },
+        {
+          "code": "strength-unit",
+          "valueString": "mg"
+        }
+      ]
+    },
+    {
+      "code": "864706",
+      "display": "methadone hydrochloride 10 MG Oral Tablet",
+      "property": [
+        {
+          "code": "ingredient",
+          "valueCoding": {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "6813",
+            "display": "methadone"
+          }
+        },
+        {
+          "code": "strength",
+          "valueDecimal": 10
+        },
+        {
+          "code": "strength-unit",
+          "valueString": "mg"
+        }
+      ]
+    },
+    {
+      "code": "892582",
+      "display": "morphine sulfate 15 MG Oral Tablet",
+      "property": [
+        {
+          "code": "ingredient",
+          "valueCoding": {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "7052",
+            "display": "morphine"
+          }
+        },
+        {
+          "code": "strength",
+          "valueDecimal": 15
+        },
+        {
+          "code": "strength-unit",
+          "valueString": "mg"
+        }
+      ]
+    },
+    {
+      "code": "1049621",
+      "display": "oxycodone hydrochloride 5 MG Oral Tablet",
+      "property": [
+        {
+          "code": "ingredient",
+          "valueCoding": {
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "code": "7804",
+            "display": "oxycodone"
+          }
+        },
+        {
+          "code": "strength",
+          "valueDecimal": 5
+        },
+        {
+          "code": "strength-unit",
+          "valueString": "mg"
+        }
+      ]
+    }
+  ]
+}

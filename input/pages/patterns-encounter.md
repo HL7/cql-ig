@@ -76,6 +76,9 @@ define "Inpatient Class Encounters":
 
 Where both the class and the type are relevant, expressing the terminology criteria in the retrieve where possible improves the ability of the data requirements of the artifact to describe the data needed (see [Authoring for Retrievability](patterns.html#authoring-for-retrievability)).
 
+The class expected for encounters of a given type can also be shared as a concept map from encounter types to encounter classes, rather than being embedded in the logic (see [Concept Maps](patterns.html#concept-maps)).
+{:.new-content}
+
 ### Length of Stay
 {: #length-of-stay}
 
