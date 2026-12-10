@@ -87,7 +87,6 @@ parameters:
     - input/vocabulary/codesystem
   path-binary: input/cql
   path-history: http://hl7.org/fhir/uv/cql/history.html
-  path-liquid-ig: templates/liquid
   auto-oid-root: 2.16.840.1.113883.4.642.40.37
   special-url:
     - http://cql.hl7.org/CodeSystem/cql-context-declaration-codes
