@@ -117,7 +117,7 @@ _FHIR-specific requirement:_ These requirements describe the evaluation of cohor
 ### Cohort Results
 {: #cohort-results}
 
-The result of evaluating a cohort definition is an _actual_ Group (i.e. `Group.actual` is `true`) that enumerates the members of the cohort, conforming to the [CQLGroupResult](StructureDefinition-cql-groupresult.html) profile. The result relates to the cohort definition that produced it using the [workflow-generatedFrom]({{site.data.fhir.ver.ext}}/StructureDefinition-workflow-generatedFrom.html) extension. Because Group is not a canonical resource in FHIR R4, the canonical URL of the cohort definition is provided using the [artifact-uriReference]({{site.data.fhir.ver.ext}}/StructureDefinition-artifact-uriReference.html) extension on the value of the `workflow-generatedFrom` extension, rather than as the canonical value itself.
+The result of evaluating a cohort definition is an _actual_ Group (i.e. `Group.actual` is `true`) that enumerates the members of the cohort, conforming to the [CQLGroupResult](StructureDefinition-cql-groupresult.html) profile. The result relates to the cohort definition that produced it using the [workflow-generatedFrom]({{site.data.fhir.ver.ext}}/StructureDefinition-workflow-generatedFrom.html) extension. Because Group is not a canonical resource in FHIR R4, the canonical URL of the cohort definition is provided using the [artifact-uriReference]({{site.data.fhir.ver.ext}}/StructureDefinition-artifact-uriReference.html) extension on the value of the `workflow-generatedFrom` extension, rather than as the canonical value itself (see the note on the `workflow-generatedFrom` extension under [Conformance Requirement 7.3](#conformance-requirement-7-3)).
 
 The result may also include the input parameters used for the evaluation (with the [cqf-inputParameters]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-inputParameters.html) extension), and any messages generated during the evaluation (with the [cqf-messages]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-messages.html) extension).
 
@@ -126,7 +126,7 @@ See [Errors and Messages](architectural-guidance.html#errors-and-messages) for g
 
 For each member of the result, the [cql-evaluatedResource](StructureDefinition-cql-evaluatedResource.html) extension identifies the resources that were referenced during the evaluation of the membership criteria for that member. This provides traceability for the membership of each subject, allowing consumers of the result to determine what data was used to establish that the subject is a member of the cohort (for example, to review or audit the result, or to explain it to a user). Note that the evaluated resources are the resources that were referenced during the evaluation, which may include resources that did not ultimately contribute to the result.
 
-For example, the following [ANC Cohort](Group-ANCCohort.html) is the result of evaluating the ANC Cohort Definition above, with `Patient/example` as the only member, and the Observation used to determine that pregnancy has been confirmed as an evaluated resource:
+For example, the following [ANC Cohort](Group-ANCCohort.html) is the result of evaluating the ANC Cohort Definition above, with `Patient/example` as the only member, and the Observation used to determine that pregnancy has been confirmed as an evaluated resource (the published example does not include the `workflow-generatedFrom` extension, see the note under [Conformance Requirement 7.3](#conformance-requirement-7-3)):
 
 ```json
 {
@@ -169,13 +169,16 @@ For example, the following [ANC Cohort](Group-ANCCohort.html) is the result of e
 **Conformance Requirement 7.3 (Cohort Results):** [<img src="conformance.png" width="20" class="self-link" height="20"/>](#conformance-requirement-7-3)
 {: #conformance-requirement-7-3}
 
-_FHIR-specific requirement (and best practice, items 2 to 4):_ These requirements describe the representation of cohort results as FHIR Group resources.
+_FHIR-specific best practice:_ These requirements describe the representation of cohort results as FHIR Group resources.
 {:.new-content}
 
-1. When the cohort definition has a canonical URL (i.e. an `artifact-url` extension), the result **SHALL** identify the cohort definition using the `workflow-generatedFrom` extension, with the canonical URL (and version, if specified) of the cohort definition provided using the `artifact-uriReference` extension on the value of the `workflow-generatedFrom` extension.
+1. When the cohort definition has a canonical URL (i.e. an `artifact-url` extension), the result **SHOULD** identify the cohort definition using the `workflow-generatedFrom` extension, with the canonical URL (and version, if specified) of the cohort definition provided using the `artifact-uriReference` extension on the value of the `workflow-generatedFrom` extension.
 2. The result **SHOULD** include the input parameters used for the evaluation, if any, using the `cqf-inputParameters` extension, referencing a contained Parameters resource that conforms to the [CQLParameters](StructureDefinition-cql-parameters.html) profile.
 3. The result **SHOULD** include any messages generated during the evaluation using the `cqf-messages` extension.
 4. For each member of the result, the evaluating system **SHOULD** include a `cql-evaluatedResource` extension for each resource that was referenced during the evaluation of the membership criteria for that member.
+
+> Note: The context of the `workflow-generatedFrom` extension does not currently include the Group resource, so the extension cannot yet be used on a Group. A request to add Group to the context of the extension is being considered ([FHIR-58096](https://jira.hl7.org/browse/FHIR-58096)). Until the context is updated, the [CQLGroupResult](StructureDefinition-cql-groupresult.html) profile and the [ANC Cohort](Group-ANCCohort.html) example do not include the extension.
+{:.new-content}
 
 ### Example
 {: #cohort-example}

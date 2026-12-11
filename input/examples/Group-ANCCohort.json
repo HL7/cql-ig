@@ -6,15 +6,6 @@
             "http://hl7.org/fhir/uv/cql/StructureDefinition/cql-groupresult"
         ]
     },
-    "extension": [{
-        "url": "http://hl7.org/fhir/StructureDefinition/workflow-generatedFrom",
-        "_valueCanonical": {
-            "extension": [{
-                "url": "http://hl7.org/fhir/StructureDefinition/artifact-uriReference",
-                "valueUri": "http://hl7.org/fhir/uv/cql/Group/ANCCohortDefinition"
-            }]
-        } 
-    }],
     "active": true,
     "type": "person",
     "actual": true,

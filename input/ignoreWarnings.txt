@@ -156,9 +156,6 @@ INFORMATION: CodeSystem/selectivity-coverage: CodeSystem: Most code systems defi
 INFORMATION: CodeSystem/selectivity-form: CodeSystem: Most code systems defined in HL7 IGs will need to move to THO later during the process. Consider giving this code system a THO URL now (See https://confluence.hl7.org/display/TSMG/Terminology+Play+Book, and/or talk to TSMG)
 INFORMATION: CodeSystem/selectivity-inclusivity: CodeSystem: Most code systems defined in HL7 IGs will need to move to THO later during the process. Consider giving this code system a THO URL now (See https://confluence.hl7.org/display/TSMG/Terminology+Play+Book, and/or talk to TSMG)
 
-# 29: The generatedFrom extension cannot currently be applied to the Group resource, though this is the appropriate relationship. Request to update the context is here: https://jira.hl7.org/browse/FHIR-58096
-ERROR: Group/ANCCohort: Group: The extension http://hl7.org/fhir/StructureDefinition/workflow-generatedFrom v5.4.1 is not allowed to be used at this point (this element is [Group]; allowed for this version = e:CarePlan, e:Communication, e:CommunicationRequest, e:DeviceRequest, e:FamilyMemberHistory, e:ImmunizationEvaluation, e:ImmunizationRecommendation, e:MedicationRequest, e:NutritionOrder, e:Procedure, e:RequestGroup, e:SupplyRequest, e:ServiceRequest, e:Task, e:VisionPrescription)
-
 # 31: The CapabilityStatement narrative rendered by the IG Publisher places its h4 section headings directly below the page's h2 heading; this comes from the publisher's rendering, not from the content of this IG
 %The page skips a heading level: <h4> 'SHALL Support the Following Implementation Guides' (id=shallIGs) follows <h2> 'CapabilityStatement:
 

@@ -56,7 +56,7 @@ The following table lists every Conformance Requirement in this implementation g
 |6.1|[ModelInfo Libraries](using-modelinfo.html#conformance-requirement-6-1)|[Using ModelInfo](using-modelinfo.html)|Repository|SHALL, SHALL NOT|
 |7.1|[Cohort Definitions](cohort-definitions.html#conformance-requirement-7-1)|[Cohort Definitions](cohort-definitions.html)|Author, Evaluation engine|SHALL|
 |7.2|[Evaluating Cohort Definitions](cohort-definitions.html#conformance-requirement-7-2)|[Cohort Definitions](cohort-definitions.html)|Evaluation engine, Client|SHALL, SHALL NOT|
-|7.3|[Cohort Results](cohort-definitions.html#conformance-requirement-7-3)|[Cohort Definitions](cohort-definitions.html)|Evaluation engine|SHALL, SHOULD|
+|7.3|[Cohort Results](cohort-definitions.html#conformance-requirement-7-3)|[Cohort Definitions](cohort-definitions.html)|Evaluation engine|SHOULD|
 {: .grid }
 
 Requirement numbers are grouped by the page that defines them; there are no requirements numbered 1.x or 3.x.
