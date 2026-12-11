@@ -157,8 +157,5 @@ INFORMATION: en/extensions.html: The html source contains the word 'SHALL' but i
 INFORMATION: en/query-patterns.html: The html source contains the word 'SHOULD' but it is not in a text phrase marked as a conformance clause: 'The third input matters because search parameters, modifiers, chained parameters, _include, and compartment searches are all optional capabilities. Where the server that will be queried is not known at the time the query pattern is produced, producing systems SHOULD restrict the query pattern to search parameters defined in the base specification for the resource type, and SHOULD NOT use modifiers, chained parameters, or result parameters.'
 INFORMATION: en/requirements.html: The html source contains the word 'SHALL NOT' but it is not in a text phrase marked as a conformance clause: 'SHALL, SHALL NOT'
 
-# 38: The Jira specification file is updated by a pull request to the JIRA-Spec-Artifacts repository when the IG is published, as part of the publication process
-%The jira specification file appears to be out of date%
-
 # 39: The IG Publisher adds an OID identifier (using the cross-version extension for the R5 ImplementationGuide.identifier element) to the example ImplementationGuide, because the IG assigns OIDs (auto-oid-root); the extension slicing of the CQLImplementationGuide profile is open, so this extension is allowed
 INFORMATION: ImplementationGuide/example: ImplementationGuide.extension[1]: This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/cql/StructureDefinition/cql-implementationguide|3.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)
