@@ -313,18 +313,6 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "System.String"
-    }],
-    "name": "CQLEmptyStringExample",
-    "_valueString": {
-      "extension": [{
-        "url": "http://hl7.org/fhir/StructureDefinition/cqf-isEmptyString",
-        "valueBoolean": true
-      }]
-    }
-  }, {
-    "extension": [{
-      "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
       "valueString": "System.Time"
     }],
     "name": "CQLTimeExample",

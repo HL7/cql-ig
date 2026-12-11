@@ -124,10 +124,13 @@ _FHIR-specific requirement:_ This requirement defines how CQL values are represe
     1. In the case of an empty tuple, the [cqf-isEmptyTuple]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-isEmptyTuple.html) extension **SHALL** be used to indicate the tuple is empty (i.e. has no elements)
 
 6. {:.new-content} String values **SHALL** be represented as FHIR `string` values.
-    1. In the case of an empty string, the [cqf-isEmptyString]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-isEmptyString.html) extension **SHALL** be used to indicate the string is empty, because FHIR primitive values cannot be empty
+    1. In the case of an empty string, the `cqf-isEmptyString` extension **SHALL** be used to indicate the string is empty, because FHIR primitive values cannot be empty
 {: start="2"}
 
-For a complete example illustrating all possible type mappings, refer to the [Type Mapping Example](Library-TypeMappingExample.html) and [Type Mapping Evaluation Result Example](Parameters-cql-typemappingexampleresult.html).
+> Note: The `cqf-isEmptyString` extension (`http://hl7.org/fhir/StructureDefinition/cqf-isEmptyString`) is being added to the FHIR Extensions Pack ([FHIR-60019](https://jira.hl7.org/browse/FHIR-60019)), and is not yet included in a published version of the Extensions Pack. Until it is, the profiles and examples in this implementation guide do not reference it.
+{:.new-content}
+
+For a complete example illustrating all possible type mappings, refer to the [Type Mapping Example](Library-TypeMappingExample.html) and [Type Mapping Evaluation Result Example](Parameters-cql-typemappingexampleresult.html). (Because of the note above, the evaluation result example does not include the result of the `CQLEmptyStringExample` expression; see [Example: Empty Strings](#example-empty-strings) for its representation.)
 
 The following sections illustrate some important examples of CQL expressions and results. 
 
@@ -369,7 +372,7 @@ As with empty lists, the extension is provided on the `value` element, and an ar
 ##### Example: Empty Strings
 {:.new-content}
 
-FHIR primitive values cannot be empty, so for an empty string, the `cqf-isEmptyString` extension is used:
+FHIR primitive values cannot be empty, so for an empty string, the `cqf-isEmptyString` extension is used (see the note on the `cqf-isEmptyString` extension under [Conformance Requirement 4.3](#conformance-requirement-4-3)):
 {:.new-content}
 
 ```cql
