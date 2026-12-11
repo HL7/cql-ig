@@ -32,6 +32,7 @@ WARNING: StructureDefinition/cql-capabilitystatement: StructureDefinition.snapsh
 # 07: This example is illustrating how to return a result, so narrative is not relevant to this example
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[0].resource/*Patient/example*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[49].resource/*Observation/blood-glucose*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[50].resource/*Observation/blood-glucose*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 WARNING: Parameters/anc-cohort-evaluation-result: Parameters.parameter[0].resource/*Patient/example*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 WARNING: Parameters/anc-cohort-evaluation-result: Parameters.parameter[2].resource/*Observation/anc-b4-de1-example*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 
@@ -39,6 +40,7 @@ WARNING: Parameters/anc-cohort-evaluation-result: Parameters.parameter[2].resour
 WARNING: Observation/negation-example: Observation.code.extension[0].value.ofType(canonical): A definition could not be found for Canonical URL 'http://cts.nlm.nih.gov/fhir/2.16.840.1.113762.1.4.1045.131'
 WARNING: Observation/negation-example: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[49].resource/*Observation/blood-glucose*/: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[50].resource/*Observation/blood-glucose*/: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[51].resource/*Observation/blood-pressure*/: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[52].resource/*Observation/bmi*/: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/anc-b4-de1-example: Observation: Best Practice Recommendation: In general, all observations should have a performer
@@ -182,3 +184,6 @@ INFORMATION: CodeSystem/rxnorm-ingredient-strengths-example: CodeSystem: Most co
 INFORMATION: CodeSystem/rxnorm-ingredient-strengths-example: CodeSystem.property[0]: This property has only a code ('ingredient') and not a URI, so it has no clearly defined meaning in the terminology ecosystem
 INFORMATION: CodeSystem/rxnorm-ingredient-strengths-example: CodeSystem.property[1]: This property has only a code ('strength') and not a URI, so it has no clearly defined meaning in the terminology ecosystem
 INFORMATION: CodeSystem/rxnorm-ingredient-strengths-example: CodeSystem.property[2]: This property has only a code ('strength-unit') and not a URI, so it has no clearly defined meaning in the terminology ecosystem
+
+# 36: The scripts in the scripts folder facilitate building content in the IG (such as the Library Reference page) and checking the CQL examples in the pages; they are only for editors, are not run by the IG Publisher, and are documented in the README
+WARNING: ImplementationGuide: The IG's repository has 2 scripts or programs in sub-folders: scripts/extract_page_cql.py, scripts/gen_library_reference.py. The IG Publisher doesn't run them, but they arrive with every pull: don't run them unless you know what they do. Scripts and programs don't belong in an IG's repository
