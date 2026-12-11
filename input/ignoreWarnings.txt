@@ -16,6 +16,7 @@ INFORMATION: ValueSet/query-pattern-coverage: ValueSet.extension[3].value.ofType
 INFORMATION: ValueSet/selectivity-coverage: ValueSet.extension[3].value.ofType(code): Reference to draft CodeSystem http://hl7.org/fhir/CodeSystem/knowledge-representation-level|5.0.0 from active ValueSet http://hl7.org/fhir/ValueSet/knowledge-representation-level|5.0.0
 INFORMATION: ValueSet/selectivity-form: ValueSet.extension[3].value.ofType(code): Reference to draft CodeSystem http://hl7.org/fhir/CodeSystem/knowledge-representation-level|5.0.0 from active ValueSet http://hl7.org/fhir/ValueSet/knowledge-representation-level|5.0.0
 INFORMATION: ValueSet/selectivity-inclusivity: ValueSet.extension[3].value.ofType(code): Reference to draft CodeSystem http://hl7.org/fhir/CodeSystem/knowledge-representation-level|5.0.0 from active ValueSet http://hl7.org/fhir/ValueSet/knowledge-representation-level|5.0.0
+INFORMATION: Library/FHIRCommon: Library.dataRequirement[1].codeFilter[0].code[0]: Reference to draft CodeSystem http://hl7.org/fhir/CodeSystem/task-code|4.0.1
 
 # 03: Accepted references to experimental content, these are examples, so intentionally marked experimental
 %Reference to experimental CodeSystem http://hl7.org/fhir/uv/cql/CodeSystem/example|3.0.0
@@ -47,31 +48,18 @@ WARNING: Observation/anc-b4-de1-example: Observation: Best Practice Recommendati
 WARNING: Parameters/anc-cohort-evaluation-result: Parameters.parameter[2].resource/*Observation/anc-b4-de1-example*/: Best Practice Recommendation: In general, all observations should have a performer
 
 # 09: This is coming from the snapshot, outside of the control of this example
-INFORMATION: StructureDefinition/cql-dangersigns-profile-example: StructureDefinition.snapshot.element[4].binding.extension[0]: The extension http://hl7.org/fhir/StructureDefinition/elementdefinition-maxValueSet|5.3.0 is deprecated with the note: 'Use additionalBinding extension or element instead'
-INFORMATION: StructureDefinition/cql-groupresult: StructureDefinition.snapshot.element[15].type[0].extension[1]: The extension http://hl7.org/fhir/StructureDefinition/regex|5.3.0 is deprecated with the note: 'This was deprecated in favor of using a constraint on the element using FHIRPath, since constraints allow for the provision of a human readable message associated with the regex'
+INFORMATION: StructureDefinition/cql-dangersigns-profile-example: StructureDefinition.snapshot.element[4].binding.extension[0]: The extension http://hl7.org/fhir/StructureDefinition/elementdefinition-maxValueSet|5.4.1 is deprecated with the note: 'Use additionalBinding extension or element instead'
 
 # 11: This is intentional, because we want the link to the fhir-modelinfo page in the published IG, this will resolve once published, but I can't use jekyll parameterization to get the correct url. See https://chat.fhir.org/#narrow/channel/179252-IG-creation/topic/Links.20in.20resources.20in.20the.20IG
-%The link 'http://hl7.org/fhir/uv/cql/fhir-modelinfo.html' for "FHIR ModelInfo" cannot be resolved
-ERROR: artifacts.html#/html/body/div/div/div/div/div/div/table/tbody/tr/td/p/a at Line 298, column 137: The link 'http://hl7.org/fhir/uv/cql/fhir-modelinfo.html' for "FHIR ModelInfo" cannot be resolved
-ERROR: Library.text.div: Hyperlink 'http://hl7.org/fhir/uv/cql/fhir-modelinfo.html' at 'div/table/tbody/tr/td/div/p/a' for 'FHIR ModelInfo' does not resolve
+%The link 'http://hl7.org/fhir/uv/cql/3.0.0/fhir-modelinfo.html' for "FHIR ModelInfo" cannot be resolved
+ERROR: Library.text.div: Hyperlink 'http://hl7.org/fhir/uv/cql/3.0.0/fhir-modelinfo.html' at 'div/table/tbody/tr/td/div/p/a' for 'FHIR ModelInfo' does not resolve
 
 # 12: Accepted warnings from CQL about identifier hiding
-%Example: An alias identifier race is hiding another identifier of the same name.
 %Example.cql: An operand identifier element is hiding another identifier of the same name.
 %FHIRCommon.cql: An operand identifier patient is hiding another identifier of the same name.
 %FHIRCommon.cql: An operand identifier element is hiding another identifier of the same name.
 %FHIRCommon.cql: An operand identifier url is hiding another identifier of the same name.
 %FHIRCommon.cql: An operand identifier references is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier active is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier unconfirmed is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier provisional is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier differential is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier confirmed is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier refuted is hiding another identifier of the same name.
-%FHIRCommon: A let identifier abatement is hiding another identifier of the same name.
-%FHIRCommon: A let identifier resolutionAge is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier inactive is hiding another identifier of the same name.
-%FHIRCommon: An expression identifier resolved is hiding another identifier of the same name.
 %FHIRHelpers.cql: An operand identifier reference is hiding another identifier of the same name.
 %ClaimCommon.cql: An operand identifier claims is hiding another identifier of the same name.
 %ConditionCommon.cql: An operand identifier condition is hiding another identifier of the same name.
@@ -83,8 +71,6 @@ ERROR: Library.text.div: Hyperlink 'http://hl7.org/fhir/uv/cql/fhir-modelinfo.ht
 # 13: Verified correct URI values
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[56].part[2].part[0].value.ofType(uri): No definition could be found for URL value 'period'
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[0].resource/*Patient/example*/.identifier[0].system: No definition could be found for URL value 'urn:oid:1.2.36.146.595.217.0.1'
-ERROR: Library/FHIRCommon: Library.extension[5].value.ofType(uri): No definition could be found for URL value 'http://hl7.org/fhir/uv/cql'
-
 
 # 16: These should not be required for example content. Raised in Zulip here: https://chat.fhir.org/#narrow/channel/179252-IG-creation/topic/Errors.20about.20implementation.20guide.20standards.20status
 ERROR: ImplementationGuide/example: ImplementationGuide: HL7 Implementation Guides must state their status explicitly using the extension http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status
@@ -92,35 +78,14 @@ ERROR: ImplementationGuide/example: ImplementationGuide: HL7 Implementation Guid
 WARNING: ImplementationGuide/example: ImplementationGuide: HL7 Implementation Guides should state their maturity explicitly using the extension http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm
 
 # 19: This IG had a pre-existing convention for indexing conformance language and we have not yet updated to use the new approach
-INFORMATION: en/StructureDefinition-cql-namespace.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'The CQL namespace of the CQL library. For Library resources packaged in FHIR NPM Packages, this SHALL be the packageId of the package.'
-INFORMATION: en/StructureDefinition-cql-namespaceUri.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'The CQL namespace URI of the CQL library. For Library resources packaged in FHIR NPM Packages, this SHALL be the base canonical of the package.'
-INFORMATION: en/changes.html: The html source contains the word 'SHOULD' but it is not in a text phrase marked as a conformance clause: 'FHIR-43885: A Conformance Requirement that SHOULD be followed is confusing Applied (here)'
 INFORMATION: en/conformance.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'Content conforming to this implementation guide SHALL use FHIR Library resources to represent CQL libraries in FHIR.'
-INFORMATION: en/extensions.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'The CQL namespace of the CQL library. For Library resources packaged in FHIR NPM Packages, this SHALL be the packageId of the package.'
 INFORMATION: en/using-cql.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'Any CQL library used by a FHIR artifact SHALL contain a library declaration.'
 INFORMATION: en/using-elm.html: The html source contains the word 'MAY' but it is not in a text phrase marked as a conformance clause: 'Compiled ELM MAY be distributed either independently, or in combination with the source CQL'
 INFORMATION: en/using-modelinfo.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'Libraries used to package ModelInfo SHALL conform to the CQLModelInfo profile'
 
 # 20: These type mappings are verified correct, an update to the publisher is incoming to address these:
 %TypeMappingExample.cql: Parameter type System.Vocabulary of parameter ExampleVocabulary is not supported; reported as FHIR.Any
-%TypeMappingExample.cql: Result type System.CodeSystem of definition CQLCodeSystemExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type System.Long of definition CQLLongExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type System.ValueSet of definition CQLValueSetExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type System.Vocabulary of definition CQLVocabularyExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type Interval of System.Time of definition CQLTimeIntervalExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type Interval of System.Integer of definition CQLIntegerIntervalExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type Interval of System.Decimal of definition CQLDecimalIntervalExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type Interval of System.Decimal of definition CQLDecimalUnclosedIntervalExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type Interval of System.Long of definition CQLLongIntervalExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type tuple of X: System.Integer, Y: System.Integer of definition CQLTupleExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type List of choice<System.Integer,System.Decimal> of definition CQLChoiceListExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type List of tuple of X: System.Integer, Y: System.Integer of definition CQLTupleListExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type tuple of id: System.Integer, name: System.String, address: List of tuple of street: System.String, city: System.String, state: System.String of definition CQLComplexTupleExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type List of tuple of id: System.Integer, name: System.String, address: List of tuple of street: System.String, city: System.String, state: System.String of definition CQLComplexTupleListExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type List of tuple of id: System.Integer, name: System.String, address: List of tuple of street: System.String, city: System.String, state: System.String of definition CQLEmptyListExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type List of List of System.Integer of definition CQLListListExample is not supported; implementations may not be able to use the result of this expression
-%TypeMappingExample.cql: Result type tuple of  of definition CQLEmptyTupleExample is not supported; implementations may not be able to use the result of this expression
-%of definition Claim Encounter Item is not supported
+%of definition Claim Encounter Item is not supported%
 
 # 21: The profile parameter in this case is a multi-part parameter used to provide configuration information for each profile in the ig, so it does not have a type itself
 %The parameter 'profile' has the same name as a parameter for at least one operation in the core specification. In the base specification, then the type or resource type should be one of canonical or StructureDefinition, but found null. Check that this is correct
@@ -129,9 +94,6 @@ INFORMATION: en/using-modelinfo.html: The html source contains the word 'SHALL' 
 WARNING: ValueSet/publishable-example: ValueSet.expansion: This expansion has no parameters; in the absence of the parameters that controlled the expansion, systems may not be able to determine whether it is safe to use this expansion
 INFORMATION: ValueSet/publishable-example: ValueSet.expansion: This expansion has no identifier. Identifiers are recommended to help with audit and traceability
 WARNING: ValueSet/publishable-example: ValueSet.expansion: Because the expansion uses system 'http://hl7.org/fhir/uv/cql/CodeSystem/example' without a version, it should list the system using the expansion parameter 'used-codesystem'
-
-# 23: These are coming from the extension definition:
-%The link 'StructureDefinition-workflow-adheresTo.html' for "adherence" cannot be resolved
 
 # 24: This is intentional because we are having to serialize a time value as a dateTime (because it is in a Period)
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[21].value.ofType(Period).start: The value '0001-01-01T10:30:00Z' is outside the range of reasonable years - check for data entry error
@@ -159,9 +121,9 @@ INFORMATION: CodeSystem/selectivity-form: CodeSystem: Most code systems defined 
 INFORMATION: CodeSystem/selectivity-inclusivity: CodeSystem: Most code systems defined in HL7 IGs will need to move to THO later during the process. Consider giving this code system a THO URL now (See https://confluence.hl7.org/display/TSMG/Terminology+Play+Book, and/or talk to TSMG)
 
 # 31: The CapabilityStatement narrative rendered by the IG Publisher places its h4 section headings directly below the page's h2 heading; this comes from the publisher's rendering, not from the content of this IG
-%The page skips a heading level: <h4> 'SHALL Support the Following Implementation Guides' (id=shallIGs) follows <h2> 'CapabilityStatement:
+%'SHALL Support the Following Implementation Guides' (id=shallIGs) follows%
 
-# 32: The IG Publisher omits the type of the data requirement generated for the DeviceUseStatement retrieve (DeviceUseStatement has no R5 equivalent); the retrieve in the CQL is correct
+# 32: The IG Publisher omits the type of the data requirement generated for the DeviceUseStatement retrieve (DeviceUseStatement has no R5 equivalent); the retrieve in the CQL is correct. See https://chat.fhir.org/#narrow/channel/179252-IG-creation/topic/DataRequirement.20for.20logic.20referencing.20DeviceUseStatement
 ERROR: Library/ServiceCommonTests: Library.dataRequirement[4]: DataRequirement.type: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/DataRequirement|4.0.1)
 
 # 33: The encounter type to class concept map example maps value sets (using the cross-version extension for the R5 ConceptMap.group.element.valueSet element), rather than codes, so it has no source code system
@@ -187,3 +149,16 @@ INFORMATION: CodeSystem/rxnorm-ingredient-strengths-example: CodeSystem.property
 
 # 36: The scripts in the scripts folder facilitate building content in the IG (such as the Library Reference page) and checking the CQL examples in the pages; they are only for editors, are not run by the IG Publisher, and are documented in the README
 WARNING: ImplementationGuide: The IG's repository has 2 scripts or programs in sub-folders: scripts/extract_page_cql.py, scripts/gen_library_reference.py. The IG Publisher doesn't run them, but they arrive with every pull: don't run them unless you know what they do. Scripts and programs don't belong in an IG's repository
+
+# 37: Conformance language in these pages follows the convention of this IG: requirements are stated in numbered Conformance Requirements (CR 7.1 on the Cohort Definitions page; the Query Patterns page provides the guidance referred to by CR 4.4), the Requirements page summarizes the conformance verbs used by each requirement, and the Changes and Extensions pages quote or summarize conformance language defined elsewhere
+INFORMATION: en/changes.html: The html source contains the word 'SHOULD' but it is not in a text phrase marked as a conformance clause: 'A Conventions topic brings together the formatting conventions, the naming requirements and best practices (including function names and code declaration names), the organization of logic into layers (Concepts, Common, Elements, Inferences, and Artifacts), and when to define fluent, item-level, and list-level functions. Each conformance requirement now indicates whether it is FHIR-specific or general to CQL, and the called clause for included libraries is now a SHOULD.'
+INFORMATION: en/cohort-definitions.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'A Group resource that uses CQL to define membership criteria SHALL conform to the CQLGroupDefinition profile.'
+INFORMATION: en/extensions.html: The html source contains the word 'SHALL' but it is not in a text phrase marked as a conformance clause: 'An expression that defines the criteria for group membership. This extension can only be used on a Group resource with a membership of definitional. When this expression is used, the Group resource cannot have any characteristic elements; this mechanism is exclusive with characteristics. The result of the expression SHALL be boolean-valued. The expression SHALL be parameterized with a %context variable that represents the subject being tested for membership. If evaluation of the expression results in true, the subject is considered a member of the group.'
+INFORMATION: en/query-patterns.html: The html source contains the word 'SHOULD' but it is not in a text phrase marked as a conformance clause: 'The third input matters because search parameters, modifiers, chained parameters, _include, and compartment searches are all optional capabilities. Where the server that will be queried is not known at the time the query pattern is produced, producing systems SHOULD restrict the query pattern to search parameters defined in the base specification for the resource type, and SHOULD NOT use modifiers, chained parameters, or result parameters.'
+INFORMATION: en/requirements.html: The html source contains the word 'SHALL NOT' but it is not in a text phrase marked as a conformance clause: 'SHALL, SHALL NOT'
+
+# 38: The Jira specification file is updated by a pull request to the JIRA-Spec-Artifacts repository when the IG is published, as part of the publication process
+%The jira specification file appears to be out of date%
+
+# 39: The IG Publisher adds an OID identifier (using the cross-version extension for the R5 ImplementationGuide.identifier element) to the example ImplementationGuide, because the IG assigns OIDs (auto-oid-root); the extension slicing of the CQLImplementationGuide profile is open, so this extension is allowed
+INFORMATION: ImplementationGuide/example: ImplementationGuide.extension[1]: This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/cql/StructureDefinition/cql-implementationguide|3.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)

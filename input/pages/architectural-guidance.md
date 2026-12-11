@@ -17,7 +17,7 @@ All data access within CQL occurs within the [Retrieve](https://cql.hl7.org/02-a
 #### Effective Data Requirements
 {: #effective-data-requirements}
 
-To address this, static analysis of the CQL can be used to determine the set of data requirements for an expression (or set of expressions), as described in the [Artifact Data Requirements](https://cql.hl7.org/05-languagesemantics.html#artifact-data-requirements) section of the CQL specification. The [DataRequirementsProcessor](https://github.com/cqframework/clinical_quality_language/blob/faf395f72fc1836cc16114da7c2a56b327fd99cd/elm-fhir/src/main/kotlin/org/cqframework/cql/elm/requirements/fhir/DataRequirementsProcessor.kt#L104) in the CQL reference implementation provides an implementation of this capability, and can accept a list of the expressions that should be analyzed to determine data requirements.
+To address this, static analysis of the CQL can be used to determine the set of data requirements for an expression (or set of expressions), as described in the [Artifact Data Requirements](https://cql.hl7.org/05-languagesemantics.html#artifact-data-requirements) section of the CQL specification.
 
 This analysis is simplified when all the expressions used by an artifact reference a single CQL library, the "primary artifact library". This approach is used in measure development and provides a way to organize content per artifact. Expressions from other libraries can still be used, but must be referenced by declaring a passthrough expression in the primary artifact library. For some types of artifacts, such as questionnaires, this can be an undue burden on authors, and so it is not considered a best practice for all artifact types.
 
@@ -143,6 +143,6 @@ As with any content development effort, to facilitate readability and maintainab
 
 * **[Conventions](conventions.html)**: Formatting and naming conventions and best practices, including the [Formatting Conventions](https://cql.hl7.org/14-g-formattingconventions.html) published in the CQL specification
 * **[Using CQL](using-cql.html)**: Best practices and conformance requirements for using CQL with FHIR
-* **[Well-Known CQL Documentation Tags](https://github.com/cqframework/clinical_quality_language/wiki/Well-Known-CQL-Documentation-Tags)**: Documentation tags commonly used to describe CQL declarations
+* **[Well-Known CQL Documentation Tags](https://github.com/cqframework/clinical_quality_language/wiki/Well-Known-CQL-Documentation-Tags)**: Documentation tags commonly used to describe CQL declarations. NOTE: The documentation tags at this link are a community site and change as new tags are vetted for use by the community.
 
 > NOTE: This guidance was originally published in the [Architectural Guidance](https://hl7.org/fhir/us/cql/architectural-guidance.html) topic of the US CQL implementation guide, and is promoted here because it is not realm-specific.

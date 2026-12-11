@@ -13,7 +13,7 @@ The following shared libraries are published by this implementation guide, and a
 
 |Library|Version|Summary|Discussed in|
 |---|---|---|---|
-|[FHIRHelpers](Library-FHIRHelpers.html)|4.0.2|This library defines functions to convert between FHIR data types and CQL system-defined types, as well as functions to support FHIRPath implementation. For more information, see the FHIRHelpers wiki page: https://github.com/cqframework/clinical_quality_language/wiki/FHIRHelpers||
+|[FHIRHelpers](Library-FHIRHelpers.html)|4.0.2|This library defines functions to convert between FHIR data types and CQL system-defined types, as well as functions to support FHIRPath implementation. For more information, see the [ModelInfo](using-modelinfo.html#modelinfo) topic.||
 |[FHIRCommon](Library-FHIRCommon.html)|3.0.0|This library defines terminologies and functions commonly used in FHIR-based CQL artifacts.|[Patterns](patterns.html)|
 |[PatientCommon](Library-PatientCommon.html)|3.0.0|This library defines functions and declarations commonly used with the FHIR Patient resource in FHIR-based CQL artifacts, including age, name, deceased, and sex parameter for clinical use functions.|[Patient Patterns](patterns-patient.html)|
 |[EncounterCommon](Library-EncounterCommon.html)|3.0.0|This library defines functions and declarations commonly used with the FHIR Encounter resource in FHIR-based CQL artifacts, including length of stay, reason for visit, diagnosis, location, and hospitalization functions.|[Encounter Patterns](patterns-encounter.html)|

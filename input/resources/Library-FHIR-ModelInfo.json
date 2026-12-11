@@ -26,7 +26,7 @@
     } ]
   },
   "date": "2026-11-30",
-  "description": "Model definition for the FHIR R4 (v4.0.1) Model. For a detailed description of the contents of this model information, refer to the [FHIR ModelInfo](http://hl7.org/fhir/uv/cql/fhir-modelinfo.html) page in the Using CQL With FHIR implementation guide.",
+  "description": "Model definition for the FHIR R4 (v4.0.1) Model. For a detailed description of the contents of this model information, refer to the [FHIR ModelInfo](http://hl7.org/fhir/uv/cql/3.0.0/fhir-modelinfo.html) page in the Using CQL With FHIR implementation guide.",
   "approvalDate": "2026-11-28",
   "lastReviewDate": "2026-11-28",
   "topic": [ {

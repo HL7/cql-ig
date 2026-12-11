@@ -8,8 +8,8 @@ This topic specifies conformance requirements for the use of Expression Logical 
 {: #translation-to-elm}
 
 Tooling exists to support translation of CQL to ELM for distribution in XML or JSON formats. These distributions can be
-included with knowledge artifacts to facilitate implementation. [The existing translator tooling](https://github.com/cqframework/clinical_quality_language/blob/master/Src/java/cql-to-elm/OVERVIEW.md) applies to both measure and decision
-support development, and has several options available to make use of different data models in different environments.
+included with knowledge artifacts to facilitate implementation. Translator tooling applies to both measure and decision
+support development, and has several options available to make use of different data models in different environments. The options are defined by the [CQL Options](StructureDefinition-cql-options.html) profile, which is the definition of each option, its allowed values, and its default, and the use of the options is described in the following sections.
 
 For ELM content to be evaluated consistently in different environments, an executable package needs to identify the versions of, and the dependencies on, everything that was used to produce the ELM, and that can affect the results of evaluating it. The following table summarizes the information needed to support a complete executable package, and where the requirements for each are specified:
 {:.new-content}
@@ -63,6 +63,9 @@ For knowledge artifact development with FHIR, the following options are recommen
 | DisableListTraversal | This instructs the translator to disallow traversal of list-valued expressions. With knowledge artifacts, disabling this feature would prevent a useful capability. | This feature **SHOULD NOT** be used with knowledge artifacts. |
 | SignatureLevel | This setting controls whether the `signature` element of a FunctionRef will be populated. | The SignatureLevel **SHOULD** be `Overloads` or `All` to ensure signature information is present. |
 {: .grid }
+
+The options in this table, and in the requirements below, are named as they are in the [CQL Options](StructureDefinition-cql-options.html) profile, with an initial upper-case letter (for example, the EnableAnnotations option is the `enableAnnotations` parameter). See the profile for the complete definition of each option, including its allowed values and its default.
+{:.new-content}
 
 #### Specifying Translator Options
 {: #specifying-translator-options}

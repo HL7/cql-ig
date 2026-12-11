@@ -90,7 +90,7 @@
     } ]
   },
   "date": "2026-11-30",
-  "description": "This library defines functions to convert between FHIR data types and CQL system-defined types, as well as functions to support FHIRPath implementation. For more information, see the FHIRHelpers wiki page: https://github.com/cqframework/clinical_quality_language/wiki/FHIRHelpers",
+  "description": "This library defines functions to convert between FHIR data types and CQL system-defined types, as well as functions to support FHIRPath implementation. For more information, see the [ModelInfo](using-modelinfo.html#modelinfo) topic.",
   "approvalDate": "2026-11-30",
   "lastReviewDate": "2026-11-30",
   "topic": [ {
