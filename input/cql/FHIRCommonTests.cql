@@ -750,6 +750,68 @@ define _80H_TestPeriodImplicit:
     end: FHIR.dateTime { value: @2014-02-03T10:30:00Z, extension: { TimePrecision('min') } }
   }) ~ Interval[@2014-02-01T10Z, @2014-02-03T10:30Z]
 
+// Interval boundaries (see the Interval Boundaries topic of the type mapping): a missing Period.start is an open null
+// boundary, a missing Period.end is a closed null boundary, and a Period.end with a data-absent-reason (and no value)
+// is an open null boundary
+define DataAbsentReasonUnknown:
+  FHIR.Extension {
+    url: FHIR.uri { value: 'http://hl7.org/fhir/StructureDefinition/data-absent-reason' },
+    value: FHIR.code { value: 'unknown' }
+  }
+
+define _80H_TestToIntervalPeriodNoEnd:
+  (FHIRHelpers.ToInterval(FHIR.Period {
+    start: FHIR.dateTime { value: @2014-02-01T10:30:00.000Z }
+  })) P
+    return P.low ~ @2014-02-01T10:30:00.000Z and P.lowClosed and P.high is null and P.highClosed
+
+define _80H_TestToIntervalPeriodEndUnknown:
+  (FHIRHelpers.ToInterval(FHIR.Period {
+    start: FHIR.dateTime { value: @2014-02-01T10:30:00.000Z },
+    end: FHIR.dateTime { extension: { DataAbsentReasonUnknown } }
+  })) P
+    return P.low ~ @2014-02-01T10:30:00.000Z and P.lowClosed and P.high is null and P.highClosed is false
+
+define _80H_TestToIntervalPeriodStartUnknown:
+  (FHIRHelpers.ToInterval(FHIR.Period {
+    start: FHIR.dateTime { extension: { DataAbsentReasonUnknown } },
+    end: FHIR.dateTime { value: @2014-02-03T10:30:00.000Z }
+  })) P
+    return P.low is null and P.lowClosed is false and P.high ~ @2014-02-03T10:30:00.000Z and P.highClosed
+
+// An interval whose boundaries are both null is not itself null. Note: the CQL engine (5.5.0) incorrectly evaluates an
+// interval selector whose boundaries are both null as null, so this test fails with that engine
+define _80H_TestToIntervalPeriodBothUnknown:
+  (FHIRHelpers.ToInterval(FHIR.Period {
+    end: FHIR.dateTime { extension: { DataAbsentReasonUnknown } }
+  })) P
+    return P is not null and P.low is null and P.lowClosed is false and P.high is null and P.highClosed is false
+
+//* _80I_ define function ToInterval(range FHIR.Range):
+// The boundaries of a Range are inclusive, and a missing low or high is an open null (unknown) boundary
+define function MgQuantity(value Decimal):
+  FHIR.SimpleQuantity { value: FHIR.decimal { value: value }, unit: FHIR.string { value: 'mg' }, system: FHIR.uri { value: 'http://unitsofmeasure.org' }, code: FHIR.code { value: 'mg' } }
+
+define _80I_TestToIntervalRange:
+  FHIRHelpers.ToInterval(FHIR.Range { low: MgQuantity(10.0), high: MgQuantity(100.0) }) ~ Interval[10.0 'mg', 100.0 'mg']
+
+define _80I_TestToIntervalRangeNoHigh:
+  (FHIRHelpers.ToInterval(FHIR.Range { low: MgQuantity(10.0) })) R
+    return R.low ~ 10.0 'mg' and R.lowClosed and R.high is null and R.highClosed is false
+
+define _80I_TestToIntervalRangeNoLow:
+  (FHIRHelpers.ToInterval(FHIR.Range { high: MgQuantity(100.0) })) R
+    return R.low is null and R.lowClosed is false and R.high ~ 100.0 'mg' and R.highClosed
+
+// An interval whose boundaries are both null is not itself null. Note: the CQL engine (5.5.0) incorrectly evaluates an
+// interval selector whose boundaries are both null as null, so this test fails with that engine
+define _80I_TestToIntervalRangeNoBoundaries:
+  (FHIRHelpers.ToInterval(FHIR.Range { id: null })) R
+    return R is not null and R.low is null and R.lowClosed is false and R.high is null and R.highClosed is false
+
+define _80I_TestToIntervalRangeNull:
+  FHIRHelpers.ToInterval(null as FHIR.Range) is null
+
 //* _80F_ Precision extensions in resource data
 // Observation/precision-example has an effectiveDateTime of 2014-02-01T10:00:00Z with a time-precision of min, and a
 // valueQuantity of 6.3 mmol/L with a quantity-precision of 2

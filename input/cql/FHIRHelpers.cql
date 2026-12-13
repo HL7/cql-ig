@@ -16,16 +16,29 @@ using FHIR version '4.0.1'
 value to a CQL DateTime Interval
 @comment: If the start value of the given period is unspecified, the starting
 boundary of the resulting interval will be open (meaning the start of the interval
-is unknown, as opposed to interpreted as the beginning of time).
+is unknown, as opposed to interpreted as the beginning of time). If the end element
+of the given period is absent, the ending boundary of the resulting interval will be
+closed (meaning the period continues indefinitely). If the end element is present
+but has no value (e.g. it has a data-absent-reason of unknown), the ending boundary
+of the resulting interval will be open (meaning the end of the interval is unknown).
+See the Interval Boundaries topic of the Using CQL With FHIR implementation guide:
+https://hl7.org/fhir/uv/cql/conformance.html#interval-boundaries
 */
 define function ToInterval(period FHIR.Period):
     if period is null then
         null
     else
-        if period."start" is null then
-            Interval(ToDateTime(period."start"), ToDateTime(period."end")]
-        else
-            Interval[ToDateTime(period."start"), ToDateTime(period."end")]
+        period P
+          let S: ToDateTime(P."start"),
+            E: ToDateTime(P."end"),
+            EndUnknown: P."end" is not null and P."end".value is null
+          return
+            case
+              when S is null and EndUnknown then Interval(S, E)
+              when S is null then Interval(S, E]
+              when EndUnknown then Interval[S, E)
+              else Interval[S, E]
+            end
 
 /*
 @description: Converts a UCUM definite duration unit to a CQL calendar duration
@@ -134,12 +147,28 @@ define function ToRatio(ratio FHIR.Ratio):
 
 /*
 @description: Converts the given FHIR [Range](https://hl7.org/fhir/datatypes.html#Range) value to a CQL Interval of Quantity
+@comment: The boundaries of a Range are inclusive, so a specified low or high value
+results in a closed boundary. If the low or high value of the given range is
+unspecified, the corresponding boundary of the resulting interval will be open
+(meaning the boundary is unknown, as opposed to interpreted as the minimum or
+maximum value). See the Interval Boundaries topic of the Using CQL With FHIR
+implementation guide:
+https://hl7.org/fhir/uv/cql/conformance.html#interval-boundaries
 */
 define function ToInterval(range FHIR.Range):
     if range is null then
         null
     else
-        Interval[ToQuantity(range.low), ToQuantity(range.high)]
+        range R
+          let L: ToQuantity(R.low),
+            H: ToQuantity(R.high)
+          return
+            case
+              when L is null and H is null then Interval(L, H)
+              when L is null then Interval(L, H]
+              when H is null then Interval[L, H)
+              else Interval[L, H]
+            end
 
 /*
 @description: Converts the given FHIR [Coding](https://hl7.org/fhir/datatypes.html#Coding) value to a CQL Code.

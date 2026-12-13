@@ -111,6 +111,29 @@ _FHIR-specific requirement:_ This requirement defines how CQL values are represe
 > NOTE: The `quantity-precision` extension conveys the precision of a `decimal` value. For a `System.Quantity` (and for the `low` and `high` of a `Range`), the extension is placed on the `value` element of the `Quantity`, not on the `Quantity` element itself. When converting FHIR values to CQL values, the [FHIRHelpers](Library-FHIRHelpers.html) conversions honor the `quantity-precision` extension on a `decimal` value (including `Quantity.value`) and ignore it on a `Quantity` element. They also honor the `time-precision` extension on `dateTime`, `instant`, and `time` values (see [Precision Extensions](patterns.html#precision-extensions)).
 {: .new-content}
 
+##### Interval Boundaries
+{: #interval-boundaries .new-content}
+
+CQL intervals have boundaries that can be open or closed, and either boundary can be null. FHIR `Period` and `Range` values (and `RatioRange` values in R5 and above) have no way to say whether a boundary is open or closed. When a boundary is present, it is inclusive (closed). When a boundary is absent, its meaning depends on the type:
+{: .new-content}
+
+* {:.new-content} In a `Range` (and a `RatioRange`), a missing `low` or `high` is unknown, so it is an open null boundary.
+* {:.new-content} In a `Period`, a missing `start` is unknown, so it is an open null boundary. A missing `end` means the period continues indefinitely, so it is a closed null boundary.
+
+So the boundaries of a CQL interval are represented as follows:
+{: .new-content}
+
+|CQL boundary|`Range.low`, `Range.high` and `Period.start`|`Period.end`|
+|---|---|---|
+|Closed, non-null (`[x`, `x]`)|The value `x`|The value `x`|
+|Open, non-null (`(x`, `x)`)|The successor of `x` for a low boundary, or the predecessor of `x` for a high boundary|The predecessor of `x`|
+|Open, null (`(null`, `null)`)|Absent|Absent, with a [data-absent-reason]({{site.data.fhir.ver.ext}}/StructureDefinition-data-absent-reason.html) extension with a `code` of `unknown`|
+|Closed, null (`[null`, `null]`)|The minimum value of the point type for a low boundary, or the maximum value of the point type for a high boundary|Absent|
+{: .grid .new-content}
+
+For example, `Interval[1, 5)` is represented as `Range { low: 1, high: 4 }`, `Interval[@2024-01-01, null]` as a `Period` with a `start` of `2024-01-01` and no `end`, and `Interval[@2024-01-01, null)` as a `Period` with a `start` of `2024-01-01` and an `end` that has a `data-absent-reason` of `unknown`. The successor and predecessor of a value are determined at the precision of the value; for decimal values, see the use of the `quantity-precision` extension in the mapping above.
+{: .new-content}
+
 2. CQL-valued parameters and results **SHALL** include a [cqf-cqlType]({{site.data.fhir.ver.ext}}/StructureDefinition-cqf-cqlType.html) extension to unambiguously specify the type of the parameter or result when the CQL type cannot be inferred from the FHIR type of the parameter value using the above mapping (for example, when a `Range` represents an `Interval<System.Integer>`, when a `string` represents a `System.Long`, or when the value is represented using parts). In the absence of a cqlType extension, the value being represented is assumed to be of the type specified in the FHIR parameters element (i.e. the type of the FHIR value or resource element).
     1. The value of the cqlType extension **SHALL** be the fully qualified name of the type to avoid potential ambiguity (e.g. `System.Quantity` vs `FHIR.Quantity`)
 
