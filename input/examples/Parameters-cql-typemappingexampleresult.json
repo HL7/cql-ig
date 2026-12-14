@@ -487,7 +487,7 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "Tuple{X:System.Integer,Y:System.Integer}"
+      "valueString": "Tuple { X System.Integer, Y System.Integer }"
     }],
     "name": "CQLTupleExample",
     "part": [{
@@ -510,7 +510,7 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "List<Tuple{X:System.Integer,Y:System.Integer}>"
+      "valueString": "List<Tuple { X System.Integer, Y System.Integer }>"
     }],
     "name": "CQLTupleListExample",
     "part": [{
@@ -541,7 +541,7 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "Tuple{id:System.Integer,name:System.String,address:List<Tuple{street:System.String,city:System.String,state:System.String}>}"
+      "valueString": "Tuple { id System.Integer, name System.String, address List<Tuple { street System.String, city System.String, state System.String }> }"
     }],
     "name": "CQLComplexTupleExample",
     "part": [{
@@ -566,7 +566,7 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "List<Tuple{id:System.Integer,name:System.String,address:List<Tuple{street:System.String,city:System.String,state:System.String}>}>"
+      "valueString": "List<Tuple { id System.Integer, name System.String, address List<Tuple { street System.String, city System.String, state System.String }> }>"
     }],
     "name": "CQLComplexTupleListExample",
     "part": [{
@@ -591,7 +591,7 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "List<Tuple{id:System.Integer,name:System.String,address:List<Tuple{street:System.String,city:System.String,state:System.String}>}>"
+      "valueString": "List<Tuple { id System.Integer, name System.String, address List<Tuple { street System.String, city System.String, state System.String }> }>"
     }],
     "name": "CQLEmptyListExample",
     "_valueBoolean": {
@@ -647,7 +647,7 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "Tuple{}"
+      "valueString": "Tuple { }"
     }],
     "name": "CQLEmptyTupleExample",
     "_valueBoolean": {

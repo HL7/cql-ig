@@ -482,7 +482,7 @@ The response is the [Library Evaluation Result Example](Parameters-cql-library-e
 {:.new-content}
 
 * {:.new-content} the list result (`CQLListExample`) is represented by repeating the parameter once for each element of the list, with the `cqf-cqlType` extension (`List<System.Integer>`) on the first parameter;
-* {:.new-content} the tuple result (`CQLTupleExample`) is represented as a parameter with a part for each element of the tuple, and with the `cqf-cqlType` extension (`Tuple{X:System.Integer,Y:System.Integer}`), because the CQL type of a value represented using parts cannot be inferred from the FHIR type;
+* {:.new-content} the tuple result (`CQLTupleExample`) is represented as a parameter with a part for each element of the tuple, and with the `cqf-cqlType` extension (`Tuple { X System.Integer, Y System.Integer }`), because the CQL type of a value represented using parts cannot be inferred from the FHIR type;
 * {:.new-content} the null result (`CQLBooleanNullExample`) is represented as a parameter with the `data-absent-reason` extension, with a code of `unknown`, on the `value` element. Because the FHIR type of the value (`boolean`) maps to the CQL type of the result (`System.Boolean`), the `cqf-cqlType` extension is not required, although it may be included, as in the [Null Boolean](conformance.html#example-null-boolean) example;
 * {:.new-content} the interval result (`CQLIntegerIntervalExample`) is represented as a `Range`, with the `cqf-cqlType` extension (`Interval<System.Integer>`), because a `Range` can represent intervals of several CQL point types.
 
@@ -514,7 +514,7 @@ The response is the [Library Evaluation Result Example](Parameters-cql-library-e
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-      "valueString": "Tuple{X:System.Integer,Y:System.Integer}"
+      "valueString": "Tuple { X System.Integer, Y System.Integer }"
     }],
     "name": "CQLTupleExample",
     "part": [{

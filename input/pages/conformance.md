@@ -378,7 +378,7 @@ For an empty tuple, the `cqf-isEmptyTuple` extension is used:
 {
   "extension": [{
     "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
-    "valueString": "Tuple{}"
+    "valueString": "Tuple { }"
   }],
   "name": "CQLEmptyTupleExample",
   "_valueBoolean": {
