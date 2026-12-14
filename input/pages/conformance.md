@@ -370,6 +370,43 @@ The result of this expression is represented in the resulting Parameters resourc
   }
 ```
 
+##### Example: Nested Empty Lists
+{: #example-nested-empty-lists .new-content}
+
+An empty list is represented by a single entry, with the `cqf-isEmptyList` extension, in the place where the elements of the list would otherwise appear. For a top-level empty list, that is a single parameter (see [Example: Empty List](#example-empty-list)). For an empty list nested in a list, that is a single part named `element` in the parameter (or part) that represents the nested list. For example:
+{: .new-content}
+
+```cql
+define CQLListEmptyListExample:
+  { List<Integer> { } }
+```
+
+The result of this expression is a list containing one element, an empty list, and is represented in the resulting Parameters resource as:
+{: .new-content}
+
+```json
+  {
+    "extension": [{
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
+      "valueString": "List<List<System.Integer>>"
+    }],
+    "name": "CQLListEmptyListExample",
+    "part": [{
+      "name": "element",
+      "_valueBoolean": {
+        "extension": [{
+          "url": "http://hl7.org/fhir/StructureDefinition/cqf-isEmptyList",
+          "valueBoolean": true
+        }]
+      }
+    }]
+  }
+```
+{: .new-content}
+
+This is distinct from an empty list of type `List<List<System.Integer>>` (i.e. `{ }`), which is represented by a single parameter with the `cqf-isEmptyList` extension on its `value` element and no parts. Each additional level of nesting adds a level of parts, so for a more deeply nested empty list (e.g. `{ { { } } }`), the `cqf-isEmptyList` extension appears on a part at the corresponding level.
+{: .new-content}
+
 ##### Example: Empty Tuples
 
 For an empty tuple, the `cqf-isEmptyTuple` extension is used:

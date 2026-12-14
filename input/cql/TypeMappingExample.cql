@@ -90,6 +90,8 @@ define CQLComplexTupleListExample: { CQLComplexTupleExample }
 define CQLEmptyListExample: CQLComplexTupleListExample E where false
 // ListList
 define CQLListListExample: { CQLListExample, CQLListExample }
+// ListEmptyList
+define CQLListEmptyListExample: { List<Integer> { } }
 // EmptyTuple
 define CQLEmptyTupleExample: { : }
 

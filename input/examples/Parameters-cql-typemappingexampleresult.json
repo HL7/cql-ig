@@ -647,6 +647,21 @@
   }, {
     "extension": [{
       "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
+      "valueString": "List<List<System.Integer>>"
+    }],
+    "name": "CQLListEmptyListExample",
+    "part": [{
+      "name": "element",
+      "_valueBoolean": {
+        "extension": [{
+          "url": "http://hl7.org/fhir/StructureDefinition/cqf-isEmptyList",
+          "valueBoolean": true
+        }]
+      }
+    }]
+  }, {
+    "extension": [{
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-cqlType",
       "valueString": "Tuple { }"
     }],
     "name": "CQLEmptyTupleExample",

@@ -32,18 +32,18 @@ WARNING: StructureDefinition/cql-capabilitystatement: StructureDefinition.snapsh
 
 # 07: This example is illustrating how to return a result, so narrative is not relevant to this example
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[0].resource/*Patient/example*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
-WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[49].resource/*Observation/blood-glucose*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[50].resource/*Observation/blood-glucose*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[51].resource/*Observation/blood-glucose*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 WARNING: Parameters/anc-cohort-evaluation-result: Parameters.parameter[0].resource/*Patient/example*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 WARNING: Parameters/anc-cohort-evaluation-result: Parameters.parameter[2].resource/*Observation/anc-b4-de1-example*/: Constraint failed: dom-6: 'A resource should have narrative for robust management (text.`div`.exists())' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
 
 # 08: These examples are illustrating how to return resources generally, so the performer element is not relevant to this example
 WARNING: Observation/negation-example: Observation.code.extension[0].value.ofType(canonical): A definition could not be found for Canonical URL 'http://cts.nlm.nih.gov/fhir/2.16.840.1.113762.1.4.1045.131'
 WARNING: Observation/negation-example: Observation: Best Practice Recommendation: In general, all observations should have a performer
-WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[49].resource/*Observation/blood-glucose*/: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[50].resource/*Observation/blood-glucose*/: Best Practice Recommendation: In general, all observations should have a performer
-WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[51].resource/*Observation/blood-pressure*/: Best Practice Recommendation: In general, all observations should have a performer
-WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[52].resource/*Observation/bmi*/: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[51].resource/*Observation/blood-glucose*/: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[52].resource/*Observation/blood-pressure*/: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[53].resource/*Observation/bmi*/: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/anc-b4-de1-example: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Parameters/anc-cohort-evaluation-result: Parameters.parameter[2].resource/*Observation/anc-b4-de1-example*/: Best Practice Recommendation: In general, all observations should have a performer
 
@@ -69,7 +69,7 @@ ERROR: Library.text.div: Hyperlink 'http://hl7.org/fhir/uv/cql/3.0.0/fhir-modeli
 %FHIRHelpers.cql: An operand identifier value is hiding another identifier of the same name.
 
 # 13: Verified correct URI values
-WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[56].part[2].part[0].value.ofType(uri): No definition could be found for URL value 'period'
+WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[57].part[2].part[0].value.ofType(uri): No definition could be found for URL value 'period'
 WARNING: Parameters/cql-typemappingexampleresult: Parameters.parameter[0].resource/*Patient/example*/.identifier[0].system: No definition could be found for URL value 'urn:oid:1.2.36.146.595.217.0.1'
 
 # 16: These should not be required for example content. Raised in Zulip here: https://chat.fhir.org/#narrow/channel/179252-IG-creation/topic/Errors.20about.20implementation.20guide.20standards.20status
