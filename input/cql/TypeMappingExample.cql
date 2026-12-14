@@ -114,7 +114,7 @@ define FHIRObservationExample: FHIRBloodGlucoseObservation
 // List<Observation>
 define FHIRObservationListExample: FHIRObservations
 // EmptyList<Observation>
-define FHIREmptyObservationListExample: FHIRObservations O where false
+define FHIRObservationEmptyListExample: FHIRObservations O where false
 // BackboneElement
 // TODO: Should not need to cast this, but without it the ELM gets an error on the type code Patient.Contact
 define FHIRBackboneElementExample: Patient.contact.first() as FHIR.BackboneElement
